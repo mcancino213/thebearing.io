@@ -1,54 +1,154 @@
 {
-  "slug": "aqua-blu",
-  "name": "Aqua Blu",
-  "type": "Expedition yacht",
-  "status": "live",
-  "country": "Indonesia",
-  "region": "Komodo · Spice Islands · Raja Ampat",
-  "airport": "LBJ Labuan Bajo / SOQ Sorong (seasonal)",
-  "tag": "Coral Triangle · Expedition · Design",
-  "hook": "A former Royal Navy explorer reborn as East Indonesia's only long-range ocean yacht — 15 cabins crossing Komodo, the Spice Islands and Raja Ampat.",
-  "location_line": "East Indonesia — seasonal routes",
-  "duration_tagline": "7 and 14-night expeditions",
-  "type_pill": "Ocean Explorer Yacht",
-  "rating": "4.9", "reviews": "150",
-  "lat": "-8.49", "lng": "119.88",
-  "price_indicator": "$11,590-$16,430 pp per 7 nights",
-  "commission_pct": "20", "commission_rate": "10",
-  "cancellation": "Per Aqua Expeditions terms — confirmed at enquiry",
-  "p1": "A 60-metre ocean explorer — launched for the Royal Navy, hardened for open water, and rebuilt as the first luxury vessel permanently based in East Indonesia. Fifteen individually designed cabins follow the monsoon between Komodo's dragons, the nutmeg forts of the Banda Sea and Raja Ampat's reef walls.",
-  "p2": "Range is the whole point: Aqua Blu's naval hull and Quantum stabilizers cross seas the phinisi fleet cannot, which is why her calendar reads like a Coral Triangle atlas. Chef Benjamin Cross writes the menus from the spice-trade larder; dive masters and naturalist guides run the water.",
-  "p3": "The Bearing lists Aqua Blu as the serious answer to East Indonesia: the same house as Aqua Nera on the Amazon, trusted with the hardest itineraries in the world's most biodiverse seas.",
-  "body": "Days run on water: snorkel or dive the richest reefs on earth, kayak volcanic calderas, climb to Banda's colonial forts, watch dragons on Rinca with a ranger. The yacht carries everything — tenders, dive compressor, kayaks, paddleboards — and a spa and gym for the crossings. Cabins range from singles to the vast Owner's Suite across the bow.",
-  "verdict": "Route beats cabin here: book the leg that matches your season — Komodo May-Sep, Spice Islands shoulder, Raja Ampat Nov-Mar — and take the 14-night crossing if you can hold the time.",
-  "quote": { "text": "The first ever long-range ocean explorer yacht permanently based in East Indonesia.", "attribution": "Aqua Expeditions" },
-  "stats": [
-    { "value": "60m", "label": "Ex-naval explorer hull" },
-    { "value": "15", "label": "Individually designed cabins" },
-    { "value": "3", "label": "Seasonal cruising grounds" },
-    { "value": "76%", "label": "Of the world's coral species here" }
-  ],
-  "inclusions": ["All meals by chef Benjamin Cross", "House wines, beer and soft drinks", "All excursions, snorkelling and guided activities", "Diving for certified divers (equipment aboard)", "Kayaks, paddleboards, tenders", "Airport transfers at embarkation ports", "Laundry", "Wi-Fi"],
-  "rooms": [
-    { "name": "Cabin (Category I)", "type": "Cabin", "price": "1655", "per": "night", "size": "17", "size_unit": "sqm", "beds": "1 Queen or 2 Twins", "max_occupancy": "2", "description": "Individually designed, ocean windows, ensuite.", "photos": ["https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/c3c15304-f39f-4414-c1d4-cdea8f6faf00/public", "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/e7357ebf-d06e-4db2-2dc7-cdd9e99a0300/public"] },
-    { "name": "Suite (Category II)", "type": "Suite", "price": "1950", "per": "night", "size": "22", "size_unit": "sqm", "beds": "1 King", "max_occupancy": "2", "description": "Larger footprint, lounge corner, premium aspect.", "photos": ["https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/bbdd0961-c139-408a-cbe7-353561c99200/public"] },
-    { "name": "Owner's Suite (Category III)", "type": "Suite", "price": "2345", "per": "night", "size": "35", "size_unit": "sqm", "beds": "1 King", "max_occupancy": "3", "description": "Full-beam bow suite — the best room afloat in East Indonesia.", "photos": ["https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/26f55976-687d-4719-cb4b-1186d7cc5000/public"] }
-  ],
-  "photos": {
-    "hero": ["https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/2b3f807c-0196-4dad-c10c-a2c4a9e09300/public", "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/7a43099b-d49e-4a64-219e-6d90fd70c300/public"],
-    "gallery": ["https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/87a7724f-c795-4543-f517-b6897154b600/public", "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/d3a32e34-1872-4514-f83d-a65012d68400/public", "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/a8559c81-9088-4bc6-f386-2803ddf95c00/public", "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/e9ea0b56-0665-43bb-3652-7f7630d94700/public", "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/7e2723bc-df6c-4170-a8ff-78e532a43800/public", "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/7616f8c0-f469-42d7-1c97-d5dd8caad500/public", "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/df3af06e-7e7e-415c-a859-e06faa610d00/public", "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/c3c15304-f39f-4414-c1d4-cdea8f6faf00/public"]
+ "slug": "aqua-blu",
+ "name": "Aqua Blu",
+ "type": "Expedition yacht",
+ "status": "live",
+ "country": "Indonesia",
+ "region": "Komodo \u00b7 Spice Islands \u00b7 Raja Ampat",
+ "airport": "LBJ Labuan Bajo / SOQ Sorong (seasonal)",
+ "tag": "Coral Triangle \u00b7 Expedition \u00b7 Design",
+ "hook": "A former Royal Navy explorer reborn as East Indonesia's only long-range ocean yacht \u2014 15 cabins crossing Komodo, the Spice Islands and Raja Ampat.",
+ "location_line": "East Indonesia \u2014 seasonal routes",
+ "duration_tagline": "7 and 14-night expeditions",
+ "type_pill": "Ocean Explorer Yacht",
+ "rating": "4.9",
+ "reviews": "150",
+ "lat": "-8.49",
+ "lng": "119.88",
+ "price_indicator": "$11,590-$16,430 pp per 7 nights",
+ "commission_pct": "20",
+ "commission_rate": "10",
+ "cancellation": "Per Aqua Expeditions terms \u2014 confirmed at enquiry",
+ "p1": "A 60-metre ocean explorer \u2014 launched for the Royal Navy, hardened for open water, and rebuilt as the first luxury vessel permanently based in East Indonesia. Fifteen individually designed cabins follow the monsoon between Komodo's dragons, the nutmeg forts of the Banda Sea and Raja Ampat's reef walls.",
+ "p2": "Range is the whole point: Aqua Blu's naval hull and Quantum stabilizers cross seas the phinisi fleet cannot, which is why her calendar reads like a Coral Triangle atlas. Chef Benjamin Cross writes the menus from the spice-trade larder; dive masters and naturalist guides run the water.",
+ "p3": "The Bearing lists Aqua Blu as the serious answer to East Indonesia: the same house as Aqua Nera on the Amazon, trusted with the hardest itineraries in the world's most biodiverse seas.",
+ "body": "Days run on water: snorkel or dive the richest reefs on earth, kayak volcanic calderas, climb to Banda's colonial forts, watch dragons on Rinca with a ranger. The yacht carries everything \u2014 tenders, dive compressor, kayaks, paddleboards \u2014 and a spa and gym for the crossings. Cabins range from singles to the vast Owner's Suite across the bow.",
+ "verdict": "Route beats cabin here: book the leg that matches your season \u2014 Komodo May-Sep, Spice Islands shoulder, Raja Ampat Nov-Mar \u2014 and take the 14-night crossing if you can hold the time.",
+ "quote": {
+  "text": "The first ever long-range ocean explorer yacht permanently based in East Indonesia.",
+  "attribution": "Aqua Expeditions"
+ },
+ "stats": [
+  {
+   "value": "60m",
+   "label": "Ex-naval explorer hull"
   },
-  "total_rooms": "15", "max_guests": "30", "year": "1968 / rebuilt 2019",
-  "awards": "RINA, SOLAS and ISM classed — the highest safety ratings in Indonesian waters",
-  "season": "Komodo May-Sep · Spice Islands Apr & Oct · Raja Ampat Nov-Mar",
-  "getting_there": "Komodo legs: fly Bali to Labuan Bajo (LBJ, 1h). Raja Ampat legs: Jakarta to Sorong (SOQ, 4h). Aqua meets every flight; boarding is same-day.",
-  "private_access": {
-    "name": "The Banda nutmeg grove at dawn",
-    "description": "On Spice Islands legs, a private dawn walk through a working nutmeg grove on Banda Neira with its grower — the trees that redrew the world's maps — ending with coffee in the shadow of Fort Belgica before the day-boats arrive. Arranged only for The Bearing guests.",
-    "bullets": ["Private grower-led walk through a working nutmeg grove", "Fort Belgica before public hours", "Included with your booking — no extra charge"]
+  {
+   "value": "15",
+   "label": "Individually designed cabins"
   },
-  "contact": { "name": "Reservations", "email": "reservations@aquaexpeditions.com", "website": "https://www.aquaexpeditions.com/cruise-ships/aqua-blu" },
-  "meta_title": "Aqua Blu — East Indonesia Explorer Yacht · TheBearing",
-  "meta_description": "60m ex-Royal Navy explorer, 15 cabins, Komodo to Raja Ampat. Chef Benjamin Cross, diving included. From $11,590 per 7-night cruise.",
-  "tags": ["Diving", "Wildlife", "Remote", "Design", "Expedition", "All-inclusive"]
+  {
+   "value": "3",
+   "label": "Seasonal cruising grounds"
+  },
+  {
+   "value": "76%",
+   "label": "Of the world's coral species here"
+  }
+ ],
+ "inclusions": [
+  "All meals by chef Benjamin Cross",
+  "House wines, beer and soft drinks",
+  "All excursions, snorkelling and guided activities",
+  "Diving for certified divers (equipment aboard)",
+  "Kayaks, paddleboards, tenders",
+  "Airport transfers at embarkation ports",
+  "Laundry",
+  "Wi-Fi"
+ ],
+ "rooms": [
+  {
+   "name": "Cabin (Category I)",
+   "type": "Cabin",
+   "price": "1655",
+   "per": "night",
+   "size": "17",
+   "size_unit": "sqm",
+   "beds": "1 Queen or 2 Twins",
+   "max_occupancy": "2",
+   "description": "Individually designed, ocean windows, ensuite.",
+   "photos": [
+    "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/c3c15304-f39f-4414-c1d4-cdea8f6faf00/public",
+    "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/e7357ebf-d06e-4db2-2dc7-cdd9e99a0300/public"
+   ]
+  },
+  {
+   "name": "Suite (Category II)",
+   "type": "Suite",
+   "price": "1950",
+   "per": "night",
+   "size": "22",
+   "size_unit": "sqm",
+   "beds": "1 King",
+   "max_occupancy": "2",
+   "description": "Larger footprint, lounge corner, premium aspect.",
+   "photos": [
+    "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/bbdd0961-c139-408a-cbe7-353561c99200/public"
+   ]
+  },
+  {
+   "name": "Owner's Suite (Category III)",
+   "type": "Suite",
+   "price": "2345",
+   "per": "night",
+   "size": "35",
+   "size_unit": "sqm",
+   "beds": "1 King",
+   "max_occupancy": "3",
+   "description": "Full-beam bow suite \u2014 the best room afloat in East Indonesia.",
+   "photos": [
+    "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/26f55976-687d-4719-cb4b-1186d7cc5000/public"
+   ]
+  }
+ ],
+ "photos": {
+  "hero": [
+   "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/2b3f807c-0196-4dad-c10c-a2c4a9e09300/public",
+   "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/7a43099b-d49e-4a64-219e-6d90fd70c300/public",
+   "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/87a7724f-c795-4543-f517-b6897154b600/public",
+   "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/e9ea0b56-0665-43bb-3652-7f7630d94700/public",
+   "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/d3a32e34-1872-4514-f83d-a65012d68400/public"
+  ],
+  "gallery": [
+   "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/a8559c81-9088-4bc6-f386-2803ddf95c00/public",
+   "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/7e2723bc-df6c-4170-a8ff-78e532a43800/public",
+   "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/7616f8c0-f469-42d7-1c97-d5dd8caad500/public",
+   "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/df3af06e-7e7e-415c-a859-e06faa610d00/public",
+   "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/c3c15304-f39f-4414-c1d4-cdea8f6faf00/public",
+   "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/bbdd0961-c139-408a-cbe7-353561c99200/public",
+   "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/26f55976-687d-4719-cb4b-1186d7cc5000/public",
+   "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/e7357ebf-d06e-4db2-2dc7-cdd9e99a0300/public",
+   "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/87a7724f-c795-4543-f517-b6897154b600/public"
+  ]
+ },
+ "total_rooms": "15",
+ "max_guests": "30",
+ "year": "1968 / rebuilt 2019",
+ "awards": "RINA, SOLAS and ISM classed \u2014 the highest safety ratings in Indonesian waters",
+ "season": "Komodo May-Sep \u00b7 Spice Islands Apr & Oct \u00b7 Raja Ampat Nov-Mar",
+ "getting_there": "Komodo legs: fly Bali to Labuan Bajo (LBJ, 1h). Raja Ampat legs: Jakarta to Sorong (SOQ, 4h). Aqua meets every flight; boarding is same-day.",
+ "private_access": {
+  "name": "The Banda nutmeg grove at dawn",
+  "description": "On Spice Islands legs, a private dawn walk through a working nutmeg grove on Banda Neira with its grower \u2014 the trees that redrew the world's maps \u2014 ending with coffee in the shadow of Fort Belgica before the day-boats arrive. Arranged only for The Bearing guests.",
+  "bullets": [
+   "Private grower-led walk through a working nutmeg grove",
+   "Fort Belgica before public hours",
+   "Included with your booking \u2014 no extra charge"
+  ]
+ },
+ "contact": {
+  "name": "Reservations",
+  "email": "reservations@aquaexpeditions.com",
+  "website": "https://www.aquaexpeditions.com/cruise-ships/aqua-blu"
+ },
+ "meta_title": "Aqua Blu \u2014 East Indonesia Explorer Yacht \u00b7 TheBearing",
+ "meta_description": "60m ex-Royal Navy explorer, 15 cabins, Komodo to Raja Ampat. Chef Benjamin Cross, diving included. From $11,590 per 7-night cruise.",
+ "tags": [
+  "Diving",
+  "Wildlife",
+  "Remote",
+  "Design",
+  "Expedition",
+  "All-inclusive"
+ ]
 }
