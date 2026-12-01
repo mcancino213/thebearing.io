@@ -1,0 +1,51 @@
+{
+  "slug": "tusitiri-dhow",
+  "name": "Tusitiri",
+  "type": "Sailing dhow charter",
+  "status": "live",
+  "country": "Kenya",
+  "region": "Lamu Archipelago, Kenya's coast",
+  "airport": "LAU · Manda (1.5h from Nairobi, speedboat transfer)",
+  "tag": "Swahili coast · Exclusive use · Barefoot",
+  "hook": "A restored trading dhow, yours alone in the Lamu archipelago — star beds on deck, brass lanterns, sundowners on sandbanks that vanish with the tide.",
+  "location_line": "Lamu Archipelago, Kenya",
+  "duration_tagline": "Exclusive charter · sleeps 10 on deck",
+  "type_pill": "Private Sailing Dhow",
+  "rating": "4.9", "reviews": "35",
+  "lat": "-2.27", "lng": "40.92",
+  "price_indicator": "From ~$7,500/night · whole dhow",
+  "commission_pct": "15", "commission_rate": "10",
+  "cancellation": "Per charter terms — confirmed at enquiry",
+  "p1": "Once a working trading vessel, Tusitiri has been restored into the Swahili coast's most romantic liveaboard: a broad teak deck dressed in kilims and cushions, chartered whole for up to ten guests who sleep under the stars in crisp-linened star beds as the crew sails the Lamu archipelago.",
+  "p2": "Life happens entirely on deck. The galley at the bow sends out Swahili seafood; dinners land on remote beaches by lantern; days run on snorkelling, paddleboards, deep-sea fishing and slow sails between islands with two speedboats in attendance. Below deck: dressing rooms, day beds and shared showers — the dhow keeps her working bones.",
+  "p3": "The Bearing lists Tusitiri as the coast half of a perfect Kenya equation: three nights here after Arijiju's highlands is the bush-and-beach journey nobody else is curating at this level.",
+  "body": "The archipelago is the amenity: Lamu's UNESCO-listed old town, mangrove channels, whale sharks in season, and the kind of empty white sandbanks that exist only between tides. Children under five sail free; the deck is a playground teenagers don't want to leave.",
+  "verdict": "Charter her for three nights minimum and let the captain chase the tides — and have the crew set the star beds early; falling asleep to rigging creak under the Milky Way is the whole point.",
+  "quote": { "text": "Coastal adventure with relaxed, barefoot elegance.", "attribution": "Lightfoot Travel" },
+  "stats": [
+    { "value": "10", "label": "Guests, whole dhow" },
+    { "value": "0", "label": "Walls between you and the stars" },
+    { "value": "2", "label": "Speedboats in attendance" },
+    { "value": "UNESCO", "label": "Lamu old town across the water" }
+  ],
+  "inclusions": ["Full crew and all meals", "Swahili seafood menus from the deck galley", "Snorkelling, paddleboards, deep-sea fishing", "Two speedboats for excursions", "Beach dinners and sandbank sundowners", "Lamu old town visits", "Manda airstrip speedboat transfers"],
+  "exclusive": { "sleeps": "10", "bedrooms": "0", "baths": "2", "price": "7500", "per": "night", "min_nights": "3", "staff": "Full crew incl. captain and chef", "oneline": "The whole dhow — star beds for 10, crew, speedboats and the archipelago" },
+  "rooms": [],
+  "photos": {
+    "hero": ["$IMG/65db06df-fef0-4bf0-9552-d08d01913300/public", "$IMG/ce11f849-b3a6-49f9-3715-06611a7a7800/public", "$IMG/b2a2c53a-fa97-4a26-eb73-88f2ef7ec900/public", "$IMG/b0efd6ed-f100-4d70-c041-8492a2494d00/public", "$IMG/40baa26a-1324-4dcf-ba71-c60ce97def00/public"],
+    "gallery": ["$IMG/cd694d22-a693-49d9-79e3-f1a5038d3300/public", "$IMG/4d47ba64-021a-43fa-4b50-13833aff3c00/public", "$IMG/bf74a8c4-0dae-4e18-c371-f064c7cdf800/public", "$IMG/58e1bae2-ad29-43c0-dbe4-0a9396f9a300/public", "$IMG/65db06df-fef0-4bf0-9552-d08d01913300/public", "$IMG/b2a2c53a-fa97-4a26-eb73-88f2ef7ec900/public"]
+  },
+  "total_rooms": "0", "max_guests": "10", "year": "Traditional build · restored as liveaboard",
+  "awards": "Lamu old town — UNESCO World Heritage — is the home anchorage",
+  "season": "January–April and August–December; closed for the long rains",
+  "getting_there": "Daily flights Nairobi Wilson to Manda (LAU, ~1.5h); the dhow's speedboat meets the airstrip jetty — you're aboard in minutes.",
+  "private_access": {
+    "name": "The sandbank that isn't on the chart",
+    "description": "On every Bearing charter, the captain times one evening to a tidal sandbank only he can find twice — table, lanterns and firepit set on sand that won't exist by midnight.",
+    "bullets": ["Private dinner on a vanishing tidal sandbank", "Timed to the captain's own tide knowledge", "Included with your charter — no extra charge"]
+  },
+  "contact": { "name": "Charter enquiries", "email": "info@lightfoottravel.com", "website": "https://www.lightfoottravel.com/property/tusitiri-dhow" },
+  "meta_title": "Tusitiri — Private Dhow Charter · Lamu, Kenya · TheBearing",
+  "meta_description": "A restored Swahili trading dhow, exclusively yours: star beds for 10, crew and speedboats in the Lamu archipelago. From ~$7,500/night.",
+  "tags": ["Exclusive use", "Family-friendly", "Heritage", "Beach", "Remote", "Sailing"]
+}

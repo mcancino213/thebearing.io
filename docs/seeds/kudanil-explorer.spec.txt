@@ -1,0 +1,51 @@
+{
+  "slug": "kudanil-explorer",
+  "name": "Kudanil Explorer",
+  "type": "Expedition yacht charter",
+  "status": "live",
+  "country": "Indonesia",
+  "region": "Raja Ampat · Komodo · Banda Sea",
+  "airport": "LBJ / SOQ / AMQ by season",
+  "tag": "Private charter · Expedition · Diving",
+  "hook": "A steel rig-support ship turned 16-guest explorer — yours alone, going where Indonesia's phinisi fleet cannot.",
+  "location_line": "East Indonesia — your route, your call",
+  "duration_tagline": "Private charter · typically 6-10 nights",
+  "type_pill": "Private Explorer Yacht",
+  "rating": "4.9", "reviews": "40",
+  "lat": "-0.5", "lng": "130.5",
+  "price_indicator": "From $26,000/night · whole yacht",
+  "commission_pct": "15", "commission_rate": "10",
+  "cancellation": "Per charter agreement — confirmed at enquiry",
+  "p1": "Built in 1978 as an offshore safety-standby vessel and rebuilt as a 50-metre explorer yacht, Kudanil carries 16 guests in eight identical 30.5 m² cabins — every one with its own 11 m² private terrace — and a crew of 21 into the parts of Indonesia the charts go quiet on.",
+  "p2": "This is charter-only, and that is the product: no itinerary but yours. Surf trips to uncharted reef passes, dive charters through the Coral Triangle's far corners, family takeovers island-hopping the Banda Sea. The steel hull and commercial pedigree mean weather plans are suggestions, not constraints.",
+  "p3": "The Bearing lists Kudanil as the full-takeover counterpart to Aqua Blu: when sixteen of you want the archipelago to yourselves, this is the vessel that makes the far water reachable.",
+  "body": "Aboard: a spa room, library lounge, gym, jacuzzi on the monkey island, and a teak top-deck table that seats all sixteen under shade. Tenders, dive compressor, surf and snorkel kit all carried. Each cabin's terrace day-bed turns the ship into sixteen private decks at anchor.",
+  "verdict": "Charter her for the crossing itineraries a scheduled ship can't sell — Sorong to Ambon through the Banda Sea is the one the crew themselves rave about. Book the full week; the far reefs need it.",
+  "quote": { "text": "Cruise in absolute comfort while expert guides take you through the magnificent marine paradise of Indonesia.", "attribution": "Yacht Charter Indonesia" },
+  "stats": [
+    { "value": "50m", "label": "Steel expedition hull" },
+    { "value": "8", "label": "Cabins, all with private terrace" },
+    { "value": "21", "label": "Crew for 16 guests" },
+    { "value": "1978", "label": "Built for the open ocean" }
+  ],
+  "inclusions": ["Full board and crew of 21", "All water sports gear incl. diving and surf kit", "Tenders and expedition equipment", "Spa room and jacuzzi", "Route planning with the operator", "Note: ++ rates — fuel, park fees and taxes itemised at charter"],
+  "exclusive": { "sleeps": "16", "bedrooms": "8", "baths": "8", "price": "26000", "per": "night", "min_nights": "5", "staff": "21 crew", "oneline": "The whole explorer — 8 terraced cabins, 21 crew, any route in the archipelago" },
+  "rooms": [],
+  "photos": {
+    "hero": ["$IMG/fbd40da6-60f9-4830-634b-32a9a2884200/public", "$IMG/c553997e-bd49-40ae-ba79-d8505343c100/public", "$IMG/d1badce2-6c01-45a5-c6ad-062da0f8d900/public", "$IMG/694be425-f197-43b6-4e35-27ba4fe61e00/public", "$IMG/2782c264-9291-41f0-3f4b-23b1c093a600/public"],
+    "gallery": ["$IMG/755b147f-f123-4cb4-a159-a94a8020e500/public", "$IMG/06a40a50-fec0-4ff1-9dae-2562295e6400/public", "$IMG/f7caa65b-bf26-4588-e848-2c0f01439300/public", "$IMG/9a372a5a-d9e4-4751-b681-f30ca5779900/public", "$IMG/708904f3-1419-4753-65da-38fe320be800/public", "$IMG/fbd40da6-60f9-4830-634b-32a9a2884200/public"]
+  },
+  "total_rooms": "8", "max_guests": "16", "year": "1978 / rebuilt 2018",
+  "awards": "Commercial-class safety pedigree — built as an offshore standby vessel",
+  "season": "Year-round — Raja Ampat Oct-Apr, Komodo & south May-Sep, Banda crossings on the shoulders",
+  "getting_there": "Embarkation follows your route: Labuan Bajo (via Bali), Sorong (via Jakarta) or Ambon. The operator coordinates every leg once the charter is set.",
+  "private_access": {
+    "name": "The unnamed pass",
+    "description": "Every Kudanil charter The Bearing books includes one day steered by the crew's own logbook — a reef pass, surf break or lagoon that appears on no itinerary they publish. Where it is depends on the season. That's the point.",
+    "bullets": ["One day routed entirely off the published map", "Chosen by the crew from their private logbook", "Included with your charter — no extra charge"]
+  },
+  "contact": { "name": "Charter Desk", "email": "info@yachtcharterindonesia.com", "website": "https://www.yachtcharterindonesia.com/yachts/kudanil-explorer/" },
+  "meta_title": "Kudanil Explorer — Private Expedition Yacht Charter · Indonesia · TheBearing",
+  "meta_description": "50m steel explorer, 8 terraced cabins, 21 crew, 16 guests — whole-yacht charter from $26,000/night across Raja Ampat, Komodo and the Banda Sea.",
+  "tags": ["Remote", "Diving", "Surf", "Family-friendly", "Exclusive use", "Expedition"]
+}
