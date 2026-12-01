@@ -33,7 +33,7 @@ export function buildProperty(spec) {
   const ex = spec.exclusive || null;
 
   const property = {
-    commission_pct: S(spec.commission_pct || '20'),
+    commission_pct: Number(spec.commission_pct || 20),
     booking_type: S(spec.booking_type || 'enquiry'),
     price_indicator: S(spec.price_indicator),
     partner_emails: [], partnerUserIds: [], experiences: [],

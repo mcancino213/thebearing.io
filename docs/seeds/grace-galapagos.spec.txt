@@ -1,0 +1,55 @@
+{
+  "slug": "grace-galapagos",
+  "name": "Grace",
+  "type": "Expedition yacht",
+  "status": "live",
+  "country": "Ecuador",
+  "region": "Galápagos Islands",
+  "airport": "GPS · Seymour Baltra (via Quito or Guayaquil)",
+  "tag": "Wildlife · Heritage · Yacht",
+  "hook": "Grace Kelly's honeymoon yacht, reborn as the Galápagos' most storied small ship — 16 guests, nine cabins, Darwin's islands at eye level.",
+  "location_line": "Galápagos Islands, Ecuador",
+  "duration_tagline": "8-day expeditions · full charter available",
+  "type_pill": "Classic Expedition Yacht",
+  "rating": "4.96", "reviews": "707",
+  "lat": "-0.45", "lng": "-90.28",
+  "price_indicator": "$10,950-$15,400 pp per 8-day cruise",
+  "commission_pct": "20", "commission_rate": "10",
+  "cancellation": "Per Quasar Expeditions terms — confirmed at enquiry",
+  "p1": "A 44-metre classic motor yacht launched in 1928, given to Grace Kelly and Prince Rainier for their 1956 honeymoon, and now — after a full 2022 rebuild — carrying just 16 guests through the Galápagos with two naturalist guides and a crew of ten.",
+  "p2": "Quasar Expeditions has run the Galápagos' definitive small ships for four decades, and Grace is their jewel: teak decks, a storied hull that served at Dunkirk, and an 8:1 guest-to-guide ratio the big expedition ships cannot touch. Eight-day itineraries alternate between the western volcanoes and the central archipelago, hitting the landing sites before and after the fleet.",
+  "p3": "The Bearing lists Grace for the collision of provenance and access: a royal yacht whose history would carry a museum, doing real expedition work in the only archipelago where the wildlife ignores you completely.",
+  "body": "Nine cabins across three decks — four Premium Staterooms, two Twin Suites, two Master Suites, and the Grace Kelly Suite on the Monaco deck with its private terrace. Days run wet landings, snorkels with sea lions and marine iguanas, and panga rides under naturalists who have worked these islands for decades; evenings end on deck with the archipelago's unpolluted sky.",
+  "verdict": "Book the Grace Kelly Suite if it's open — the Monaco deck terrace is the best seat in the archipelago. Jun–Nov brings the cold nutrient water: whale sharks, penguins, and the liveliest seas for snorkelling.",
+  "quote": { "text": "World's #1 Intimate-Ship Ocean Cruise Line, nine years running.", "attribution": "Travel + Leisure World's Best Awards, 2018–2026" },
+  "stats": [
+    { "value": "1928", "label": "Launched" },
+    { "value": "16", "label": "Guests" },
+    { "value": "9x", "label": "T+L World's Best wins" },
+    { "value": "1956", "label": "The royal honeymoon" }
+  ],
+  "inclusions": ["All meals aboard", "House wines and beer with meals", "Twice-daily guided excursions and snorkels", "Two naturalist guides (8:1 ratio)", "Wetsuits, snorkel gear and kayaks", "Baltra airport transfers", "Galápagos National Park briefings"],
+  "rooms": [
+    { "name": "Premium Stateroom", "type": "Stateroom", "price": "1640", "per": "night", "size": "16", "size_unit": "sqm", "beds": "1 Queen or 2 Twins", "max_occupancy": "2", "description": "Carolina deck, ocean windows, ensuite rain shower.", "photos": ["https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/368a10cc-2a93-432d-3cc2-7b7d46667800/public", "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/2628331e-0ed1-4e91-8037-f067b6699a00/public"] },
+    { "name": "Twin Suite", "type": "Suite", "price": "1740", "per": "night", "size": "18", "size_unit": "sqm", "beds": "2 Twins or 1 King", "max_occupancy": "2", "description": "Albert deck, larger footprint, ideal for friends sharing.", "photos": ["https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/22032e17-d5c1-4c1e-12b1-a86ccce41800/public"] },
+    { "name": "Master Suite", "type": "Suite", "price": "1880", "per": "night", "size": "20", "size_unit": "sqm", "beds": "1 King", "max_occupancy": "2", "description": "Albert deck forward, panoramic glass.", "photos": ["https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/54825bc5-e99a-4f7c-1536-97162b568400/public"] },
+    { "name": "Grace Kelly Suite", "type": "Suite", "price": "2085", "per": "night", "size": "24", "size_unit": "sqm", "beds": "1 King", "max_occupancy": "2", "description": "Monaco deck with private terrace — the owner's suite of the royal years.", "photos": ["https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/6b69b89f-4e67-461b-5be3-edb359ba1f00/public"] }
+  ],
+  "photos": {
+    "hero": ["https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/b5e34242-289c-4bcd-3b63-31f66c28cf00/public", "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/cd8c6d5a-90a8-4b30-294c-2c9751ed5f00/public"],
+    "gallery": ["https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/04bec0d7-9660-4e05-f283-a05d68deb600/public", "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/9085acaa-7539-475c-e959-94b9a45e2800/public", "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/45750e3c-838f-4d6b-fd0c-bf776845b100/public", "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/9282b8b6-8abc-4575-1bc1-619097852e00/public", "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/da9f71fe-0e6d-448c-0919-eeb6a69cdf00/public", "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/039d8100-8ccc-488e-9803-68daddde3d00/public", "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/368a10cc-2a93-432d-3cc2-7b7d46667800/public", "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/6b69b89f-4e67-461b-5be3-edb359ba1f00/public"]
+  },
+  "total_rooms": "9", "max_guests": "16", "year": "1928 / rebuilt 2022",
+  "awards": "Travel + Leisure World's Best Awards — #1 Intimate-Ship Ocean Cruise Line, 9 wins 2018–2026",
+  "season": "Year-round — Dec-May warm and calm, Jun-Nov cool nutrient-rich water (whale sharks, penguins)",
+  "getting_there": "Fly Quito (UIO) or Guayaquil (GYE) to Baltra (GPS, ~2h). Quasar meets the flight; the yacht boards a short panga ride from the dock.",
+  "private_access": {
+    "name": "Dinner on the Monaco deck",
+    "description": "One evening at anchor, the owner's deck where Grace and Rainier dined is set for two — white linen, the islands going dark around you, the crew below decks. Arranged on every Bearing sailing, exclusively for our guests.",
+    "bullets": ["Private table for two on the Grace Kelly Suite terrace", "Menu and wines chosen with the chef that morning", "Included with your booking — no extra charge"]
+  },
+  "contact": { "name": "Reservations", "email": "info@quasarex.com", "phone": "+1 415 738 8369", "website": "https://www.quasarex.com/galapagos/my-grace" },
+  "meta_title": "Grace — Galápagos Expedition Yacht · Ecuador · TheBearing",
+  "meta_description": "Grace Kelly's 1928 honeymoon yacht, rebuilt for 16 guests in the Galápagos. 8:1 guide ratio, 9x T+L World's Best. From $10,950 per cruise.",
+  "tags": ["Wildlife", "Heritage", "Snorkelling", "Honeymoon", "Family-friendly", "All-inclusive"]
+}
