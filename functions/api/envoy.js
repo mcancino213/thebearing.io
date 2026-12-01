@@ -1494,6 +1494,42 @@ export default {
       });
     }
 
+    // ── /api/upload-from-url — server-side re-host into CF Images (v78a) ──
+    // POST { url } (admin only). The worker fetches the image itself — no
+    // browser CORS constraints — and pushes it into Cloudflare Images.
+    // Built for the collection build-out: property photos are pulled from the
+    // properties' own sites and re-hosted rather than hotlinked, so listings
+    // don't rot when a partner reshuffles their CDN.
+    if (url.pathname === '/api/upload-from-url') {
+      if (request.method !== 'POST') return jsonResponse({ error: 'POST only' }, 405);
+      if (!(await isAdmin())) return adminDenied();
+      const token = env.CF_IMAGES_TOKEN;
+      if (!token) return jsonResponse({ error: 'CF_IMAGES_TOKEN secret not configured' }, 500);
+      let body;
+      try { body = await request.json(); } catch (e) { return jsonResponse({ error: 'Bad JSON' }, 400); }
+      const srcUrl = body && body.url;
+      if (!srcUrl || !/^https:\/\//i.test(srcUrl)) return jsonResponse({ error: 'url (https) required' }, 400);
+      // CF Images can ingest by URL directly — no need to stream the bytes through us.
+      const upForm = new FormData();
+      upForm.append('url', srcUrl);
+      const cfRes2 = await fetch(
+        `https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT_ID}/images/v1`,
+        { method: 'POST', headers: { 'Authorization': `Bearer ${token}` }, body: upForm }
+      );
+      const cfData2 = await cfRes2.json();
+      if (!cfRes2.ok || !cfData2.success) {
+        const msg2 = cfData2.errors && cfData2.errors.length
+          ? cfData2.errors.map(e => e.message).join(', ')
+          : 'CF Images ingest failed';
+        return jsonResponse({ error: msg2, source: srcUrl }, 502);
+      }
+      return jsonResponse({
+        ok: true,
+        id: cfData2.result.id,
+        url: `https://imagedelivery.net/${CF_ACCOUNT_HASH}/${cfData2.result.id}/public`
+      });
+    }
+
     // ── /api/booking/mark-seen ────────────────────────────────────
     // v73ah: clear seenByPartner / seenByAdmin flag on a confirmed booking.
     // Called when the partner or admin opens the booking detail view. Used
