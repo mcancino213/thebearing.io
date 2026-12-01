@@ -6,7 +6,7 @@ Source-of-truth specs for the 30-property launch collection. Each property:
 
 Seeding (from an admin-authenticated browser console on thebearing.io):
   const s='aqua-nera';
-  const P=await fetch('/docs/seeds/'+s+'.payload.json').then(r=>r.json());
+  const P=await fetch('/docs/seeds/'+s+'.payload.txt').then(r=>r.json());
   await fetch('/api/property',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(P)});
   const D=await fetch('/docs/seeds/'+s+'.dossier.txt').then(r=>r.text());
   await fetch('/api/dossier',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({slug:s,dossier:D})});
