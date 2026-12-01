@@ -1,0 +1,55 @@
+{
+  "slug": "islas-secas",
+  "name": "Islas Secas",
+  "type": "Private island resort",
+  "status": "live",
+  "country": "Panama",
+  "region": "Gulf of Chiriquí, Pacific Panama",
+  "airport": "Private air from Panama City (PTY) · 1h by resort plane",
+  "tag": "Private islands · Conservation · Ocean",
+  "hook": "Fourteen Pacific islands, nine casitas, 100% solar — a private archipelago where humpbacks calve off your terrace and 75% of revenues fund its conservation.",
+  "location_line": "Islas Secas archipelago, Gulf of Chiriquí",
+  "duration_tagline": "All-inclusive · max 24 guests",
+  "type_pill": "Private Archipelago",
+  "rating": "4.9", "reviews": "120",
+  "lat": "7.98", "lng": "-82.03",
+  "price_indicator": "From ~$3,500/night casita, all-inclusive",
+  "commission_pct": "20", "commission_rate": "10",
+  "cancellation": "Per resort terms — confirmed at enquiry",
+  "p1": "An entire fourteen-island archipelago in Panama's Gulf of Chiriquí, run as one 24-guest resort: nine casitas on one island, thirteen islands left wild, and the Pacific's richest waters — Coiba's UNESCO marine park next door — as the daily playground.",
+  "p2": "Everything runs on the sun and almost nothing leaves the island: 100% solar power, desalinated water, zero single-use plastic, and the owner's foundation directing the majority of revenues into marine conservation and ranger programs. Humpbacks calve here July-October; the diving and bluewater fishing are world-class year-round.",
+  "p3": "The Bearing lists Islas Secas as the Americas' private-island benchmark — Caribbean-level polish on the wilder ocean, with a conservation ledger that out-argues every overwater-villa brand.",
+  "body": "Casitas range from the romantic Mirador and roll-up-wall Tented Casitas to the four-bedroom Casa Cavada with its semi-Olympic infinity pool. Days run by boat: Coiba dives, whale watching, deserted-beach drops, mangrove paddles, and the resort's sportfishing program released at the gunwale.",
+  "verdict": "Come July-October for the humpback season; book Casa Cavada for a family takeover. The one-hour private flight from Panama City is included at certain stay lengths — ask at enquiry.",
+  "quote": { "text": "True untamed beauty on 14 remote islands — driven by conservation, defined by adventure.", "attribution": "Islas Secas" },
+  "stats": [
+    { "value": "14", "label": "Islands, one resort" },
+    { "value": "24", "label": "Guests maximum" },
+    { "value": "100%", "label": "Solar powered" },
+    { "value": "75%", "label": "Of revenues to conservation" }
+  ],
+  "inclusions": ["All meals and open bar", "One guided adventure daily per casita (boats, dives, whales in season)", "Non-motorised water sports", "Laundry", "Panama City air transfer on qualifying stays", "Conservation program access"],
+  "rooms": [
+    { "name": "Casita Mirador", "type": "Casita", "price": "3500", "per": "night", "size": "90", "size_unit": "sqm", "beds": "1 King", "max_occupancy": "2", "description": "Hidden-in-the-trees romantic casita with terrace and plunge pool.", "photos": ["$IMG/913219ef-648a-4224-352c-b410bb742800/public"] },
+    { "name": "Tented Casita", "type": "Casita", "price": "3800", "per": "night", "size": "100", "size_unit": "sqm", "beds": "1 King", "max_occupancy": "2", "description": "Walls roll up to the garden; outdoor soaking tub under the canopy.", "photos": ["$IMG/1de9d33c-9a80-474e-330a-201e80973200/public", "$IMG/347172f8-e16b-4ae6-b858-ecf69a2ab000/public"] },
+    { "name": "Casita Grande", "type": "Villa", "price": "9500", "per": "night", "size": "400", "size_unit": "sqm", "beds": "4 Kings across 4 casitas", "max_occupancy": "8", "description": "Four-casita family compound with private pool and ocean terraces.", "photos": ["$IMG/e82706e4-df24-4ca5-650e-c443c86fcc00/public", "$IMG/b0e9967f-4f6b-4b3f-ad4e-35a034a8c100/public"] },
+    { "name": "Casa Cavada", "type": "Villa", "price": "12000", "per": "night", "size": "600", "size_unit": "sqm", "beds": "4 BR / 6 BA", "max_occupancy": "8", "description": "The owner's-grade house: gym, bar, semi-Olympic infinity pool.", "photos": ["$IMG/ffef2f5c-7059-4393-4ba6-10943f1ff600/public", "$IMG/ee3b25ba-4bf4-4dad-4ab6-096b0eefcd00/public", "$IMG/5de180a5-1ded-4766-4249-a00c85cebe00/public"] }
+  ],
+  "photos": {
+    "hero": ["$IMG/9651eaf8-4180-4884-9822-5230571c8000/public", "$IMG/559f1dd3-367a-4b28-5adf-c8a8126d9700/public", "$IMG/ee3b25ba-4bf4-4dad-4ab6-096b0eefcd00/public", "$IMG/1027c91b-a817-4fad-c2ed-9a4cb445d400/public", "$IMG/bcee781a-e429-491d-f662-12d7e3f4b700/public"],
+    "gallery": ["$IMG/913219ef-648a-4224-352c-b410bb742800/public", "$IMG/347172f8-e16b-4ae6-b858-ecf69a2ab000/public", "$IMG/ffef2f5c-7059-4393-4ba6-10943f1ff600/public", "$IMG/5de180a5-1ded-4766-4249-a00c85cebe00/public", "$IMG/e82706e4-df24-4ca5-650e-c443c86fcc00/public", "$IMG/a1003929-1b3b-4082-2347-73ab6b910a00/public", "$IMG/0fcaca3d-68f7-4de1-1f71-9dc792947600/public", "$IMG/25b1f0ee-6f40-4dc0-97df-195b094eb800/public", "$IMG/311d3b83-3fa1-46e3-81bf-4a1d4d174400/public", "$IMG/1de9d33c-9a80-474e-330a-201e80973200/public"]
+  },
+  "total_rooms": "9", "max_guests": "24", "year": "Opened 2019",
+  "awards": "100% solar private archipelago; majority of revenues to the Islas Secas Foundation's marine conservation",
+  "season": "Open ~mid-November through September; humpback season Jul-Oct",
+  "getting_there": "International to Panama City (PTY), overnight if needed, then the resort's one-hour private flight to the archipelago's airstrip and a short boat hop.",
+  "private_access": {
+    "name": "An island of your own for a day",
+    "description": "One of the archipelago's thirteen wild islands, set up for just your party — chef-dropped lunch, snorkel gear, a tender on call and nobody else on the sand until pickup.",
+    "bullets": ["A private wild island for the day", "Chef-set beach lunch and tender on call", "Included with your booking — no extra charge"]
+  },
+  "contact": { "name": "Reservations", "email": "reservations@islassecas.com", "website": "https://islassecas.com" },
+  "meta_title": "Islas Secas — Private Archipelago · Panama · TheBearing",
+  "meta_description": "14 Pacific islands, 9 casitas, 24 guests, 100% solar — all-inclusive from ~$3,500/night with humpbacks off the terrace.",
+  "tags": ["Private island", "Diving", "Wildlife", "Family-friendly", "All-inclusive", "Conservation"]
+}
