@@ -1,0 +1,54 @@
+{
+  "slug": "the-newt",
+  "name": "The Newt in Somerset",
+  "type": "Country estate hotel",
+  "status": "live",
+  "country": "England",
+  "region": "Bruton, Somerset",
+  "airport": "BRS Bristol (1h) · LHR Heathrow (2h) · Castle Cary rail 10 min",
+  "tag": "Gardens · Cyder · Georgian",
+  "hook": "A Georgian estate rebuilt as Britain's garden obsession — Hadspen House, cyder orchards, Roman villa, and the most talked-about grounds in England.",
+  "location_line": "Hadspen, Bruton, Somerset",
+  "duration_tagline": "Hadspen House, Farmyard & Yarlington rooms",
+  "type_pill": "English Estate",
+  "rating": "4.8", "reviews": "400",
+  "lat": "51.10", "lng": "-2.44",
+  "price_indicator": "From ~£700/night incl. gardens & spa",
+  "commission_pct": "20", "commission_rate": "10",
+  "cancellation": "Per estate terms — confirmed at enquiry",
+  "p1": "The Newt is what happens when a garden gets a hotel rather than the reverse: 300 years of orchards, lakes and woodland reimagined at extraordinary expense, with honey-stone Hadspen House at the centre, the Farmyard's rooms across the valley, and a working cyder press whose bottles anchor every table.",
+  "p2": "Guests hold the keys to the whole estate: the gardens and their parabola of apples, the Story of Gardening museum, a reconstructed Roman villa, woodland spa with indoor-outdoor pools, and estate-to-plate dining that begins metres from the kitchen.",
+  "p3": "The Bearing lists The Newt as England's benchmark stay: the country-house hotel re-invented by people who decided the garden, not the lobby, was the luxury.",
+  "body": "Rooms split between Hadspen House's Georgian grandeur, the Farmyard's contemporary-rustic suites, and Yarlington's village houses. Days run garden-first: dawn walks before day visitors, beekeeping and cyder tastings, the spa's hammam, croquet as the light drops. Winter brings fires, frost and a wellbeing programme tuned to the season.",
+  "verdict": "Stay at Hadspen House for the full Georgian theatre, the Farmyard for quiet modern comfort. Two nights minimum — the estate needs a full day before it stops feeling like a visit and starts feeling like yours.",
+  "quote": { "text": "A place of wonderment — Georgian heritage and 300 years of curated orchards, lakes and woodlands.", "attribution": "The Newt in Somerset" },
+  "stats": [
+    { "value": "300", "label": "Years of gardens" },
+    { "value": "3,000", "label": "Acres of Somerset estate" },
+    { "value": "70+", "label": "Apple varieties pressed" },
+    { "value": "1", "label": "Roman villa, rebuilt" }
+  ],
+  "inclusions": ["Full estate and garden access for your whole stay", "Woodland spa access", "Story of Gardening museum and Roman villa", "Garden tours and seasonal programme", "Estate breakfast", "Castle Cary station transfers"],
+  "rooms": [
+    { "name": "Hadspen House Room", "type": "Room", "price": "700", "per": "night", "size": "35", "size_unit": "sqm", "beds": "1 King", "max_occupancy": "2", "description": "Georgian proportions, garden views, the house's jewel rooms.", "photos": ["$IMG/3377d920-1e9b-4227-6f24-9de02f12c200/public", "$IMG/1431fbc0-c9c0-4ad6-b657-06c34e697400/public"] },
+    { "name": "Farmyard Suite", "type": "Suite", "price": "850", "per": "night", "size": "50", "size_unit": "sqm", "beds": "1 King", "max_occupancy": "2", "description": "Contemporary rustic across the valley — fires, tubs, long views.", "photos": ["$IMG/935e28c7-4092-4bd4-7aab-3195d59d1800/public", "$IMG/13449361-ff0a-4474-7ff6-3fe5e6456e00/public"] },
+    { "name": "Yarlington House", "type": "Villa", "price": "1500", "per": "night", "size": "150", "size_unit": "sqm", "beds": "Multiple bedrooms", "max_occupancy": "8", "description": "The estate's village houses for families and parties.", "photos": ["$IMG/b2e6e19e-42e5-465e-fb0d-ed207125ca00/public"] }
+  ],
+  "photos": {
+    "hero": ["$IMG/b2e6e19e-42e5-465e-fb0d-ed207125ca00/public", "$IMG/455cfe4f-e224-4854-5c28-b81e2af6ce00/public", "$IMG/f82dffcf-04e7-47d2-7429-659cd0311400/public", "$IMG/3377d920-1e9b-4227-6f24-9de02f12c200/public", "$IMG/935e28c7-4092-4bd4-7aab-3195d59d1800/public"],
+    "gallery": ["$IMG/1431fbc0-c9c0-4ad6-b657-06c34e697400/public", "$IMG/13449361-ff0a-4474-7ff6-3fe5e6456e00/public", "$IMG/a23f93f7-79b8-4b2f-b1e8-72ad5927e300/public", "$IMG/455cfe4f-e224-4854-5c28-b81e2af6ce00/public", "$IMG/f82dffcf-04e7-47d2-7429-659cd0311400/public", "$IMG/b2e6e19e-42e5-465e-fb0d-ed207125ca00/public"]
+  },
+  "total_rooms": "40", "max_guests": "90", "year": "Georgian estate · reborn 2019",
+  "awards": "Widely cited as Britain's most ambitious estate revival; World's 50 Best Hotels listee",
+  "season": "Year-round — each season programmed deliberately, winter included",
+  "getting_there": "Great Western rail London Paddington to Castle Cary (90 min), estate car for the last ten minutes; Bristol airport one hour by road.",
+  "private_access": {
+    "name": "The gardens before the gates",
+    "description": "A head-gardener's walk through the parabola and kitchen gardens at dawn, before the estate opens to members and day visitors — the Newt's famous grounds, empty. Arranged for Bearing guests.",
+    "bullets": ["Dawn gardens walk with a head gardener", "The parabola and cyder orchards before opening", "Included with your booking — no extra charge"]
+  },
+  "contact": { "name": "Reservations", "email": "stay@thenewtinsomerset.com", "website": "https://thenewtinsomerset.com/hotel" },
+  "meta_title": "The Newt in Somerset — English Estate · TheBearing",
+  "meta_description": "Hadspen House, legendary gardens, cyder orchards and a woodland spa on 3,000 Somerset acres. From ~£700/night.",
+  "tags": ["Gardens", "Wellness", "Family-friendly", "Heritage", "Food", "Romantic"]
+}
