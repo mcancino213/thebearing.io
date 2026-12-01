@@ -1,0 +1,54 @@
+{
+  "slug": "fogo-island-inn",
+  "name": "Fogo Island Inn",
+  "type": "Boutique hotel",
+  "status": "live",
+  "country": "Canada",
+  "region": "Fogo Island, Newfoundland",
+  "airport": "YYT St. John's + drive & ferry, or YGP Gander + 1h drive & ferry",
+  "tag": "North Atlantic · Design · Community",
+  "hook": "Twenty-nine rooms on stilts over the North Atlantic — a world-famous building where every dollar of surplus goes back to the island that built it.",
+  "location_line": "Joe Batt's Arm, Fogo Island, Newfoundland",
+  "duration_tagline": "Full board · 3-night minimum",
+  "type_pill": "North Atlantic Inn",
+  "rating": "4.9", "reviews": "400",
+  "lat": "49.73", "lng": "-54.17",
+  "price_indicator": "From ~CAD $2,500 / ~US$1,800 per night, full board",
+  "commission_pct": "20", "commission_rate": "10",
+  "cancellation": "Per Inn terms — confirmed at enquiry",
+  "p1": "Todd Saunders' white X on the Newfoundland rock is one of the most photographed buildings in modern hospitality — 29 one-of-a-kind rooms, every one with floor-to-ceiling glass onto open North Atlantic, icebergs in spring, whales in summer, northern lights when the sky allows.",
+  "p2": "The Inn is a social business: 100% of operating surpluses are reinvested in Fogo Island through the Shorefast foundation, and an Economic Nutrition label on every rate shows where the money goes. Community hosts — islanders, not concierges — orient every guest. In 2026 MICHELIN gave it Three Keys.",
+  "p3": "The Bearing lists Fogo for the full argument: world-class architecture, a kitchen built on island foodways, and the rare luxury of knowing exactly what your stay funds.",
+  "body": "Everything is included: all meals (at the Inn and at any restaurant on the island), 24-hour room service, the cinema, art gallery and rooftop hot tubs facing the sea, guided hikes with outdoor gear provided, bikes and fat bikes, shuttle, even the carbon offset for your stay. Rooms range from Newfoundland and Labrador rooms to the Earth, Sunrise, Sunset, Family and Loft suites — handmade quilts and punched-tin lamps from island makers in every one.",
+  "verdict": "Come in iceberg season (May-June) or for winter's Shed dinners and auroras. Book four nights — the island needs three days and the weather needs a spare.",
+  "quote": { "text": "Experience a place unlike any other — entangled with nature, rooted in community.", "attribution": "Fogo Island Inn" },
+  "stats": [
+    { "value": "3", "label": "MICHELIN Keys, 2026" },
+    { "value": "29", "label": "One-of-a-kind rooms" },
+    { "value": "100%", "label": "Surpluses reinvested in the island" },
+    { "value": "49°N", "label": "On the open North Atlantic" }
+  ],
+  "inclusions": ["All meals — at the Inn and every island restaurant", "Welcome snack, hike lunches, 24h In-Between menu", "All non-alcoholic drinks", "Guided excursions, island orientation and shuttle", "Bikes, e-bikes and fat bikes", "Weatherproof outdoor apparel and hiking kit", "Cinema, gallery and rooftop hot tubs", "Carbon offset for the entire stay", "No tips, no resort fees"],
+  "rooms": [
+    { "name": "Newfoundland Room", "type": "Room", "price": "1800", "per": "night", "size": "33", "size_unit": "sqm", "beds": "1 King or 2 Queens", "max_occupancy": "2", "description": "Full-glass ocean wall, handmade quilts, daybed reading corner.", "photos": ["$IMG/c93051dd-9182-403a-f3c0-d80cb191cc00/public", "$IMG/d472dba8-e0a8-44ec-61df-9c55493ae300/public"] },
+    { "name": "Labrador Room", "type": "Room", "price": "2100", "per": "night", "size": "42", "size_unit": "sqm", "beds": "1 King", "max_occupancy": "2", "description": "Corner glass, wood stove, the Inn's most requested view line.", "photos": ["$IMG/0b9b8ee9-7104-4818-db25-21a8e12dc700/public"] },
+    { "name": "Suites (Earth, Sunrise, Sunset, Family, Loft)", "type": "Suite", "price": "2800", "per": "night", "size": "60", "size_unit": "sqm", "beds": "King + living space; Family sleeps 5", "max_occupancy": "5", "description": "Double-aspect glass, wood stoves, deep island-made interiors.", "photos": ["$IMG/0b9b8ee9-7104-4818-db25-21a8e12dc700/public", "$IMG/d472dba8-e0a8-44ec-61df-9c55493ae300/public"] }
+  ],
+  "photos": {
+    "hero": ["$IMG/7944013c-9617-426b-bc1d-3da36199de00/public", "$IMG/c9dc894e-3835-4d70-5393-554e3747c500/public", "$IMG/6b74d40c-9f2d-4a75-584b-42587a24ca00/public", "$IMG/8647e63a-6e7e-4d5f-e66b-78eac97ec400/public", "$IMG/f032530c-8167-4716-d07a-cf330a70b700/public"],
+    "gallery": ["$IMG/d472dba8-e0a8-44ec-61df-9c55493ae300/public", "$IMG/c93051dd-9182-403a-f3c0-d80cb191cc00/public", "$IMG/0b9b8ee9-7104-4818-db25-21a8e12dc700/public", "$IMG/4fdd77e4-5385-450d-c048-8c34430d1d00/public", "$IMG/f7192432-d9fd-41e1-55a5-a77d97aa0100/public", "$IMG/c33ec49e-7865-46be-db3b-b082826b9600/public", "$IMG/9a3f1ae3-30c9-4937-3e30-7e051a9d0200/public", "$IMG/993016f5-2aa4-4d15-dbfa-4bd3ea084500/public", "$IMG/7944013c-9617-426b-bc1d-3da36199de00/public", "$IMG/c9dc894e-3835-4d70-5393-554e3747c500/public"]
+  },
+  "total_rooms": "29", "max_guests": "70", "year": "2013",
+  "awards": "MICHELIN Three Keys (2026) · Architecture by Todd Saunders · Shorefast social business",
+  "season": "Year-round — 7 distinct seasons by the Inn's own count; iceberg season May-Jun, winter for auroras and Shed dinners",
+  "getting_there": "Fly to Gander (YGP, via Toronto/Halifax) then ~1h drive + 45-min ferry, or St. John's (YYT) + 4h scenic drive + ferry. The Inn coordinates the ferry timing with your valet.",
+  "private_access": {
+    "name": "A punt on the arm with a fisher",
+    "description": "An early morning on the water in a traditional Fogo punt with an island fisher — hauling a trap, reading the weather, hearing the cod moratorium told by someone who lived it. Arranged with the community hosts exclusively for Bearing guests.",
+    "bullets": ["Private morning in a traditional punt with an island fisher", "The island's story told first-person on the water", "Included with your booking — no extra charge"]
+  },
+  "contact": { "name": "Reservations", "email": "stay@fogoislandinn.ca", "phone": "+1 709 658 3444", "website": "https://fogoislandinn.ca" },
+  "meta_title": "Fogo Island Inn — Newfoundland · Canada · TheBearing",
+  "meta_description": "29 rooms over the North Atlantic, MICHELIN Three Keys, 100% of surpluses to the community. Full board from ~US$1,800/night.",
+  "tags": ["Design", "Remote", "Family-friendly", "All-inclusive", "Wildlife", "Community"]
+}

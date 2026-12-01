@@ -67,7 +67,9 @@
    "beds": "1 Double or Twins",
    "max_occupancy": "2",
    "description": "Island-named, hotel-furnished \u2014 no two alike.",
-   "photos": []
+   "photos": [
+    "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/e16677ec-89a0-460a-d71e-06a7e4800c00/public"
+   ]
   },
   {
    "name": "Outside Cabin",
@@ -80,11 +82,13 @@
    "max_occupancy": "2",
    "description": "Sea views across the sound; several with window seats.",
    "photos": [
+    "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/75446733-b658-4b76-70b4-4d747a842700/public",
+    "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/e56d9c75-d884-4004-49a5-bdbf58313300/public",
     "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/2ffd0ff3-b4c6-45f1-b9b5-f0ab28255600/public"
    ]
   },
   {
-   "name": "Balcony Stateroom",
+   "name": "Balcony Stateroom (Isle of Arran)",
    "type": "Suite",
    "price": "2000",
    "per": "night",
@@ -93,22 +97,32 @@
    "beds": "1 Double",
    "max_occupancy": "2",
    "description": "The ship's finest \u2014 private deck over the wake.",
-   "photos": []
+   "photos": [
+    "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/a56a05aa-21e0-40de-4c8b-2b3c22a84f00/public"
+   ]
   }
  ],
  "photos": {
   "hero": [
-   "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/89d6e4b6-2a8e-44d5-2390-a34831c7f400/public",
-   "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/e8bb6c66-1612-4470-29ee-79c8062a3300/public",
-   "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/3d325193-0c65-4950-061b-ad9d152eea00/public",
-   "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/8368c589-de16-4c62-5c7d-ba0fd609a500/public",
-   "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/ce5a0f1f-dd84-48b4-ffec-95bd9f047900/public"
+   "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/9ee57ee9-94b1-414c-be1f-fc1dcf266d00/public",
+   "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/d558b468-e9a9-40c2-f177-0783aba81700/public",
+   "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/7b26714d-815e-467d-cf1a-196918cd4d00/public",
+   "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/60c6e7e0-3309-4a3e-68a3-548b2ed3fb00/public",
+   "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/7584d51f-f037-4542-47c6-8750ae2e5c00/public"
   ],
   "gallery": [
-   "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/2ffd0ff3-b4c6-45f1-b9b5-f0ab28255600/public",
-   "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/ce5a0f1f-dd84-48b4-ffec-95bd9f047900/public",
+   "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/03288860-ecdf-4b2a-a6f6-6158c4f41c00/public",
+   "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/5b0af410-9268-4890-08af-98efb31c8d00/public",
+   "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/b873b2e8-e239-422a-ee41-9d8880612c00/public",
+   "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/55c5f881-ba70-4487-4b3b-d11ba7b92600/public",
+   "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/c3ad1d57-eca7-4981-0595-91059e588900/public",
+   "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/628f42cd-524f-47f6-a61e-d8d6a8e5c900/public",
+   "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/d4758f03-413d-45d0-0f90-369e744b9700/public",
+   "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/84640b51-4d21-406b-f52c-45630d697900/public",
+   "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/aa8c660d-ceb3-492e-19d0-4a5846a88700/public",
+   "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/8332baca-7402-4025-16a2-b93d13644d00/public",
    "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/89d6e4b6-2a8e-44d5-2390-a34831c7f400/public",
-   "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/8368c589-de16-4c62-5c7d-ba0fd609a500/public"
+   "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/e8bb6c66-1612-4470-29ee-79c8062a3300/public"
   ]
  },
  "total_rooms": "30",
