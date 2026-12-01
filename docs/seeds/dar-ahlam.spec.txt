@@ -1,0 +1,53 @@
+{
+  "slug": "dar-ahlam",
+  "name": "Dar Ahlam",
+  "type": "Kasbah hotel",
+  "status": "live",
+  "country": "Morocco",
+  "region": "Skoura palm grove, Ouarzazate",
+  "airport": "OZZ Ouarzazate (40 min) · RAK Marrakech (4h over the Atlas)",
+  "tag": "Kasbah · No menus · Theatre",
+  "hook": "The 'House of Dreams' — a 19th-century kasbah in the Skoura palm grove where there are no menus, no dining room, and no two dinners in the same place twice.",
+  "location_line": "Skoura Oasis, Morocco",
+  "duration_tagline": "All-inclusive · 2 to 5-night journeys",
+  "type_pill": "Oasis Kasbah",
+  "rating": "4.9", "reviews": "95",
+  "lat": "31.06", "lng": "-6.55",
+  "price_indicator": "From ~€1,600/night, all-inclusive",
+  "commission_pct": "20", "commission_rate": "10",
+  "cancellation": "Per house terms — confirmed at enquiry",
+  "p1": "In a palm grove on the far side of the High Atlas, Thierry Teyssier turned a mud-brick kasbah into hospitality's most quietly radical idea: a house with no menus, no restaurant, no schedule — only a staff who study you and stage each meal somewhere new, from rooftop at dawn to a fire among the dunes.",
+  "p2": "Fourteen rooms hide along candle-lit corridors; days unfold as 'journeys' the house choreographs — hidden-valley picnics, rose-oil workshops in El Kelaa, a table that appears in a wheat field with no one visible for miles. You never see the machinery; you only arrive into scenes.",
+  "p3": "The Bearing lists Dar Ahlam as the collection's piece of pure theatre: the definitive answer to what happens when a hotel stops behaving like one. It is also our only Morocco address — chosen over every Marrakech name.",
+  "body": "The kitchen cooks to your tastes gleaned at booking and refined daily; the hammam and gardens absorb the hours between scenes. Beyond the grove: the Valley of Roses, Aït Ben Haddou, and Dar Ahlam's private desert camp in the Grand Sud for those extending the dream southward.",
+  "verdict": "Give it three nights minimum and surrender the planning reflex — the house reads guests who let it. Add the desert camp if your dates allow; the dune dinner is the full performance.",
+  "quote": { "text": "Une expérience poétique, loin des codes de l'hôtellerie.", "attribution": "Dar Ahlam" },
+  "stats": [
+    { "value": "0", "label": "Menus — ever" },
+    { "value": "14", "label": "Rooms in the kasbah" },
+    { "value": "200+", "label": "Dining settings staged" },
+    { "value": "1", "label": "Palm grove between you and the Atlas" }
+  ],
+  "inclusions": ["All meals, each staged in a different setting", "House drinks and cellar at meals", "Daily choreographed excursions and journeys", "Hammam access", "Ouarzazate transfers", "The house's no-schedule concierge choreography"],
+  "rooms": [
+    { "name": "Kasbah Room", "type": "Room", "price": "1600", "per": "night", "size": "40", "size_unit": "sqm", "beds": "1 King", "max_occupancy": "2", "description": "Candle-lit mud-brick walls, tadelakt bath, garden or palm views — each room its own story.", "photos": ["$IMG/78bb9045-2584-4bc5-9c77-4494ab25f600/public", "$IMG/a79e4112-6c7b-41db-bc66-39ff77508100/public"] },
+    { "name": "Suite", "type": "Suite", "price": "2200", "per": "night", "size": "70", "size_unit": "sqm", "beds": "1 King + salon", "max_occupancy": "3", "description": "Fireplace salons and private terraces over the grove.", "photos": ["$IMG/78a5dd7c-ce3a-45d0-e76a-c8c112ca8800/public", "$IMG/f4ab5411-ca04-475a-a620-56b7bd2e6f00/public"] }
+  ],
+  "photos": {
+    "hero": ["$IMG/5df6a4fb-6400-4b03-4579-b1a0f1fe9000/public", "$IMG/e8943525-00e1-4809-5940-891edea17e00/public", "$IMG/9199db63-2479-4ae9-839b-a36e74ed7100/public", "$IMG/9de02a18-fd67-4347-4ee4-7c8bcf525a00/public", "$IMG/0363b712-feb0-42e5-4baf-c67476914f00/public"],
+    "gallery": ["$IMG/78bb9045-2584-4bc5-9c77-4494ab25f600/public", "$IMG/a79e4112-6c7b-41db-bc66-39ff77508100/public", "$IMG/78a5dd7c-ce3a-45d0-e76a-c8c112ca8800/public", "$IMG/f4ab5411-ca04-475a-a620-56b7bd2e6f00/public", "$IMG/0b4c2b81-f754-456a-2d31-60458b334600/public", "$IMG/5df6a4fb-6400-4b03-4579-b1a0f1fe9000/public"]
+  },
+  "total_rooms": "14", "max_guests": "30", "year": "19th-century kasbah · opened 2002",
+  "awards": "Thierry Teyssier's original 'maison des rêves' — the template for his 700,000 Heures nomadic hotel",
+  "season": "Year-round; spring for the Valley of Roses, autumn for golden palm light; July-August hot",
+  "getting_there": "Fly Ouarzazate (OZZ) via Casablanca — 40 minutes to the grove; or the cinematic 4-hour drive over the Tizi n'Tichka pass from Marrakech, which the house can stage with stops.",
+  "private_access": {
+    "name": "A table in the Grand Sud",
+    "description": "For Bearing guests, the house extends one evening beyond the grove — a private table staged in the pre-Saharan emptiness south of Skoura, fire-lit, staff invisible until needed, the Atlas fading behind you.",
+    "bullets": ["One staged dinner in the Grand Sud desert", "The house's full invisible choreography", "Included with your booking — no extra charge"]
+  },
+  "contact": { "name": "Reservations", "email": "contact@darahlam.com", "website": "https://www.darahlam.com" },
+  "meta_title": "Dar Ahlam — Skoura Kasbah · Morocco · TheBearing",
+  "meta_description": "The House of Dreams: 14 kasbah rooms, no menus, every meal staged somewhere new. All-inclusive from ~€1,600/night.",
+  "tags": ["Romantic", "Culture", "Desert", "All-inclusive", "Adults only", "Theatre"]
+}
