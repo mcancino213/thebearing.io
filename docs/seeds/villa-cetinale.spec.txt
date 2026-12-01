@@ -1,0 +1,102 @@
+{
+  "slug": "villa-cetinale",
+  "name": "Villa Cetinale",
+  "type": "Historic villa",
+  "status": "live",
+  "country": "Italy",
+  "region": "Tuscany",
+  "airport": "FLR",
+  "tag": "Baroque Tuscany, whole",
+  "hook": "Carlo Fontana's 1680 Baroque masterpiece near Siena — thirteen bedrooms, a world-famous garden and a Holy Wood of chapels and statues, yours alone for the week.",
+  "location_line": "Ancaiano, near Siena, Tuscany, Italy",
+  "duration_tagline": "Weekly stays · Friday to Friday",
+  "type_pill": "Villa",
+  "rating": "",
+  "reviews": "",
+  "lat": "43.297",
+  "lng": "11.205",
+  "commission_pct": 20,
+  "booking_type": "enquiry",
+  "price_indicator": "$$$$",
+  "p1": "Villa Cetinale was begun in 1651 for Fabio Chigi — the future Pope Alexander VII — and remade in 1680 by Carlo Fontana, Bernini's pupil, for Cardinal Flavio Chigi. The result is Roman Baroque dropped whole into the Sienese hills: an apricot façade at the end of a cypress avenue, a formal garden Edith Wharton profiled in 1904, and a wooded Thebaid of seven votive chapels, sixteen statues and twenty-nine busts climbing the hill behind.",
+  "p2": "By 1977 it was close to ruin. Lord Lambton bought it that year and spent nearly three decades bringing house and garden back; the family keeps it today as a home that happens to be bookable — thirteen bedrooms across the villa, a heated pool hidden in the lemon garden, tennis, a gym, a cinema room and two kitchens run by the house chef.",
+  "p3": "It takes the whole place or nothing: twenty-six guests, Friday to Friday, fully staffed. Days divide between the pool and the hill towns — Siena is twenty minutes, San Gimignano under an hour — and evenings end with dinner under the pergola and the statue walk lit behind. Television found it too: the villa hosted the wedding in Succession's third season.",
+  "body": "",
+  "verdict": "The benchmark Tuscan villa take-over — a genuine Baroque monument with the gardens to match, run as a fully staffed private house. For milestone weeks that need to feel like inheritance rather than rental, nothing in the region outranks it.",
+  "quote": {
+    "text": "But the glory of Cetinale is its park.",
+    "attribution": "Edith Wharton, Italian Villas and Their Gardens (1904)"
+  },
+  "stats": [
+    { "value": "1680", "label": "Fontana's Baroque design" },
+    { "value": "13", "label": "Bedrooms, villa entire" },
+    { "value": "26", "label": "Guests, exclusive use" },
+    { "value": "7", "label": "Votive chapels in the Holy Wood" }
+  ],
+  "exclusive": {
+    "sleeps": "26",
+    "bedrooms": "13",
+    "baths": "12",
+    "price": "5400",
+    "per": "night",
+    "min_nights": "7",
+    "staff": "Chef, waiters, housekeeping, gardeners, porter & concierge",
+    "oneline": "The entire villa, gardens and Holy Wood — fully staffed, Friday to Friday."
+  },
+  "inclusions": [
+    "Exclusive use of the villa, formal gardens and park",
+    "House chef cooking all meals daily (provisions at cost)",
+    "Waiter, porter and daily housekeeping with turndown",
+    "Heated pool with daily service and pool towels",
+    "Tennis court, gym, cinema room and games room",
+    "Linen changes twice weekly and final cleaning",
+    "Dedicated concierge before and during the stay"
+  ],
+  "tags": ["Historic", "Gardens", "Fully staffed", "Weddings", "Pool", "Tennis", "Family-friendly", "Siena"],
+  "total_rooms": "13",
+  "max_guests": "26",
+  "year": "Built 1651–55; Fontana redesign 1680; restored 1977–2006",
+  "awards": "Gardens profiled by Edith Wharton (1904); wedding location, Succession season 3",
+  "season": "Year-round · 7-night minimum (4 nights late Oct–Apr)",
+  "getting_there": "Fly to Florence (FLR, ~1h15 drive) or Pisa (PSA, ~1h45); Siena is 14 km. Transfers arranged.",
+  "private_access": {
+    "name": "Wharton's Garden, After Hours",
+    "description": "Through The Bearing, Cetinale opens its gardens as the family uses them: the head gardener walks you through the formal parterres and up the Scala Santa into the Holy Wood at golden hour, and the evening ends with the house chef's dinner laid in the lemon garden.",
+    "bullets": [
+      "Private garden and Holy Wood walk with the head gardener",
+      "Candlelit dinner in the lemon garden by the house chef",
+      "Winery and hill-town days arranged from the villa"
+    ],
+    "photo": "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/7622f097-fd8f-4845-6d8b-e4490912d800/public"
+  },
+  "contact": {
+    "name": "Reservations",
+    "title": "Villa Cetinale",
+    "email": "booking@villacetinale.com",
+    "phone": "+39 0577 311092",
+    "website": "https://www.villacetinale.com"
+  },
+  "photos": {
+    "hero": [
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/bd6b4902-4d17-442c-37e1-d54e86d50800/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/f3f3ef22-ddf5-47b9-f75d-b4ee4f316700/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/9d54db69-aa6d-46ba-39ce-02e043009d00/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/589b8796-01de-40a8-26ed-d044b7e33b00/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/5bb04d4e-d1cd-4f54-5d43-a4436459af00/public"
+    ],
+    "gallery": [
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/dfa4cae2-f617-4da0-2bd8-317e7117c500/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/08260c6b-8146-4b20-4796-03d23c807800/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/570e8912-1c2f-46e7-d80a-b4e871653100/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/056335f7-d49b-457a-d601-81e6a485c500/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/a1085713-faef-4f53-86d1-475184bb4500/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/5126ef11-db30-4be9-ed5c-d4560d5cdf00/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/d05fe42f-4d69-4a59-31a0-281f770ca800/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/b57435ec-91d4-4616-0d6d-ea3f7092b000/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/7599826a-ba17-4515-96b8-c1c208f5b600/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/efdd25a8-d5b4-4b05-50af-7991d5415b00/public"
+    ]
+  },
+  "meta_title": "Villa Cetinale — Exclusive-Use Baroque Villa near Siena · TheBearing",
+  "meta_description": "Carlo Fontana's 1680 villa near Siena: 13 bedrooms, Wharton-profiled gardens and the Holy Wood, exclusively yours. Fully staffed, from ~$5,400/night."
+}
