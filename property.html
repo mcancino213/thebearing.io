@@ -1651,7 +1651,7 @@ function renderProperty(p,slug){
   if(r.rating){
     setText('prop-stars','★'.repeat(Math.round(r.rating)));
     setText('prop-rating-val',r.rating);
-    setText('prop-reviews-val','· '+(r.reviews||'')+' reviews'+(r.verified?' · The Bearing Verified':''));
+    setText('prop-reviews-val','· '+(r.reviews||'')+' reviews'+((r.verified===true||r.verified==='true')?' · The Bearing Verified':''));
     show('prop-rating');
   }
 
