@@ -79,6 +79,8 @@
         if (e.emailAddress) emails.push(e.emailAddress);
       });
     }
+    // v79d: customer-only identities never pass, even via a linked admin@ email
+    if (emails.some(function(em) { return ['mcancino@gmail.com'].indexOf(em.toLowerCase()) !== -1; })) return false;
     return emails.some(function(em) {
       return ADMIN_EMAILS.indexOf(em.toLowerCase()) !== -1;
     });

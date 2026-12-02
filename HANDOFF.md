@@ -643,6 +643,13 @@ id = "aa0c885871474266966e50f0676dd019"
 - assets/version.js: build-version badge, bottom-left on EVERY page (admin/partner/customer). RULE: bump TB_VERSION in assets/version.js in the same commit as any site change.
 - v78m admin-bookings universal detail drawer; v78n search auto-Envoy + split sections + refine + uniform cards; v78o stripe decline button reset + intelligent Similar journeys.
 
+## v79d (2026-12-02) — customer identity can't reach admin or partner portals
+- New worker const CUSTOMER_ONLY_EMAILS = ['mcancino@gmail.com']: a Clerk user owning it is never admin (isAdmin + allowlist filter, even if admin@ is linked as a secondary email), never partner (all partnerUserIds auth checks go through authPartnerIds()), and never a partner_emails recipient (stripped on read + on property save).
+- New GET /api/partner/check → {partner, admin, slugs}. partner-gate.js now requires it (was: ANY signed-in user could open the partner portal). pp-login routes via it and shows "no partner access + switch account" instead of auto-forwarding every signed-in user to /pp-dashboard.
+- admin-login + admin-gate client checks also reject customer-only identities.
+- tb_signin_intent (OAuth handshake forwarder) is now armed only when the visitor clicks inside the portal sign-in widget, not on page load; expiry cut 10 → 3 min. That stale intent was forwarding customer sign-ins on the homepage into the portals.
+- Data left in KV (gmail in __settings:allowlist / partnerUserIds / partner_emails) is now inert; clean it in admin-settings / property editor when convenient.
+
 ## v79a (2026-12-02) — SECURITY HARDENING (see SECURITY-AUDIT.md)
 - isAdmin(): JWKS-verified Clerk JWT only; spoofable X-Admin-Email fallback REMOVED (was the only working admin auth path!). admin-fetch.js no longer sends it; admin-gate.js verifies via new /api/admin/check; /api/settings/allowlist-public retired (410).
 - /api/members: admin-gated (self/partner-with-slug may read a single record; pp-conversations passes &slug=).

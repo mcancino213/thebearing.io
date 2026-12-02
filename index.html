@@ -1073,7 +1073,7 @@
   if (!intent || !intent.target) return;
   // Expire stale intent after 10 minutes so a forgotten intent doesn't
   // keep ricocheting people from the homepage forever.
-  if (!intent.setAt || (Date.now() - intent.setAt) > 10 * 60 * 1000) {
+  if (!intent.setAt || (Date.now() - intent.setAt) > 3 * 60 * 1000 /* v79d: was 10 min */) {
     try { localStorage.removeItem('tb_signin_intent'); } catch(e) {}
     return;
   }

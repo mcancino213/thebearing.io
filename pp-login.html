@@ -232,12 +232,16 @@ window.addEventListener('load', async function() {
     // browsing context in some browsers — sessionStorage can be lost.
     // 10-minute expiry so a stale intent doesn't keep redirecting people
     // from the homepage forever.
-    try {
-      localStorage.setItem('tb_signin_intent', JSON.stringify({
-        target: '/pp-dashboard',
-        setAt: Date.now(),
-      }));
-    } catch(e) {}
+    // v79d: only arm the intent when the visitor actually interacts with the
+    // partner sign-in widget — merely opening /pp-login used to arm it, so a
+    // later CUSTOMER sign-in within 10 min got forwarded into the portal.
+    (function() {
+      var m = document.getElementById('clerk-sign-in');
+      if (!m) return;
+      m.addEventListener('click', function() {
+        try { localStorage.setItem('tb_signin_intent', JSON.stringify({ target: '/pp-dashboard', setAt: Date.now() })); } catch(e) {}
+      }, true);
+    })();
 
     await window.Clerk.load({
       ui: { ClerkUI: window.__internal_ClerkUICtor },
@@ -259,9 +263,41 @@ window.addEventListener('load', async function() {
       }
     });
 
+    // v79d: only verified partners go to the dashboard. A signed-in customer
+    // sees a denial + "switch account" instead of bouncing into the portal.
+    function tbPpServerCheck(cb) {
+      var done = false;
+      function finish(v) { if (!done) { done = true; cb(v); } }
+      try {
+        window.Clerk.session.getToken().then(function(tok) {
+          return fetch('/api/partner/check', { headers: tok ? { 'X-Clerk-Session': tok } : {}, cache: 'no-store' });
+        }).then(function(r) { return r.ok ? r.json() : null; })
+          .then(function(j) { finish(j && j.partner === true); })
+          .catch(function() { finish(false); });
+      } catch (e) { finish(false); }
+      setTimeout(function() { finish(false); }, 8000);
+    }
+    function tbPpShowNoAccess() {
+      try { localStorage.removeItem('tb_signin_intent'); } catch(e) {}
+      var mount = document.getElementById('clerk-sign-in');
+      if (!mount) return;
+      mount.innerHTML = '<div style="background:#fef3c7;border:1px solid #fbbf24;color:#854d0e;padding:12px 16px;border-radius:10px;font-size:13px;margin-bottom:18px;text-align:center;line-height:1.5;">This account doesn\u2019t have partner access. Sign in with your property\u2019s partner account.</div>' +
+        '<div style="text-align:center;padding:8px 0;"><button id="pp-switch-account" style="display:inline-block;padding:10px 22px;background:#b05830;color:#fff;border:none;border-radius:100px;font-family:Geist,sans-serif;font-size:.85rem;font-weight:600;cursor:pointer;">Sign in as a different account</button>' +
+        '<div style="font-size:.7rem;color:#9a8e80;margin-top:14px;">Or <a href="/" style="color:#b05830;">return to The Bearing</a></div></div>';
+      document.getElementById('pp-switch-account').onclick = async function() {
+        try { await window.Clerk.signOut(); } catch(e) {}
+        window.location.reload();
+      };
+    }
+    function tbPpRoute(user) {
+      tbPpServerCheck(function(ok) {
+        if (ok) { tbPpCacheUser(user); window.location.href = '/pp-dashboard'; }
+        else { tbPpShowNoAccess(); }
+      });
+    }
+
     if (window.Clerk.user) {
-      tbPpCacheUser(window.Clerk.user);
-      window.location.href = '/pp-dashboard';
+      tbPpRoute(window.Clerk.user);
       return;
     }
 
@@ -285,8 +321,7 @@ window.addEventListener('load', async function() {
 
     window.Clerk.addListener(function(resources) {
       if (resources.user) {
-        tbPpCacheUser(resources.user);
-        window.location.href = '/pp-dashboard';
+        tbPpRoute(resources.user);
       }
     });
   } catch(err) {

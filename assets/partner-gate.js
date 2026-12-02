@@ -110,6 +110,30 @@
       denied('not_signed_in');
       return;
     }
+    // v79d: being signed in is NOT enough — the worker must confirm this
+    // Clerk user is a partner (in some property's partnerUserIds) or admin.
+    // Customers (incl. customer-only test identities) are sent to /pp-login,
+    // which explains the denial instead of looping.
+    partnerCheck(function(res) {
+      if (res !== 'yes') { denied(res === 'no' ? 'not_partner' : 'check_failed'); return; }
+      grant(user);
+    });
+  }
+
+  function partnerCheck(cb) {
+    var done = false;
+    function finish(v) { if (!done) { done = true; cb(v); } }
+    try {
+      window.Clerk.session.getToken().then(function(tok) {
+        return fetch('/api/partner/check', { headers: tok ? { 'X-Clerk-Session': tok } : {}, cache: 'no-store' });
+      }).then(function(r) { return r.ok ? r.json() : null; })
+        .then(function(j) { finish(j ? (j.partner === true ? 'yes' : 'no') : 'err'); })
+        .catch(function() { finish('err'); });
+    } catch (e) { finish('err'); }
+    setTimeout(function() { finish('err'); }, 8000);
+  }
+
+  function grant(user) {
     // Authorized — refresh the cache so the sidebar/header have current data
     cacheUser(user);
     reveal();

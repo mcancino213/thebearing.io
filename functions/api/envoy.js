@@ -173,6 +173,25 @@ export default {
     //   2. KV-stored allowlist at __settings:allowlist — managed via admin-settings.html
     const ADMIN_EMAILS_BASELINE = ['admin@thebearing.io'];
 
+    // v79d: CUSTOMER-ONLY identities. A Clerk user owning any of these emails
+    // is NEVER an admin and NEVER a partner, whatever the KV allowlist,
+    // partnerUserIds or partner_emails say (and even if admin@ is linked to
+    // the same Clerk user as a secondary email). Customer test identity.
+    // Module-level CUSTOMER_ONLY_EMAILS is defined at file bottom.
+    let cachedCustomerOnly = undefined;
+    async function requesterIsCustomerOnly() {
+      if (cachedCustomerOnly !== undefined) return cachedCustomerOnly;
+      const emails = await getRequesterEmails();
+      cachedCustomerOnly = emails.some(function(em) { return CUSTOMER_ONLY_EMAILS.indexOf(em) !== -1; });
+      return cachedCustomerOnly;
+    }
+    // Partner-auth view of a property's partnerUserIds: empty when the
+    // requester is a customer-only identity.
+    async function authPartnerIds(data) {
+      if (await requesterIsCustomerOnly()) return [];
+      return Array.isArray(data && data.partnerUserIds) ? data.partnerUserIds : [];
+    }
+
     async function getAllowlist() {
       const extras = await loadAllowlistExtras(env);
       const merged = ADMIN_EMAILS_BASELINE.concat(extras);
@@ -181,7 +200,7 @@ export default {
       const out = [];
       merged.forEach(function(e) {
         const lc = String(e || '').toLowerCase().trim();
-        if (lc && !seen[lc]) { seen[lc] = 1; out.push(lc); }
+        if (lc && !seen[lc] && CUSTOMER_ONLY_EMAILS.indexOf(lc) === -1) { seen[lc] = 1; out.push(lc); }
       });
       return out;
     }
@@ -197,6 +216,7 @@ export default {
       const allowlist = await getAllowlist();
       const emails = await getRequesterEmails(); // verified JWT → Clerk user emails
       if (!emails.length) return false;
+      if (await requesterIsCustomerOnly()) return false; // v79d
       return emails.some(function(em) { return allowlist.indexOf(em) !== -1; });
     }
 
@@ -246,7 +266,7 @@ export default {
         const raw = await env.DOSSIERS.get(slug + ':property');
         if (!raw) return false;
         const data = JSON.parse(raw);
-        const ids = Array.isArray(data.partnerUserIds) ? data.partnerUserIds : [];
+        const ids = await authPartnerIds(data); // v79d
         return ids.indexOf(userId) !== -1;
       } catch(e) {
         console.log('[isPartnerOf] error:', e.message);
@@ -1216,7 +1236,7 @@ export default {
             }
             if (cleaned.indexOf(lc) === -1) cleaned.push(lc);
           }
-          body.property.partner_emails = cleaned;
+          body.property.partner_emails = cleaned.filter(function(e) { return CUSTOMER_ONLY_EMAILS.indexOf(e) === -1; }); // v79d
         }
         if (!body.property.partner_emails || body.property.partner_emails.length === 0) {
           console.warn('[Property POST] slug "' + slugVal + '" has no partner_emails \u2014 notifications will fall back to transition default. Set partner_emails in admin-property-editor.');
@@ -4193,7 +4213,7 @@ View in admin: https://thebearing.io/admin-bookings.html
         // Even with a verified session, the user must be in partnerUserIds
         // for this property (unless admin).
         if (!requesterAdmin) {
-          const allowed = Array.isArray(data.partnerUserIds) ? data.partnerUserIds : [];
+          const allowed = await authPartnerIds(data); // v79d
           if (allowed.indexOf(authz.userId) === -1) {
             return jsonResponse({ error: 'not a partner for this property' }, 403);
           }
@@ -4229,7 +4249,7 @@ View in admin: https://thebearing.io/admin-bookings.html
         catch (e) { return jsonResponse({ error: 'property JSON corrupt' }, 500); }
 
         if (!requesterAdmin) {
-          const allowed = Array.isArray(data.partnerUserIds) ? data.partnerUserIds : [];
+          const allowed = await authPartnerIds(data); // v79d
           if (allowed.indexOf(authz.userId) === -1) {
             return jsonResponse({ error: 'not a partner for this property' }, 403);
           }
@@ -4320,7 +4340,7 @@ View in admin: https://thebearing.io/admin-bookings.html
         let data;
         try { data = JSON.parse(raw); }
         catch (e) { return { ok: false, reason: 'property_corrupt' }; }
-        const allowed = Array.isArray(data.partnerUserIds) ? data.partnerUserIds : [];
+        const allowed = await authPartnerIds(data); // v79d
         if (allowed.indexOf(verifiedUserId) === -1) {
           return { ok: false, reason: 'not_partner_of_' + slug };
         }
@@ -4499,7 +4519,7 @@ View in admin: https://thebearing.io/admin-bookings.html
         catch (e) { return { ok: false, reason: 'property_corrupt' }; }
         if (requesterAdmin) return { ok: true, data: data };
         if (!verifiedUserId) return { ok: false, reason: 'not_signed_in' };
-        const allowed = Array.isArray(data.partnerUserIds) ? data.partnerUserIds : [];
+        const allowed = await authPartnerIds(data); // v79d
         if (allowed.indexOf(verifiedUserId) === -1) return { ok: false, reason: 'not_partner_of_' + slug };
         return { ok: true, data: data };
       }
@@ -5154,6 +5174,27 @@ View in admin: https://thebearing.io/admin-bookings.html
         await handleClerkEvent(event, env);
       }
       return jsonResponse({ ok: true });
+    }
+
+    // ── /api/partner/check ── am-I-a-partner for the partner portal gate (v79d) ──
+    // partner = verified Clerk user listed in at least one property's
+    // partnerUserIds (customer-only identities never qualify). Admins pass.
+    if (url.pathname === '/api/partner/check') {
+      const uid = await getRequesterUserId();
+      if (!uid) return jsonResponse({ partner: false, reason: 'not_signed_in' });
+      if (await requesterIsCustomerOnly()) return jsonResponse({ partner: false, reason: 'customer_account' });
+      const admin = await isAdmin();
+      const slugs = [];
+      try {
+        const idx = JSON.parse((await env.DOSSIERS.get('__property_index')) || '[]');
+        for (let i = 0; i < idx.length; i++) {
+          const raw = await env.DOSSIERS.get(idx[i] + ':property');
+          if (!raw) continue;
+          let d; try { d = JSON.parse(raw); } catch(_) { continue; }
+          if (Array.isArray(d.partnerUserIds) && d.partnerUserIds.indexOf(uid) !== -1) slugs.push(idx[i]);
+        }
+      } catch(e) { console.log('[partner/check] index error:', e.message); }
+      return jsonResponse({ partner: admin || slugs.length > 0, admin: admin, slugs: slugs });
     }
 
     // ── /api/admin/check ── am-I-an-admin for the client gate (v79a) ──
@@ -9326,6 +9367,10 @@ async function sendBrandedEmail(opts) {
   }
 }
 
+// v79d: customer-only identities — never admin, never partner, never a
+// partner-notification recipient. (Hoisted const; referenced inside fetch handler.)
+const CUSTOMER_ONLY_EMAILS = ['mcancino@gmail.com'];
+
 const BASELINE_NOTIFICATION_RECIPIENT = 'admin@thebearing.io';
 
 // v73al: transition default for partner notifications until each property
@@ -9382,7 +9427,7 @@ async function loadPartnerRecipients(slug, env) {
     const seen = {}; const out = [];
     list.forEach(function(e) {
       const lc = String(e || '').toLowerCase().trim();
-      if (lc && !seen[lc]) { seen[lc] = 1; out.push(lc); }
+      if (lc && !seen[lc] && CUSTOMER_ONLY_EMAILS.indexOf(lc) === -1) { seen[lc] = 1; out.push(lc); }
     });
     if (out.length === 0) {
       console.warn('[Partner email] partner_emails empty for slug "' + slug + '" \u2014 using transition default. Set partner_emails in admin-property-editor.');
