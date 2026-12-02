@@ -1410,7 +1410,7 @@
   <div class="hero-img-wrap">
     <img src="https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/edb33f2d-60e1-4eef-44c8-5d3b602af900/public"
          alt="Calivigny Island, Grenada — a private Caribbean island in the collection" loading="eager" fetchpriority="high"
-         id="tb-hero-img" data-focus-x="0.66" data-focus-bottom="0.53">
+         id="tb-hero-img" data-focus-x="0.66" data-focus-bottom="0.60">
   </div>
   <div class="hero-overlay"></div>
   <div class="hero-shimmer"></div>
@@ -1429,7 +1429,7 @@
       var stage=hero.querySelector('.tb-hero-stage');
       var cardTop=stage?(stage.getBoundingClientRect().top-hr.top):H*0.55;
       var fy=parseFloat(img.getAttribute('data-focus-bottom'))||0.5, fx=parseFloat(img.getAttribute('data-focus-x'))||0.5;
-      var target=Math.max(120, cardTop-18);            // where the subject's lowest point should land
+      var target=Math.max(120, cardTop-14);            // where the subject's lowest point should land
       var s=Math.max(W/iw, H/ih, (H-target)/((1-fy)*ih)); // cover, and still reach the hero's bottom edge
       var top=target-fy*ih*s; if(top>0){ top=0; }      // never leave a gap above
       var w=iw*s, left=W/2-fx*w; left=Math.min(0,Math.max(W-w,left));
@@ -1439,6 +1439,7 @@
     }
     if(img.complete) fit(); img.addEventListener('load',fit);
     window.addEventListener('resize',fit); window.addEventListener('load',fit);
+    try{ new ResizeObserver(fit).observe(hero); }catch(e){}
     setTimeout(fit,400); setTimeout(fit,1500);
   })();
   </script>
