@@ -1066,7 +1066,7 @@ body.ci-open{margin-right:clamp(320px,25vw,480px);}.ci-fab.drawer-open{right:cal
       if(a.property_slug){
         fetch('/api/property?slug='+encodeURIComponent(a.property_slug)).then(function(r){return r.json();}).then(function(pr){
           var p=pr&&pr.data; if(!p) return;
-          var hero=p.photos&&p.photos.hero&&p.photos.hero[0]; hero=hero&&(hero.url||hero);
+          var hero=p.photos&&p.photos.hero&&p.photos.hero[p.photos.hero.length>2?1:0]; hero=hero&&(hero.url||hero);
           var href=a.property_slug==='nour-el-nil-x'?'/nour-el-nil':'/property.html?slug='+encodeURIComponent(a.property_slug);
           var box=document.getElementById('art-prop');
           box.style.display='block';

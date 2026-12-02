@@ -499,7 +499,7 @@
     list.forEach(function(w,i){
       var match=rows.find(function(r){ return r.slug===w.slug || (r.p.name||'').toLowerCase()===String(w.name||'').toLowerCase(); });
       var href=match ? (match.slug==='nour-el-nil-x'?'/nour-el-nil':'/property.html?slug='+encodeURIComponent(match.slug)) : '/search.html';
-      var img=w.thumb || (match&&match.p.photos&&match.p.photos.hero&&(match.p.photos.hero[0].url||match.p.photos.hero[0])) || '';
+      var img=w.thumb || (match&&match.p.photos&&match.p.photos.hero&&(match.p.photos.hero[match.p.photos.hero.length>2?1:0].url||match.p.photos.hero[match.p.photos.hero.length>2?1:0])) || '';
       var price='';
       if(match){
         var v=parseInt(match.p.price_from,10)||(match.p.exclusive&&parseInt(match.p.exclusive.price,10))||0;

@@ -2257,7 +2257,7 @@ function submitQuickEnquiry() { closeQuickEnquiry(); } // v76q: fake 'Enquiry se
   var MIN_TO_SHOW = 2;
 
   function heroUrl(p){
-    try{ return (p.photos && p.photos.hero && p.photos.hero[0] && p.photos.hero[0].url) || ''; }catch(e){ return ''; }
+    try{ return (p.photos && p.photos.hero && p.photos.hero[p.photos.hero.length>2?1:0] && p.photos.hero[p.photos.hero.length>2?1:0].url) || ''; }catch(e){ return ''; }
   }
   function locLine(p){
     return (p.render && p.render.location_line) || p.location ||

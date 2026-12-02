@@ -1127,7 +1127,7 @@ function loadUpcomingStays(user){
         box.appendChild(row);
         if(b.slug){
           fetch('/api/property?slug='+encodeURIComponent(b.slug)).then(function(r){return r.json();}).then(function(pr){
-            var h=pr&&pr.data&&pr.data.photos&&pr.data.photos.hero&&pr.data.photos.hero[0];
+            var h=pr&&pr.data&&pr.data.photos&&pr.data.photos.hero&&pr.data.photos.hero[pr.data.photos.hero.length>2?1:0];
             var url=h&&(h.url||h); var img=row.querySelector('img[data-slug]');
             if(url&&img) img.src=url;
           }).catch(function(){});

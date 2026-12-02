@@ -1263,7 +1263,7 @@ initHotelScale();
       if (p.pricing_model === 'exclusive') return;
       var st = String(p.status||'').toLowerCase();
       if (st !== 'live' && st !== 'coming-soon') return;
-      var img = (p.photos && p.photos.hero && p.photos.hero.length) ? (p.photos.hero[0].url || p.photos.hero[0]) : '';
+      var img = (p.photos && p.photos.hero && p.photos.hero.length) ? (p.photos.hero[p.photos.hero.length>2?1:0].url || p.photos.hero[p.photos.hero.length>2?1:0]) : '';
       if (!img) return;
 
       var slug = res.slug;

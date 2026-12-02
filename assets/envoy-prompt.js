@@ -112,7 +112,7 @@ if (typeof window.CI_SYSTEM !== 'string') window.CI_SYSTEM = "You are The Envoy 
       pub.forEach(function (r) {
         var p = r.p;
         var label = displayName(r.slug, p);
-        var hero = (p.photos && p.photos.hero && p.photos.hero[0] && p.photos.hero[0].url) || '';
+        var hero = (p.photos && p.photos.hero && p.photos.hero[p.photos.hero.length>2?1:0] && p.photos.hero[p.photos.hero.length>2?1:0].url) || '';
         if (!hero) return;
         var v = {
           slug: r.slug, label: label,

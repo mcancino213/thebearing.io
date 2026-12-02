@@ -1328,7 +1328,7 @@ function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").repl
       var rich = window.tbVoyageRich ? window.tbVoyageRich(p) : { tagline:'', factHtml:'', statsHtml:'', durationHtml:'', exclusiveNote:null };
       var slug = res.slug;
         var href = '/property.html?slug=' + encodeURIComponent(slug);
-        var img = (p.photos && p.photos.hero && p.photos.hero.length) ? (p.photos.hero[0].url || p.photos.hero[0]) :
+        var img = (p.photos && p.photos.hero && p.photos.hero.length) ? (p.photos.hero[p.photos.hero.length>2?1:0].url || p.photos.hero[p.photos.hero.length>2?1:0]) :
                   (p.hero_img || p.images && p.images[0] || 'https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/58ae7ab2-bbea-4c1b-7d1d-0a77c42c3000/public');
         var price = p.price_from ? '$' + parseInt(p.price_from).toLocaleString() : '';
         var tagline = rich.tagline || p.bearing_edit || '';

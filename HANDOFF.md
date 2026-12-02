@@ -643,6 +643,10 @@ id = "aa0c885871474266966e50f0676dd019"
 - assets/version.js: build-version badge, bottom-left on EVERY page (admin/partner/customer). RULE: bump TB_VERSION in assets/version.js in the same commit as any site change.
 - v78m admin-bookings universal detail drawer; v78n search auto-Envoy + split sections + refine + uniform cards; v78o stripe decline button reset + intelligent Similar journeys.
 
+## v79f (2026-12-02) — hero carousel + focal photo
+- property.html hero opens with hero[1] (the MIDDLE photo) expanded at 75% and its neighbours peeking 12.5% either side (was: three equal tiles; collapse X removed). Clicking the expanded photo opens the hero set in the lightbox; clicking/swiping a peek advances.
+- RULE: hero[1] is the focal photo and the listing thumbnail everywhere (cards, search, saved, bookings, account, journal, Envoy, admin list) via hero[length>2?1:0]. Put the best property shot in hero slot 2.
+
 ## v79e (2026-12-02) — Upcoming stays deep-link
 - my-account Upcoming stays rows link to /bookings.html?ref=<ref>; bookings.html tbFocusBookingFromUrl() scrolls to that booking, expands it if confirmed (highlights offers/enquiries), then strips ?ref.
 

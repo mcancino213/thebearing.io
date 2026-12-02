@@ -1566,7 +1566,7 @@ function tbsRender(rows, gridId){
     var name = (r.slug === 'nour-el-nil-x') ? 'Nour El Nil' : (p.name || r.slug);
     var href = (r.slug === 'nour-el-nil-x') ? '/nour-el-nil.html' : ('/property.html?slug=' + encodeURIComponent(r.slug));
     var hero = '';
-    try { hero = p.photos.hero[0].url; } catch(e){}
+    try { hero = p.photos.hero[p.photos.hero.length>2?1:0].url; } catch(e){}
     var card = document.createElement('a');
     card.href = href;
     card.style.cssText = 'display:flex;flex-direction:column;text-decoration:none;color:inherit;background:#fff;border:1px solid var(--border);border-radius:18px;overflow:hidden;transition:box-shadow .25s,transform .25s;';

@@ -336,7 +336,7 @@ window.addEventListener('load', async function() {
     var health = computeHealth(p); var hc = healthColor(health);
     var statusVal = p['f-status'] || p.status || 'draft';
     var statusMap = { 'live': 'badge-green', 'draft': 'badge-gray', 'coming-soon': 'badge-blue', 'paused': 'badge-amber' };
-    var heroUrl = (p.photos && p.photos.hero && p.photos.hero.length && p.photos.hero[0].url) ? cfThumb(p.photos.hero[0].url) : '';
+    var heroUrl = (p.photos && p.photos.hero && p.photos.hero.length && p.photos.hero[p.photos.hero.length>2?1:0].url) ? cfThumb(p.photos.hero[p.photos.hero.length>2?1:0].url) : '';
     var initials = (p.name || slug).split(/\s+/).map(function(w){return w[0]||'';}).join('').substring(0,2).toUpperCase();
     // v72x — commission pill. Three states:
     //   number set → small bordered pill showing "15% commission"
@@ -576,7 +576,7 @@ function loadListingData() {
           var d = res.data;
           // Skip phantom/empty records — must have a real name to show in listing
           if (!d.name) return null;
-          var heroUrl = d.photos && d.photos.hero && d.photos.hero.length && cfThumb(d.photos.hero[0].url || d.photos.hero[0]);
+          var heroUrl = d.photos && d.photos.hero && d.photos.hero.length && cfThumb(d.photos.hero[d.photos.hero.length>2?1:0].url || d.photos.hero[d.photos.hero.length>2?1:0]);
           return {
             slug: slug,
             name: d.name,

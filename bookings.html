@@ -1414,8 +1414,8 @@ function prefetchPropertyThumbs(bookings) {
         // is the property JSON (or null). Photos hero is data.photos.hero.
         var prop = resp && resp.data;
         var heroUrl = '';
-        if (prop && prop.photos && Array.isArray(prop.photos.hero) && prop.photos.hero[0]) {
-          heroUrl = prop.photos.hero[0].url || '';
+        if (prop && prop.photos && Array.isArray(prop.photos.hero) && prop.photos.hero[prop.photos.hero.length>2?1:0]) {
+          heroUrl = prop.photos.hero[prop.photos.hero.length>2?1:0].url || '';
         }
         propertyThumbCache[slug] = heroUrl;
       })

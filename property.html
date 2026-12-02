@@ -1524,7 +1524,7 @@ async function loadSimilar(p, currentSlug){
     ss.innerHTML = scored.map(function(x){
       var q = x.data;
       var slug = x.slug || '';
-      var photo = (q.photos&&q.photos.hero&&q.photos.hero[0]&&q.photos.hero[0].url) || '';
+      var photo = (q.photos&&q.photos.hero&&q.photos.hero[q.photos.hero.length>2?1:0]&&q.photos.hero[q.photos.hero.length>2?1:0].url) || '';
       var region = (q.render&&q.render.location_line) || q.region || q.country || '';
       var price = x.price ? ('From $'+x.price.toLocaleString()) : 'Price on request';
       var dispName = (slug==='nour-el-nil-x') ? 'Nour El Nil' : (q.name||'');
@@ -1581,7 +1581,8 @@ function renderProperty(p,slug){
   // Overwrites all hardcoded Nour El Nil references in Step 2 (banner) and Step 3 (inbox thread)
   // so every property shows its own name, hero image, type, location, and sender labels.
   (function(){
-    var heroUrl = (heroUrls[0] && heroUrls[0].url) ? (typeof cfThumb==='function' ? cfThumb(heroUrls[0].url) : heroUrls[0].url) : '';
+    var _hf = heroUrls[heroUrls.length>2?1:0]; /* v79f: focal (middle) hero */
+    var heroUrl = (_hf && _hf.url) ? (typeof cfThumb==='function' ? cfThumb(_hf.url) : _hf.url) : '';
     var pname = p.name || '';
     var kicker = (r.type_pill||p.type||'') + (loc?' · '+loc:'');
     var sub = r.duration_tagline || '';
@@ -2042,10 +2043,13 @@ function renderHeroMosaic(){
       tiles.forEach(function(t,i){t.style.transition=TRANS;if(i===focused){t.style.display='';t.style.flex='0 0 75%';t.style.opacity='1';t.style.cursor='pointer';}else if(i===n1||i===n2){t.style.display='';t.style.flex='0 0 12.5%';t.style.opacity='.65';t.style.cursor='pointer';}else{t.style.display='none';t.style.flex='0 0 0%';t.style.opacity='0';t.style.cursor='default';}});
       if(fade)fade.style.opacity='0';
       if(focused===0)mosaic.scrollLeft=0;else if(focused===total-1)mosaic.scrollLeft=mosaic.scrollWidth;else{var tw2=mosaic.scrollWidth/total;mosaic.scrollLeft=(focused-1)*tw2;}
-      if(!document.getElementById('hero-mc-close')){var btn=document.createElement('button');btn.id='hero-mc-close';btn.innerHTML='&#x2715;';btn.onclick=function(e){e.stopPropagation();focused=-1;rm();};mosaic.parentNode.appendChild(btn);}
+      /* v79f: expanded carousel is the default state — no collapse button */
     }
   }
-  gt().forEach(function(t,i){t.onclick=function(){if(urls.length<=1)return;var total=gt().length,n1,n2;if(focused===0){n1=1;n2=2;}else if(focused===total-1){n1=total-2;n2=total-3;}else{n1=focused-1;n2=focused+1;}if(focused===-1){focused=i;rm();}else if(i===focused){focused=-1;rm();}else if(i===n1||i===n2){focused=i;rm();}};});
+  gt().forEach(function(t,i){t.onclick=function(){if(urls.length<=1)return;var total=gt().length,n1,n2;if(focused===0){n1=1;n2=2;}else if(focused===total-1){n1=total-2;n2=total-3;}else{n1=focused-1;n2=focused+1;}if(focused===-1){focused=i;rm();}else if(i===focused){lbOpenHero(i);}else if(i===n1||i===n2){focused=i;rm();}};});
+  // v79f: open with the MIDDLE hero photo expanded and its neighbours peeking
+  // either side, so it reads as a carousel. Hero[1] is the focal image.
+  if(urls.length>=3){focused=1;var _t=TRANS;TRANS='none';rm();TRANS=_t;}
   var x0=null;
   mosaic.addEventListener('touchstart',function(e){x0=e.touches[0].clientX;},{passive:true});
   mosaic.addEventListener('touchend',function(e){if(focused===-1||x0===null)return;var dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>50){var ts=gt();var n=focused+(dx<0?1:-1);if(n>=0&&n<ts.length){focused=n;rm();}}},{passive:true});
@@ -2062,6 +2066,7 @@ function renderHeroMosaic(){
 var lbSet=[];
 function lbShow(){document.getElementById('lb-img').src=lbSet[lbIdx]||'';var c=document.getElementById('lb-count');if(c)c.textContent=lbSet.length>1?((lbIdx+1)+' / '+lbSet.length):'';}
 function lbOpen(i){lbSet=galleryUrls;lbIdx=i;lbShow();document.getElementById('lightbox').classList.add('open');}
+function lbOpenHero(i){lbSet=heroUrls.map(function(h){return h.url;});lbIdx=i||0;lbShow();document.getElementById('lightbox').classList.add('open');} // v79f
 function lbOpenRoom(r,i){var sets=window._roomPhotoSets||[];lbSet=sets[r]||[];if(!lbSet.length)return;lbIdx=i||0;lbShow();document.getElementById('lightbox').classList.add('open');}
 function lbClose(){document.getElementById('lightbox').classList.remove('open');}
 function lbNav(d){if(!lbSet.length)return;lbIdx=(lbIdx+d+lbSet.length)%lbSet.length;lbShow();}
