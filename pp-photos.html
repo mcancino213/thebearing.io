@@ -355,8 +355,11 @@ window.addEventListener('load', async function() {
       return b;
     }
 
-    ctrl.appendChild(iconBtn('↑', 'Move up', function(){ move(which, idx, -1); }, idx === 0));
-    ctrl.appendChild(iconBtn('↓', 'Move down', function(){ move(which, idx, 1); }, idx === arr.length-1));
+    // v78k: resolve the item's CURRENT index at click time — closures over a
+    // render-time idx act on the wrong photo after any removal/reorder (a fast
+    // double-click on ✕ used to delete two photos).
+    ctrl.appendChild(iconBtn('↑', 'Move up', function(){ move(which, item, -1); }, idx === 0));
+    ctrl.appendChild(iconBtn('↓', 'Move down', function(){ move(which, item, 1); }, idx === arr.length-1));
 
     // Position select
     var sel = document.createElement('select');
@@ -367,10 +370,14 @@ window.addEventListener('load', async function() {
       if ((item.position||'center') === p) o.selected = true;
       sel.appendChild(o);
     });
-    sel.addEventListener('change', function(){ arr[idx].position = sel.value; img.style.objectPosition = sel.value; setDirty(true); });
+    sel.addEventListener('change', function(){
+      var i = state[which].indexOf(item);
+      if (i < 0) return;
+      state[which][i].position = sel.value; img.style.objectPosition = sel.value; setDirty(true);
+    });
     ctrl.appendChild(sel);
 
-    ctrl.appendChild(iconBtn('✕', 'Remove', function(){ remove(which, idx); }));
+    ctrl.appendChild(iconBtn('✕', 'Remove', function(){ remove(which, item); }));
 
     tile.appendChild(ctrl);
     return tile;
@@ -388,15 +395,20 @@ window.addEventListener('load', async function() {
 
   function renderAll(){ renderGrid('hero'); renderGrid('gallery'); }
 
-  function move(which, idx, delta) {
+  function move(which, item, delta) {
     var arr = state[which];
+    var idx = arr.indexOf(item);
+    if (idx < 0) return; // stale click on a removed tile
     var j = idx + delta;
     if (j < 0 || j >= arr.length) return;
     var tmp = arr[idx]; arr[idx] = arr[j]; arr[j] = tmp;
     renderGrid(which); setDirty(true);
   }
-  function remove(which, idx) {
-    state[which].splice(idx, 1);
+  function remove(which, item) {
+    var arr = state[which];
+    var idx = arr.indexOf(item);
+    if (idx < 0) return; // stale click — already removed
+    arr.splice(idx, 1);
     renderGrid(which); setDirty(true);
   }
 
