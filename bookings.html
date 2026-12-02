@@ -1279,6 +1279,7 @@ function loadCustomerBookings(user) {
     .then(function(data) {
       var bookings = (data && data.bookings) || [];
       renderCustomerBookings(bookings);
+      tbFocusBookingFromUrl(); // v79e
     })
     .catch(function(err) {
       console.error('[/bookings] load failed:', err);
@@ -1723,6 +1724,47 @@ function renderConfirmedList(list) {
       if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 200);
   }
+}
+
+// v79e: deep link — /bookings.html?ref=TB-XXXX (from the account page's
+// Upcoming stays card) scrolls to that booking and, if it's confirmed,
+// opens its detail. Non-confirmed rows (offers/enquiries) get scrolled to
+// and briefly highlighted. The ref param is stripped after use.
+function tbFocusBookingFromUrl() {
+  var qs = new URLSearchParams(window.location.search);
+  var ref = qs.get('ref');
+  if (!ref) return;
+  qs.delete('ref');
+  var ns = qs.toString();
+  window.history.replaceState({}, '', window.location.pathname + (ns ? '?' + ns : '') + window.location.hash);
+  setTimeout(function() {
+    var target = null;
+    var wraps = document.querySelectorAll('.bk-conf-wrap');
+    for (var i = 0; i < wraps.length; i++) {
+      if (wraps[i].getAttribute('data-ref') === ref) {
+        var row = wraps[i].querySelector('.bk-conf-row');
+        var m = row && row.id && row.id.match(/^bk-conf-(\d+)$/);
+        if (m) {
+          var det = document.getElementById('bk-conf-detail-' + m[1]);
+          if (det && det.style.display === 'none') toggleConfDetail(Number(m[1]));
+        }
+        target = row || wraps[i];
+        break;
+      }
+    }
+    if (!target) {
+      var rows = document.querySelectorAll('.bk-row[data-ref]');
+      for (var j = 0; j < rows.length; j++) {
+        if (rows[j].getAttribute('data-ref') === ref) { target = rows[j]; break; }
+      }
+    }
+    if (!target) return;
+    var top = target.getBoundingClientRect().top + window.pageYOffset - 96;
+    window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    target.style.transition = 'box-shadow .4s';
+    target.style.boxShadow = '0 0 0 2px #b05830';
+    setTimeout(function() { target.style.boxShadow = ''; }, 2200);
+  }, 250);
 }
 
 // v73aa: render the expandable detail block under a confirmed booking row.

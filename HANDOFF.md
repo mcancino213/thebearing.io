@@ -643,6 +643,9 @@ id = "aa0c885871474266966e50f0676dd019"
 - assets/version.js: build-version badge, bottom-left on EVERY page (admin/partner/customer). RULE: bump TB_VERSION in assets/version.js in the same commit as any site change.
 - v78m admin-bookings universal detail drawer; v78n search auto-Envoy + split sections + refine + uniform cards; v78o stripe decline button reset + intelligent Similar journeys.
 
+## v79e (2026-12-02) — Upcoming stays deep-link
+- my-account Upcoming stays rows link to /bookings.html?ref=<ref>; bookings.html tbFocusBookingFromUrl() scrolls to that booking, expands it if confirmed (highlights offers/enquiries), then strips ?ref.
+
 ## v79d (2026-12-02) — customer identity can't reach admin or partner portals
 - New worker const CUSTOMER_ONLY_EMAILS = ['mcancino@gmail.com']: a Clerk user owning it is never admin (isAdmin + allowlist filter, even if admin@ is linked as a secondary email), never partner (all partnerUserIds auth checks go through authPartnerIds()), and never a partner_emails recipient (stripped on read + on property save).
 - New GET /api/partner/check → {partner, admin, slugs}. partner-gate.js now requires it (was: ANY signed-in user could open the partner portal). pp-login routes via it and shows "no partner access + switch account" instead of auto-forwarding every signed-in user to /pp-dashboard.

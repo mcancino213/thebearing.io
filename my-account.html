@@ -1107,7 +1107,7 @@ function loadUpcomingStays(user){
         row.style.cssText='display:grid;grid-template-columns:110px 1fr;cursor:pointer;border-top:1px solid var(--border);transition:background .15s;';
         row.onmouseover=function(){ this.style.background='var(--linen)'; };
         row.onmouseout=function(){ this.style.background='transparent'; };
-        row.onclick=function(){ window.location='/bookings.html'; };
+        row.onclick=function(){ window.location='/bookings.html'+(b.ref?'?ref='+encodeURIComponent(b.ref):''); }; // v79e: deep-link + expand
         function fd(d){ try{ return new Date(d+'T00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});}catch(e){ return d||''; } }
         var nights='';
         try{ var n=Math.round((new Date(b.departure)-new Date(b.arrival))/86400000); if(n>0) nights=n+' night'+(n>1?'s':''); }catch(e){}
