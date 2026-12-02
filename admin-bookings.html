@@ -371,7 +371,7 @@ function renderTable() {
       } catch(_) {}
     }
 
-    html += '<tr>' +
+    html += '<tr data-open="' + (b.ref || '') + '" style="cursor:pointer;" title="Click for full details">' +
       '<td><span class="booking-ref">' + (b.ref || '—') + '</span></td>' +
       '<td><div style="font-weight:500;">' + escapeHtml((b.firstname || '') + ' ' + (b.lastname || '')) + '</div>' +
         '<div style="font-size:.72rem;color:var(--text3);">' + escapeHtml(b.email || '') + '</div></td>' +
@@ -386,11 +386,9 @@ function renderTable() {
         // modal (showing total, deposit paid, balance, inclusions, exclusions,
         // cancellation, partner notes) and marks the booking as seen by admin,
         // which clears the sidebar Bookings badge for this booking.
-        (b.status === 'confirmed'
-          ? '<button class="action-btn action-view" data-ref="' + b.ref + '" data-action="view">'
-            + (b.seenByAdmin !== true ? '<span style="display:inline-block;width:6px;height:6px;background:#c17f3e;border-radius:50%;margin-right:6px;vertical-align:middle;"></span>' : '')
-            + 'View</button> '
-          : '') +
+        '<button class="action-btn action-view" data-ref="' + b.ref + '" data-action="view">'
+          + (b.status === 'confirmed' && b.seenByAdmin !== true ? '<span style="display:inline-block;width:6px;height:6px;background:#c17f3e;border-radius:50%;margin-right:6px;vertical-align:middle;"></span>' : '')
+          + 'View</button> ' +
         (b.status !== 'confirmed' ? '<button class="action-btn action-confirm" data-ref="' + b.ref + '" data-status="confirmed">Confirm</button> ' : '') +
         (b.status !== 'cancelled' ? '<button class="action-btn action-cancel" data-ref="' + b.ref + '" data-status="cancelled">Cancel</button>' : '') +
       '</td>' +
@@ -405,16 +403,22 @@ function renderTable() {
   wrap.innerHTML = html;
   // Wire action buttons via delegation (avoids quote escaping issues)
   wrap.querySelectorAll('[data-ref]').forEach(function(btn) {
-    btn.addEventListener('click', function() {
+    btn.addEventListener('click', function(e) {
+      e.stopPropagation(); // don't also trigger the row's open-detail click
       var action = this.getAttribute('data-action');
       var ref = this.getAttribute('data-ref');
-      // v73ah: View action opens the confirmed-booking detail modal +
-      // marks seen. Other actions (confirm/cancel) use updateStatus.
       if (action === 'view') {
-        openConfirmedDetailModalAdmin(ref);
+        openBookingDetail(ref);
       } else {
         updateStatus(ref, this.getAttribute('data-status'));
       }
+    });
+  });
+  // v78m: every row is clickable → full detail drawer for any status
+  wrap.querySelectorAll('tr[data-open]').forEach(function(row) {
+    row.addEventListener('click', function() {
+      var ref = this.getAttribute('data-open');
+      if (ref) openBookingDetail(ref);
     });
   });
 }
@@ -470,34 +474,65 @@ async function loadBookings() {
   }
 }
 
-// ── v73ah: confirmed booking detail modal (admin view) ───────────────
-// Read-only modal mirroring the partner-side equivalent. Shows guest +
-// stay header, financials (total / deposit paid / balance due),
-// inclusions/exclusions/cancellation, partner notes. Also fires
-// /api/booking/mark-seen with role='admin' so the sidebar Bookings
-// badge clears.
-function openConfirmedDetailModalAdmin(bookingRef) {
+// ── v78m: universal booking detail drawer (admin) ────────────────────
+// Opens for ANY status (enquiry/pending/confirmed/cancelled). Shows the
+// guest + stay header, financials, live offer history (fetched from
+// /api/offer), linked conversation + property links, a timeline, and
+// Confirm/Cancel actions. For confirmed bookings it also fires
+// /api/booking/mark-seen (role=admin) so the sidebar badge clears.
+function openBookingDetail(bookingRef) {
   var b = allBookings.find(function(x) { return x.ref === bookingRef; });
-  if (!b) { alert('Booking not found. Refresh and try again.'); return; }
+  if (!b) { toast('Booking not found. Refresh and try again.'); return; }
 
-  // Cleanup any prior
   var existing = document.getElementById('adm-cd-modal');
   if (existing) existing.remove();
 
   function fmtDate(d) {
-    if (!d) return '\u2014';
+    if (!d) return '—';
     try { return new Date(d.length === 10 ? (d + 'T00:00') : d).toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' }); }
     catch(_) { return d; }
   }
+  function fmtDateTime(d) {
+    if (!d) return '—';
+    try { return new Date(d).toLocaleString('en-GB', { day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' }); }
+    catch(_) { return d; }
+  }
   function money(n) {
-    if (typeof n !== 'number' || isNaN(n) || n === 0) return '\u2014';
+    if (typeof n !== 'number' || isNaN(n) || n === 0) return '—';
     return '$' + Number(n).toLocaleString();
   }
+  var LBL = 'font-size:.58rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#9a8e80;margin-bottom:4px;';
+
+  var status = b.status || 'pending';
+  var statusLabel = status.charAt(0).toUpperCase() + status.slice(1);
+  var statusColor = status === 'confirmed' ? '#3a7055' : status === 'cancelled' ? '#b03030' : '#9a7230';
 
   var hasSnapshot = (typeof b.confirmed_total_amount === 'number' && b.confirmed_total_amount > 0);
-  var total = b.confirmed_total_amount || 0;
+  var total = hasSnapshot ? b.confirmed_total_amount : (b.totalAmount || 0);
   var deposit = b.depositPaidAmount || b.confirmed_deposit_amount || 0;
-  var balance = Math.max(0, total - deposit);
+  var expectedDeposit = b.depositAmount || b.confirmed_deposit_amount || 0;
+  var balance = Math.max(0, total - (deposit || 0));
+
+  var finHtml = '';
+  if (total || deposit || expectedDeposit) {
+    finHtml =
+      '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:14px;background:#fff;border-radius:10px;margin-bottom:14px;">' +
+        '<div><div style="' + LBL + '">Total</div>' +
+          '<div style="font-family:\'Instrument Serif\',Georgia,serif;font-size:1.25rem;">' + money(total) + '</div></div>' +
+        (deposit
+          ? '<div><div style="' + LBL + 'color:#3a7055;">Deposit received</div>' +
+              '<div style="font-family:\'Instrument Serif\',Georgia,serif;font-size:1.25rem;color:#3a7055;">' + money(deposit) + '</div>' +
+              (b.depositPaidAt ? '<div style="font-size:.7rem;color:#9a8e80;margin-top:2px;">' + escapeHtml(fmtDate(b.depositPaidAt)) + '</div>' : '') + '</div>'
+          : '<div><div style="' + LBL + '">Deposit expected</div>' +
+              '<div style="font-family:\'Instrument Serif\',Georgia,serif;font-size:1.25rem;">' + money(expectedDeposit) + '</div>' +
+              '<div style="font-size:.7rem;color:#9a8e80;margin-top:2px;">not yet paid</div></div>') +
+        '<div><div style="' + LBL + 'color:#b05830;">Balance owing</div>' +
+          '<div style="font-family:\'Instrument Serif\',Georgia,serif;font-size:1.25rem;color:#b05830;">' + money(balance) + '</div>' +
+          (b.confirmed_balance_due_date
+            ? '<div style="font-size:.7rem;color:#9a8e80;margin-top:2px;">due ' + escapeHtml(fmtDate(b.confirmed_balance_due_date)) + '</div>'
+            : '<div style="font-size:.7rem;color:#9a8e80;margin-top:2px;">collected by property</div>') + '</div>' +
+      '</div>';
+  }
 
   var inclHtml = '';
   if (Array.isArray(b.confirmed_inclusions) && b.confirmed_inclusions.length) {
@@ -510,15 +545,24 @@ function openConfirmedDetailModalAdmin(bookingRef) {
       }).join('') + '</ul>';
   }
 
+  var links = [];
+  if (b.conversationId) links.push('<a href="/admin-conversation?id=' + encodeURIComponent(b.conversationId) + '" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;background:#fff;border:1px solid #e5e0d8;border-radius:8px;font-size:.78rem;font-weight:500;color:#1e1810;text-decoration:none;">Open conversation →</a>');
+  if (b.slug) links.push('<a href="/property.html?slug=' + encodeURIComponent(b.slug) + '" target="_blank" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;background:#fff;border:1px solid #e5e0d8;border-radius:8px;font-size:.78rem;font-weight:500;color:#1e1810;text-decoration:none;">View property →</a>');
+  if (b.email) links.push('<a href="/admin-guests" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;background:#fff;border:1px solid #e5e0d8;border-radius:8px;font-size:.78rem;font-weight:500;color:#1e1810;text-decoration:none;">Guest profile →</a>');
+
+  var actions = '';
+  if (status !== 'confirmed') actions += '<button id="adm-cd-confirm" style="padding:9px 18px;background:#3a7055;color:#fff;border:none;border-radius:8px;font-size:.8rem;font-weight:600;cursor:pointer;">Confirm booking</button>';
+  if (status !== 'cancelled') actions += '<button id="adm-cd-cancel" style="padding:9px 18px;background:#fff;color:#b03030;border:1px solid rgba(176,48,48,.4);border-radius:8px;font-size:.8rem;font-weight:600;cursor:pointer;">Cancel booking</button>';
+
   var modal = document.createElement('div');
   modal.id = 'adm-cd-modal';
   modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9000;display:grid;place-items:start center;backdrop-filter:blur(6px);overflow-y:auto;padding:5vh 16px;font-family:Geist,system-ui,sans-serif;';
 
   modal.innerHTML =
-    '<div style="background:#faf7f1;border-radius:20px;width:100%;max-width:620px;margin:0 auto;padding:0;box-shadow:0 20px 60px rgba(0,0,0,.25);overflow:hidden;color:#1e1810;">' +
+    '<div style="background:#faf7f1;border-radius:20px;width:100%;max-width:640px;margin:0 auto;padding:0;box-shadow:0 20px 60px rgba(0,0,0,.25);overflow:hidden;color:#1e1810;">' +
       '<div style="padding:18px 22px;border-bottom:1px solid rgba(80,60,30,.1);display:flex;align-items:center;justify-content:space-between;gap:12px;">' +
         '<div>' +
-          '<div style="font-size:.58rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#3a7055;">Booking confirmed</div>' +
+          '<div style="font-size:.58rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:' + statusColor + ';">' + escapeHtml(statusLabel) + '</div>' +
           '<div style="font-family:\'Instrument Serif\',Georgia,serif;font-size:1.4rem;line-height:1.15;margin-top:2px;">' + escapeHtml(b.property || b.slug || 'Property') + '</div>' +
           '<div style="font-size:.75rem;color:#9a8e80;margin-top:4px;font-family:\'JetBrains Mono\',monospace;">' + escapeHtml(b.ref) + '</div>' +
         '</div>' +
@@ -529,41 +573,36 @@ function openConfirmedDetailModalAdmin(bookingRef) {
       '<div style="padding:20px 22px;">' +
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid rgba(80,60,30,.1);">' +
           '<div>' +
-            '<div style="font-size:.58rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#9a8e80;margin-bottom:4px;">Guest</div>' +
-            '<div style="font-size:.95rem;color:#1e1810;font-weight:500;">' + escapeHtml([b.firstname, b.lastname].filter(Boolean).join(' ') || '\u2014') + '</div>' +
+            '<div style="' + LBL + '">Guest</div>' +
+            '<div style="font-size:.95rem;color:#1e1810;font-weight:500;">' + escapeHtml([b.firstname, b.lastname].filter(Boolean).join(' ') || '—') + '</div>' +
             '<div style="font-size:.78rem;color:#9a8e80;margin-top:2px;">' + escapeHtml(b.email || '') + '</div>' +
+            (b.phone ? '<div style="font-size:.78rem;color:#9a8e80;margin-top:2px;">' + escapeHtml(b.phone) + '</div>' : '') +
           '</div>' +
           '<div>' +
-            '<div style="font-size:.58rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#9a8e80;margin-bottom:4px;">Stay</div>' +
-            '<div style="font-size:.95rem;color:#1e1810;">' + escapeHtml(fmtDate(b.arrival)) + ' \u2192 ' + escapeHtml(fmtDate(b.departure)) + '</div>' +
-            '<div style="font-size:.78rem;color:#9a8e80;margin-top:2px;">' + escapeHtml(b.room || '') + (b.guests ? ' \u00b7 ' + b.guests + ' guests' : '') + '</div>' +
+            '<div style="' + LBL + '">Stay</div>' +
+            '<div style="font-size:.95rem;color:#1e1810;">' + escapeHtml(fmtDate(b.arrival)) + ' → ' + escapeHtml(fmtDate(b.departure)) + '</div>' +
+            '<div style="font-size:.78rem;color:#9a8e80;margin-top:2px;">' + escapeHtml(b.room || '') + (b.guests ? ' · ' + b.guests + ' guests' : '') + (b.nights ? ' · ' + b.nights + 'n' : '') + '</div>' +
           '</div>' +
         '</div>' +
 
-        (!hasSnapshot ? '<div style="font-size:.78rem;color:#6b5320;background:#f5ecd9;border:1px solid rgba(154,114,48,.35);border-radius:8px;padding:10px 12px;margin-bottom:14px;">Some financial details are unavailable. This booking was confirmed before the detail snapshot was added.</div>' : '') +
+        (status === 'confirmed' && !hasSnapshot ? '<div style="font-size:.78rem;color:#6b5320;background:#f5ecd9;border:1px solid rgba(154,114,48,.35);border-radius:8px;padding:10px 12px;margin-bottom:14px;">Some financial details are unavailable. This booking was confirmed before the detail snapshot was added.</div>' : '') +
 
-        '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:14px;background:#fff;border-radius:10px;margin-bottom:14px;">' +
-          '<div>' +
-            '<div style="font-size:.58rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#9a8e80;margin-bottom:4px;">Total</div>' +
-            '<div style="font-family:\'Instrument Serif\',Georgia,serif;font-size:1.25rem;">' + money(total) + '</div>' +
-          '</div>' +
-          '<div>' +
-            '<div style="font-size:.58rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#3a7055;margin-bottom:4px;">Deposit received</div>' +
-            '<div style="font-family:\'Instrument Serif\',Georgia,serif;font-size:1.25rem;color:#3a7055;">' + money(deposit) + '</div>' +
-            (b.depositPaidAt ? '<div style="font-size:.7rem;color:#9a8e80;margin-top:2px;">' + escapeHtml(fmtDate(b.depositPaidAt)) + '</div>' : '') +
-          '</div>' +
-          '<div>' +
-            '<div style="font-size:.58rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#b05830;margin-bottom:4px;">Balance owing</div>' +
-            '<div style="font-family:\'Instrument Serif\',Georgia,serif;font-size:1.25rem;color:#b05830;">' + money(balance) + '</div>' +
-            (b.confirmed_balance_due_date ? '<div style="font-size:.7rem;color:#9a8e80;margin-top:2px;">due ' + escapeHtml(fmtDate(b.confirmed_balance_due_date)) + '</div>' : '<div style="font-size:.7rem;color:#9a8e80;margin-top:2px;">collected by property</div>') +
-          '</div>' +
-        '</div>' +
+        finHtml +
 
-        (inclHtml ? '<div style="margin-bottom:14px;"><div style="font-size:.58rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#9a8e80;margin-bottom:6px;">Included</div>' + inclHtml + '</div>' : '') +
-        (b.confirmed_exclusions ? '<div style="margin-bottom:14px;"><div style="font-size:.58rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#9a8e80;margin-bottom:6px;">Not included</div><div style="font-size:.83rem;color:#1e1810;line-height:1.55;white-space:pre-line;">' + escapeHtml(b.confirmed_exclusions) + '</div></div>' : '') +
-        (b.confirmed_cancellation_terms ? '<div style="margin-bottom:14px;"><div style="font-size:.58rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#9a8e80;margin-bottom:6px;">Cancellation</div><div style="font-size:.83rem;color:#1e1810;line-height:1.55;white-space:pre-line;">' + escapeHtml(b.confirmed_cancellation_terms) + '</div></div>' : '') +
-        (b.confirmed_partner_notes ? '<div style="margin-bottom:14px;padding:12px;background:rgba(176,88,48,.06);border-radius:8px;border-left:3px solid #b05830;"><div style="font-size:.58rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#9a8e80;margin-bottom:6px;">Property\u2019s note to guest</div><div style="font-size:.84rem;color:#1e1810;line-height:1.55;white-space:pre-line;font-style:italic;">' + escapeHtml(b.confirmed_partner_notes) + '</div></div>' : '') +
-        (b.notes ? '<div style="margin-bottom:14px;padding:12px;background:#fef9ec;border-radius:8px;"><div style="font-size:.58rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#9a8e80;margin-bottom:6px;">Guest enquiry notes</div><div style="font-size:.84rem;color:#1e1810;line-height:1.55;white-space:pre-line;">' + escapeHtml(b.notes) + '</div></div>' : '') +
+        '<div style="margin-bottom:14px;"><div style="' + LBL + 'margin-bottom:6px;">Offers</div>' +
+          '<div id="adm-cd-offers" style="font-size:.78rem;color:#9a8e80;">Loading offer history…</div></div>' +
+
+        (inclHtml ? '<div style="margin-bottom:14px;"><div style="' + LBL + 'margin-bottom:6px;">Included</div>' + inclHtml + '</div>' : '') +
+        (b.confirmed_exclusions ? '<div style="margin-bottom:14px;"><div style="' + LBL + 'margin-bottom:6px;">Not included</div><div style="font-size:.83rem;color:#1e1810;line-height:1.55;white-space:pre-line;">' + escapeHtml(b.confirmed_exclusions) + '</div></div>' : '') +
+        (b.confirmed_cancellation_terms ? '<div style="margin-bottom:14px;"><div style="' + LBL + 'margin-bottom:6px;">Cancellation</div><div style="font-size:.83rem;color:#1e1810;line-height:1.55;white-space:pre-line;">' + escapeHtml(b.confirmed_cancellation_terms) + '</div></div>' : '') +
+        (b.confirmed_partner_notes ? '<div style="margin-bottom:14px;padding:12px;background:rgba(176,88,48,.06);border-radius:8px;border-left:3px solid #b05830;"><div style="' + LBL + 'margin-bottom:6px;">Property’s note to guest</div><div style="font-size:.84rem;color:#1e1810;line-height:1.55;white-space:pre-line;font-style:italic;">' + escapeHtml(b.confirmed_partner_notes) + '</div></div>' : '') +
+        (b.notes ? '<div style="margin-bottom:14px;padding:12px;background:#fef9ec;border-radius:8px;"><div style="' + LBL + 'margin-bottom:6px;">Guest enquiry notes</div><div style="font-size:.84rem;color:#1e1810;line-height:1.55;white-space:pre-line;">' + escapeHtml(b.notes) + '</div></div>' : '') +
+
+        '<div style="margin-bottom:16px;"><div style="' + LBL + 'margin-bottom:6px;">Timeline</div>' +
+          '<div id="adm-cd-timeline" style="font-size:.78rem;color:#9a8e80;">—</div></div>' +
+
+        (links.length ? '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">' + links.join('') + '</div>' : '') +
+        (actions ? '<div style="display:flex;gap:10px;justify-content:flex-end;padding-top:14px;border-top:1px solid rgba(80,60,30,.1);">' + actions + '</div>' : '') +
       '</div>' +
     '</div>';
 
@@ -575,9 +614,7 @@ function openConfirmedDetailModalAdmin(bookingRef) {
     document.body.style.overflow = '';
   }
   document.getElementById('adm-cd-close').addEventListener('click', closeModal);
-  modal.addEventListener('click', function(e) {
-    if (e.target === modal) closeModal();
-  });
+  modal.addEventListener('click', function(e) { if (e.target === modal) closeModal(); });
   document.addEventListener('keydown', function esc(e) {
     if (e.key === 'Escape' && document.getElementById('adm-cd-modal')) {
       closeModal();
@@ -585,8 +622,68 @@ function openConfirmedDetailModalAdmin(bookingRef) {
     }
   });
 
+  var confirmBtn = document.getElementById('adm-cd-confirm');
+  if (confirmBtn) confirmBtn.addEventListener('click', function() { closeModal(); updateStatus(bookingRef, 'confirmed'); });
+  var cancelBtn = document.getElementById('adm-cd-cancel');
+  if (cancelBtn) cancelBtn.addEventListener('click', function() {
+    if (window.confirm('Cancel booking ' + bookingRef + '?')) { closeModal(); updateStatus(bookingRef, 'cancelled'); }
+  });
+
+  // Timeline + offer history (offers fetched live; timeline merges both)
+  var events = [];
+  if (b.createdAt) events.push({ t: b.createdAt, label: 'Enquiry received' });
+  if (b.depositPaidAt) events.push({ t: b.depositPaidAt, label: 'Deposit paid' });
+  if (b.confirmedAt) events.push({ t: b.confirmedAt, label: 'Booking confirmed' });
+  if (b.cancelledAt) events.push({ t: b.cancelledAt, label: 'Booking cancelled' });
+  function renderTimeline() {
+    var el = document.getElementById('adm-cd-timeline');
+    if (!el) return;
+    if (!events.length) { el.textContent = 'No recorded events.'; return; }
+    var sorted = events.slice().sort(function(a, bb) { return new Date(a.t) - new Date(bb.t); });
+    el.innerHTML = sorted.map(function(ev) {
+      return '<div style="display:flex;gap:10px;align-items:baseline;padding:4px 0;">' +
+        '<span style="width:7px;height:7px;border-radius:50%;background:#c17f3e;flex-shrink:0;position:relative;top:-1px;"></span>' +
+        '<span style="color:#1e1810;font-size:.82rem;">' + escapeHtml(ev.label) + '</span>' +
+        '<span style="margin-left:auto;color:#9a8e80;font-size:.72rem;white-space:nowrap;">' + escapeHtml(fmtDateTime(ev.t)) + '</span>' +
+      '</div>';
+    }).join('');
+  }
+  renderTimeline();
+
+  fetch('/api/offer?bookingId=' + encodeURIComponent(bookingRef))
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+      var el = document.getElementById('adm-cd-offers');
+      if (!el) return;
+      var offers = (d && d.offers) || [];
+      if (!offers.length) { el.textContent = 'No offers created for this booking yet.'; return; }
+      el.innerHTML = offers.map(function(o) {
+        var oc = o.status === 'accepted' ? '#3a7055' : o.status === 'sent' ? '#9a7230' : o.status === 'declined' || o.status === 'withdrawn' || o.status === 'expired' ? '#b03030' : '#9a8e80';
+        if (o.sentAt) events.push({ t: o.sentAt, label: 'Offer sent (' + o.id + ')' });
+        if (o.acceptedAt) events.push({ t: o.acceptedAt, label: 'Offer accepted (' + o.id + ')' });
+        return '<div style="background:#fff;border:1px solid #e5e0d8;border-radius:10px;padding:12px 14px;margin-bottom:8px;">' +
+          '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
+            '<span style="font-family:\'JetBrains Mono\',monospace;font-size:.72rem;color:#1e1810;">' + escapeHtml(o.id || '') + '</span>' +
+            '<span style="font-size:.6rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:' + oc + ';border:1px solid currentColor;border-radius:99px;padding:2px 8px;">' + escapeHtml(o.status || 'draft') + '</span>' +
+            '<span style="margin-left:auto;font-family:\'Instrument Serif\',Georgia,serif;font-size:1.05rem;color:#1e1810;">' + money(o.total_amount || 0) + '</span>' +
+          '</div>' +
+          '<div style="font-size:.76rem;color:#9a8e80;margin-top:6px;">' +
+            escapeHtml(fmtDate(o.arrival)) + ' → ' + escapeHtml(fmtDate(o.departure)) +
+            (o.room ? ' · ' + escapeHtml(o.room) : '') +
+            (o.deposit_amount ? ' · deposit ' + money(o.deposit_amount) : '') +
+            (o.valid_until ? ' · valid until ' + escapeHtml(fmtDate(o.valid_until)) : '') +
+          '</div>' +
+        '</div>';
+      }).join('');
+      renderTimeline();
+    })
+    .catch(function() {
+      var el = document.getElementById('adm-cd-offers');
+      if (el) el.textContent = 'Could not load offer history.';
+    });
+
   // Mark seen (admin-gated; admin-fetch.js wrapper attaches auth headers)
-  if (b.seenByAdmin !== true) {
+  if (status === 'confirmed' && b.seenByAdmin !== true) {
     fetch('/api/booking/mark-seen', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -596,13 +693,15 @@ function openConfirmedDetailModalAdmin(bookingRef) {
       .then(function(d) {
         if (d && d.ok) {
           b.seenByAdmin = true;
-          renderTable(); // re-render so the indicator dot disappears
+          renderTable();
           if (window.refreshAdminBookingsBadge) window.refreshAdminBookingsBadge();
         }
       })
       .catch(function() { /* non-fatal */ });
   }
 }
+// Back-compat alias (older callers)
+var openConfirmedDetailModalAdmin = openBookingDetail;
 
 loadBookings();
 // Refresh every 30s when tab is visible
