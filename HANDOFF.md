@@ -643,6 +643,10 @@ id = "aa0c885871474266966e50f0676dd019"
 - assets/version.js: build-version badge, bottom-left on EVERY page (admin/partner/customer). RULE: bump TB_VERSION in assets/version.js in the same commit as any site change.
 - v78m admin-bookings universal detail drawer; v78n search auto-Envoy + split sections + refine + uniform cards; v78o stripe decline button reset + intelligent Similar journeys.
 
+## v79o (2026-12-02) — favicon
+- New favicon (Miguel chose option 1): Instrument Serif "B" on ink with the clay dot. Files at repo root: favicon.svg (glyph outlined, no font dependency), favicon.ico (16/32/48), apple-touch-icon.png (180).
+- Icon link tags added after <title> in every HTML page. Decision: no separate logo; the wordmark stays the logo and the B is the short form.
+
 ## v79n (2026-12-02) — homepage hero keeps the resort in view
 - index.html: hero focus moved to data-focus-bottom=0.645 and the photo is slid up so the resort, beach and pier sit 52px above the search card at any desktop size (checked 2120x1150, 1280x680, 1000x900).
 - Data only (no code): experience cards on 29 listings now carry photos: 31 from the property's own gallery, 51 from Wikimedia Commons with a credit line, 34 still text-only (no usable free image).
