@@ -1494,6 +1494,61 @@ export default {
       });
     }
 
+    // ── /api/image-status — diagnose a CF Images asset (v78b) ─────────────
+    // GET ?id=<imageId>. Public, read-only: reports the HTTP status of the
+    // /public delivery URL plus the image's CF metadata flags (draft,
+    // requireSignedURLs). Added while debugging the collection build-out:
+    // URL-ingested images rendered broken on the live site while file-uploaded
+    // ones served fine, and nothing outside the worker can see why.
+    // With &fix=1 (admin only): PATCHes requireSignedURLs:false on the image.
+    if (url.pathname === '/api/image-status') {
+      const imgId = url.searchParams.get('id') || '';
+      if (!/^[a-f0-9-]{20,40}$/i.test(imgId)) return jsonResponse({ error: 'id required' }, 400);
+      const token = env.CF_IMAGES_TOKEN;
+      if (!token) return jsonResponse({ error: 'CF_IMAGES_TOKEN secret not configured' }, 500);
+      const delivery = `https://imagedelivery.net/${CF_ACCOUNT_HASH}/${imgId}/public`;
+      let dStatus = 0, dType = '';
+      try {
+        const dRes = await fetch(delivery, { method: 'GET', cf: { cacheTtl: 0 } });
+        dStatus = dRes.status; dType = dRes.headers.get('content-type') || '';
+      } catch (e) { dStatus = -1; dType = e.message; }
+      let meta = null, metaErr = null;
+      try {
+        const mRes = await fetch(
+          `https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT_ID}/images/v1/${imgId}`,
+          { headers: { 'Authorization': `Bearer ${token}` } }
+        );
+        const mData = await mRes.json();
+        if (mData.success) {
+          meta = {
+            draft: mData.result.draft || false,
+            requireSignedURLs: mData.result.requireSignedURLs || false,
+            uploaded: mData.result.uploaded,
+            variants: mData.result.variants
+          };
+        } else {
+          metaErr = (mData.errors || []).map(e => e.message).join(', ') || 'lookup failed';
+        }
+      } catch (e) { metaErr = e.message; }
+      let fixed = null;
+      if (url.searchParams.get('fix') === '1' && meta && meta.requireSignedURLs) {
+        if (!(await isAdmin())) return adminDenied();
+        try {
+          const pRes = await fetch(
+            `https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT_ID}/images/v1/${imgId}`,
+            {
+              method: 'PATCH',
+              headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+              body: JSON.stringify({ requireSignedURLs: false })
+            }
+          );
+          const pData = await pRes.json();
+          fixed = !!pData.success;
+        } catch (e) { fixed = 'error: ' + e.message; }
+      }
+      return jsonResponse({ ok: true, id: imgId, deliveryStatus: dStatus, contentType: dType, meta, metaErr, fixed });
+    }
+
     // ── /api/upload-from-url — server-side re-host into CF Images (v78a) ──
     // POST { url } (admin only). The worker fetches the image itself — no
     // browser CORS constraints — and pushes it into Cloudflare Images.
