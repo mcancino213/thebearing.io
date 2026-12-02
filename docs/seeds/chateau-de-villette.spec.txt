@@ -1,0 +1,104 @@
+{
+  "slug": "chateau-de-villette",
+  "name": "Château de Villette",
+  "type": "Historic château",
+  "status": "live",
+  "country": "France",
+  "region": "Val-d'Oise, 40 minutes from Paris",
+  "airport": "CDG",
+  "tag": "Le Petit Versailles",
+  "hook": "The 'Petit Versailles' forty minutes from Paris — Hardouin-Mansart architecture, Le Nôtre water gardens, twelve suites and a staff that makes the ancien régime look easy.",
+  "location_line": "Condécourt, Val-d'Oise, near Paris, France",
+  "duration_tagline": "4-night minimum · château exclusive",
+  "type_pill": "Villa",
+  "rating": "",
+  "reviews": "",
+  "lat": "49.065",
+  "lng": "1.950",
+  "commission_pct": 20,
+  "booking_type": "enquiry",
+  "price_indicator": "$$$$",
+  "p1": "Château de Villette was raised in the late seventeenth century by the school of the Mansarts — completed under Jules Hardouin-Mansart, architect of Versailles — with water gardens in the manner of André Le Nôtre: twin rectangular lakes on the axis, a Neptune cascade between them, and three hundred years of oaks around the walled park. The nickname 'Le Petit Versailles' is older than the tourism industry.",
+  "p2": "Inside, twelve bedroom suites — each with its own bath — were restored at the turn of this century around the original gilt boiserie, parquet de Versailles and an art collection that includes the octagonal salon film audiences know from The Da Vinci Code, where the château played Sir Leigh Teabing's home. A manager, chef, butler and housekeepers come with the house; dinner in the grand salon is candlelit because the room insists.",
+  "p3": "The estate runs to 185 acres of allées, pasture, tennis court, stables, chapel and orangerie — deep Vexin countryside with Paris forty minutes away when wanted. Giverny and Versailles are half-day runs; most parties take one Paris day and spend the rest discovering why the château was always the point.",
+  "body": "",
+  "verdict": "The grandest private château rental within reach of Paris — true Versailles-school pedigree without the velvet ropes. For milestone gatherings and weddings that want French classicism as a lived experience, not a backdrop ticket.",
+  "quote": {
+    "text": "Le Petit Versailles",
+    "attribution": "The château's name since the 17th century — built by Versailles' architects and gardeners"
+  },
+  "stats": [
+    { "value": "1696", "label": "Hardouin-Mansart's château" },
+    { "value": "12", "label": "Suites, each with private bath" },
+    { "value": "185", "label": "Acres of Le Nôtre-school park" },
+    { "value": "40min", "label": "From central Paris" }
+  ],
+  "exclusive": {
+    "sleeps": "25",
+    "bedrooms": "12",
+    "baths": "12",
+    "price": "27000",
+    "per": "night",
+    "min_nights": "4",
+    "staff": "Château manager, chef, butler & housekeepers",
+    "oneline": "The château, park and lakes entire — staffed, candlelit, forty minutes from the Louvre."
+  },
+  "inclusions": [
+    "Exclusive use of the château and 185-acre walled park",
+    "Château manager, private chef and butler service",
+    "Two chef-cooked meals daily (provisions at cost)",
+    "Daily housekeeping by the resident team",
+    "Tennis court, billiards, gym, chapel and orangerie",
+    "The Le Nôtre-school water gardens and Neptune cascade",
+    "Event capability for weddings and celebrations"
+  ],
+  "tags": ["Historic", "Versailles school", "Weddings", "Fully staffed", "Pool", "Tennis", "Paris", "Film location"],
+  "total_rooms": "12",
+  "max_guests": "25",
+  "year": "Built c. 1696; suites fully restored 1999–2001",
+  "awards": "Hardouin-Mansart/Le Nôtre pedigree; Sir Leigh Teabing's château in The Da Vinci Code (2006)",
+  "season": "Year-round · 4-night minimum (7 nights peak)",
+  "getting_there": "Fly to Paris CDG (~50 min) or Orly (~1h); private aviation to Pontoise, 15 minutes away. Helicopter transfers land on the lawn by arrangement.",
+  "private_access": {
+    "name": "Versailles Without the Ropes",
+    "description": "Through The Bearing, the château plays its own card: the chef's soufflé service staged course by course in the grand salon, the Neptune cascade lit for a dusk champagne on the west steps, and a private after-hours Hall of Mirrors booking at the real Versailles arranged for the one day you leave.",
+    "bullets": [
+      "Candlelit soufflé dinner service in the grand salon",
+      "Dusk champagne at the lit Neptune cascade",
+      "After-hours private Versailles visit arranged"
+    ],
+    "photo": "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/f3769773-fe62-45b0-5784-0c39f9296800/public"
+  },
+  "contact": {
+    "name": "Reservations",
+    "title": "The Heritage Collection",
+    "email": "info@theheritage-collection.com",
+    "phone": "",
+    "website": "https://theheritage-collection.com/chateau-de-villette/"
+  },
+  "photos": {
+    "hero": [
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/ea711dca-f9a7-4cb8-9470-dc71dcb6ad00/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/99d5c172-6381-4d2d-aab3-38c6b9594f00/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/45dd3c1e-b202-4adb-781f-61ff51274e00/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/59fbaf70-8ea4-4691-33c2-5b8440c48200/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/fd1ac7bd-9d55-443d-04b2-83f88dd61b00/public"
+    ],
+    "gallery": [
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/4ddf4b76-2d6b-4045-7945-152ac1a03800/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/27461fa0-9365-4801-538b-81f4d90c8d00/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/bf18a051-e927-4c16-a381-2425af752700/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/33367f5f-fa23-44a4-83d8-08e62b9ffb00/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/965fe4a4-83e0-49f1-ed8e-936882d3ea00/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/4d85df30-3030-414c-5b52-0515ad9cd100/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/c60ebd2a-ce34-4780-9a2b-47affc5b6200/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/59a27f53-6db9-42a0-fdb9-2b7c5e6f0800/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/1dc546cf-92f7-44c9-5bb5-fe4651012700/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/e4db5b86-45fe-48e2-76a0-70793b0f5100/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/3d823726-255f-4dc6-5a70-3292ec461100/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/aa759865-5811-4424-4716-14c8b2a22c00/public"
+    ]
+  },
+  "meta_title": "Château de Villette — Exclusive-Use Château near Paris · TheBearing",
+  "meta_description": "Hardouin-Mansart's 'Petit Versailles' 40 minutes from Paris: 12 suites, Le Nôtre water gardens, full staff. Exclusive use from ~€25,000/night."
+}
