@@ -1549,34 +1549,6 @@ export default {
       return jsonResponse({ ok: true, id: imgId, deliveryStatus: dStatus, contentType: dType, meta, metaErr, fixed });
     }
 
-    // ── /api/fix-img-placeholder — one-time record repair (v78c) ──────────
-    // GET ?token=<constant>. Ten records from the 2026-12-01 seeding batch
-    // were stored with a literal "$IMG/" prefix on every photo URL (a shell
-    // heredoc slip: the placeholder never expanded), so browsers requested
-    // them as relative paths and every photo 404'd. This rewrites "$IMG/"
-    // to the real imagedelivery prefix in any stored record that carries it.
-    // Token-gated (not admin) so it can be fired from a phone while the
-    // admin machine is offline; idempotent; remove after the incident.
-    if (url.pathname === '/api/fix-img-placeholder') {
-      const FIX_TOKEN = 'wMgVUZmUamTnv0O3xexRNAna1Q25';
-      if (url.searchParams.get('token') !== FIX_TOKEN) return jsonResponse({ error: 'denied' }, 403);
-      const PREFIX = `https://imagedelivery.net/${CF_ACCOUNT_HASH}/`;
-      const rawIdx = await env.DOSSIERS.get('__property_index');
-      const slugs = rawIdx ? JSON.parse(rawIdx) : [];
-      const report = [];
-      for (const s of slugs) {
-        const key = s + ':property';
-        const raw = await env.DOSSIERS.get(key);
-        if (!raw || raw.indexOf('$IMG/') === -1) continue;
-        const count = raw.split('$IMG/').length - 1;
-        const fixedRaw = raw.split('$IMG/').join(PREFIX);
-        try { JSON.parse(fixedRaw); } catch (e) { report.push({ slug: s, error: 'post-fix parse failed' }); continue; }
-        await env.DOSSIERS.put(key, fixedRaw);
-        report.push({ slug: s, replaced: count });
-      }
-      return jsonResponse({ ok: true, fixed: report });
-    }
-
     // ── /api/image-fix-batch — repair CF Images flags in bulk (v78b) ──────
     // POST { ids: [imageId,...] } (admin only). For each id: reads the image's
     // CF metadata; if requireSignedURLs is set, PATCHes it to false. Returns
