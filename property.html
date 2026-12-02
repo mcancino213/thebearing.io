@@ -1420,63 +1420,99 @@ async function loadProperty(){
 async function loadSimilar(p, currentSlug){
   if(!PROP_API) return;
   try{
-    // Fetch the property index
+    // v78o: scan the WHOLE live collection (previously only the first 12
+    // slugs alphabetically — which made the picks effectively random) and
+    // rank by real similarity: category, pricing model, shared tags,
+    // geography, and price band.
     var idxRes = await fetch(PROP_API);
     var idxData = await idxRes.json();
-    var slugs = (idxData.slugs||[]).filter(function(s){ return s !== currentSlug; });
+    var slugs = (idxData.slugs||[]).filter(function(s){ return s !== currentSlug && s.indexOf('__') !== 0; });
     if(!slugs.length) return;
 
-    // Score each property by similarity to current
-    var currentType = (p.type||'').toLowerCase();
-    var currentRegion = (p.region||p.country||'').toLowerCase();
-
-    // Fetch up to 12 properties in parallel (enough to find 3 good matches)
-    var candidates = slugs.slice(0,12);
-    var results = await Promise.all(candidates.map(function(s){
+    var results = await Promise.all(slugs.map(function(s){
       return fetch(PROP_API+'?slug='+encodeURIComponent(s))
         .then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(j){ if(j&&j.data&&!j.data.slug) j.data.slug=s; return j; })
         .catch(function(){ return null; });
     }));
 
-    // Score and rank
+    // ── similarity machinery ──
+    var CATS = [
+      ['cruise','river','sail','yacht','dhow','dahabiya','boat','ship','barge','expedition vessel'],
+      ['villa','estate','château','chateau','island','exclusive','private house'],
+      ['safari','camp','conservancy','bush','game'],
+      ['lodge','farm','ranch','wilderness'],
+      ['hotel','resort','retreat','inn','auberge']
+    ];
+    function catOf(t){
+      t=(t||'').toLowerCase();
+      for(var i=0;i<CATS.length;i++){ if(CATS[i].some(function(k){return t.indexOf(k)!==-1;})) return i; }
+      return -1;
+    }
+    var CONT = {
+      africa:['egypt','tanzania','kenya','morocco','south africa','rwanda','botswana','zambia','namibia','mozambique','madagascar','laikipia'],
+      asia:['indonesia','bali','sumba','thailand','vietnam','cambodia','myanmar','laos','india','nepal','bhutan','japan','maldives','oman','jordan','mongolia','sri lanka'],
+      caribbean:['anguilla','grenada','virgin gorda','british virgin','bvi','jamaica','bahamas','turks','st barts','barbados','antigua','caribbean'],
+      americas:['peru','brazil','mexico','belize','costa rica','ecuador','argentina','chile','galapagos','galápagos','panama','canada','newfoundland','usa','united states'],
+      europe:['france','italy','spain','greece','turkey','portugal','croatia','england','somerset','scotland','united kingdom','ireland','austria','switzerland','south tyrol','île-de-france','tuscany'],
+      arcticnordic:['iceland','svalbard','norway','greenland','finland','sweden','arctic','antarctica']
+    };
+    function contOf(s){
+      s=(s||'').toLowerCase();
+      for(var c in CONT){ if(CONT[c].some(function(k){ return s.indexOf(k)!==-1; })) return c; }
+      return null;
+    }
+    function fromPrice(q){
+      var v = parseInt(q.price_from,10);
+      if(!v && q.exclusive) v = parseInt(q.exclusive.price,10);
+      if(!v && Array.isArray(q.rooms) && q.rooms.length){
+        var mins=q.rooms.map(function(r){ return parseInt(String(r.price||'').replace(/[^0-9]/g,''),10)||0; }).filter(Boolean);
+        if(mins.length) v=Math.min.apply(null,mins);
+      }
+      return (v && v>0 && v<1e9) ? v : null;
+    }
+    function tagSet(q){
+      var t = Array.isArray(q.tags)?q.tags:(q.details&&Array.isArray(q.details.tags)?q.details.tags:[]);
+      var out={}; t.forEach(function(x){ out[String(x).toLowerCase().trim()]=1; });
+      return out;
+    }
+
+    var curCat = catOf(p.type);
+    var curGeoStr = [(p.render&&p.render.location_line)||'', p.region||'', p.country||''].join(' ');
+    var curCont = contOf(curGeoStr);
+    var curCountry = (p.country||'').toLowerCase().trim();
+    var curModel = p.pricing_model==='exclusive' ? 'exclusive' : 'rooms';
+    var curTags = tagSet(p);
+    var curPrice = fromPrice(p);
+
     var scored = results
-      .filter(function(r){ return r&&r.exists&&r.data&&r.data.status==='live'; })
+      .filter(function(r){ return r&&r.data&&String(r.data.status||'').toLowerCase()==='live'; })
       .map(function(r){
-        var q = r.data;
-        var score = 0;
-        var qType = (q.type||'').toLowerCase();
-        var qRegion = (q.region||q.country||'').toLowerCase();
-        // Same type category (cruise, hotel, villa, safari)
-        var typeMatch = function(a,b){
-          var cats = [['cruise','river','sail'],['villa','estate'],['safari','camp','lodge'],['hotel','resort','retreat']];
-          for(var i=0;i<cats.length;i++){
-            var inA = cats[i].some(function(k){return a.includes(k);});
-            var inB = cats[i].some(function(k){return b.includes(k);});
-            if(inA&&inB) return true;
-          }
-          return a===b;
-        };
-        if(typeMatch(currentType, qType)) score += 3;
-        // Same country/region
-        if(qRegion && currentRegion && qRegion === currentRegion) score += 2;
-        // Same continent heuristic (rough)
-        var continents = {
-          africa: ['egypt','tanzania','kenya','morocco','south africa','rwanda','botswana','zambia','namibia'],
-          asia: ['indonesia','bali','thailand','vietnam','cambodia','myanmar','laos','india','nepal','bhutan','japan','maldives','oman','jordan'],
-          americas: ['peru','brazil','mexico','belize','costa rica','ecuador','argentina','chile','galapagos'],
-          europe: ['france','italy','spain','greece','turkey','portugal','croatia']
-        };
-        var getCont = function(reg){
-          for(var cont in continents){
-            if(continents[cont].some(function(c){ return reg.includes(c); })) return cont;
-          }
-          return null;
-        };
-        var cA = getCont(currentRegion), cB = getCont(qRegion);
-        if(cA && cB && cA===cB) score += 1;
-        return { slug: r.slug||r.data.slug, data: q, score: score };
+        var q = r.data, score = 0;
+        // Same category of journey (boat / villa / safari / lodge / hotel)
+        var qCat = catOf(q.type);
+        if(curCat!==-1 && qCat===curCat) score += 4;
+        // Same way of buying it (whole-property exclusive vs by the room)
+        var qModel = q.pricing_model==='exclusive' ? 'exclusive' : 'rooms';
+        if(qModel===curModel) score += 2.5;
+        // Shared vibe tags
+        var qTags = tagSet(q), shared = 0;
+        for(var t in qTags){ if(curTags[t]) shared++; }
+        score += Math.min(shared*1.5, 4.5);
+        // Geography — same country beats same part of the world
+        var qCountry = (q.country||'').toLowerCase().trim();
+        var qCont = contOf([(q.render&&q.render.location_line)||'', q.region||'', q.country||''].join(' '));
+        if(qCountry && qCountry===curCountry) score += 3;
+        else if(curCont && qCont===curCont) score += 1.5;
+        // Comparable spend
+        var qPrice = fromPrice(q);
+        if(curPrice && qPrice){
+          var ratio = Math.max(curPrice,qPrice)/Math.min(curPrice,qPrice);
+          if(ratio<=2) score += 2; else if(ratio<=3.5) score += 1;
+        }
+        return { slug: q.slug, data: q, score: score, price: qPrice };
       })
-      .filter(function(x){ return x.score > 0; })
+      .filter(function(x){ return x.score >= 4; })   // must be meaningfully similar, not just "also live"
       .sort(function(a,b){ return b.score - a.score; })
       .slice(0,3);
 
@@ -1487,17 +1523,17 @@ async function loadSimilar(p, currentSlug){
 
     ss.innerHTML = scored.map(function(x){
       var q = x.data;
-      var slug = x.slug || q.slug || '';
+      var slug = x.slug || '';
       var photo = (q.photos&&q.photos.hero&&q.photos.hero[0]&&q.photos.hero[0].url) || '';
       var region = (q.render&&q.render.location_line) || q.region || q.country || '';
-      var price = (q.rooms&&q.rooms[0]&&q.rooms[0].price) ? 'From $'+parseInt(q.rooms[0].price).toLocaleString()+'pp' : '';
-      var href = '/property.html?slug='+encodeURIComponent(slug);
+      var price = x.price ? ('From $'+x.price.toLocaleString()) : 'Price on request';
+      var href = (slug==='nour-el-nil-x') ? '/nour-el-nil.html' : '/property.html?slug='+encodeURIComponent(slug);
       return '<div class="sim-card" onclick="window.location=\''+href+'\'">'
         +(photo?'<div class="sim-img"><img src="'+esc(photo)+'" alt="'+esc(q.name||'')+'" loading="lazy"></div>':'<div class="sim-img"></div>')
         +'<div class="sim-body">'
         +'<div class="sim-region">'+esc(region)+'</div>'
         +'<div class="sim-name">'+esc(q.name||'')+'</div>'
-        +(price?'<div class="sim-price"><strong>'+esc(price)+'</strong></div>':'')
+        +'<div class="sim-price"><strong>'+esc(price)+'</strong></div>'
         +'</div></div>';
     }).join('');
 

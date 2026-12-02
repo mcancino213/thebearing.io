@@ -306,6 +306,11 @@
       return (currency === 'USD' ? '$' : (currency + ' ')) + amt.toLocaleString();
     }
 
+    // v78o: remember the button's ready label so an error state can restore
+    // it — previously a declined card left the re-enabled button still
+    // reading "Processing…", which read as stuck.
+    var readyLabel = 'Pay deposit';
+
     return {
       setStatus: function(state, message, data) {
         if (state === 'loading') {
@@ -324,8 +329,9 @@
           if (data && data.amount && data.currency) {
             amountEl.style.display = 'block';
             amountNumEl.textContent = fmtMoney(data.amount, data.currency);
-            submitBtn.textContent = 'Pay ' + fmtMoney(data.amount, data.currency);
+            readyLabel = 'Pay ' + fmtMoney(data.amount, data.currency);
           }
+          submitBtn.textContent = readyLabel;
         } else if (state === 'processing') {
           statusEl.style.display = 'block';
           statusEl.style.background = 'rgba(58,112,85,.08)';
@@ -350,6 +356,7 @@
           submitBtn.disabled = false;
           submitBtn.style.opacity = '1';
           submitBtn.style.cursor = 'pointer';
+          submitBtn.textContent = readyLabel;   // v78o: "Processing…" → "Pay $X" again
         }
       },
       onSubmit: function(fn) { submitHandler = fn; },
@@ -484,7 +491,14 @@
                     'Please contact us at admin@thebearing.io with reference ' +
                     result.paymentIntent.id + ' \u2014 your payment is safe.');
                 });
+            } else {
+              // v78o: any other terminal state (declined mid-flow, abandoned
+              // 3DS) must reset the button rather than hang on "Processing\u2026"
+              modal.setStatus('error', 'Payment did not complete. Please try again.');
             }
+          }).catch(function(err) {
+            console.error('[Stripe inline][amendment] confirmPayment error:', err);
+            modal.setStatus('error', 'Payment error: ' + (err.message || 'unknown'));
           });
         });
 
