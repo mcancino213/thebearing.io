@@ -1350,6 +1350,7 @@ button{font-family:inherit;cursor:pointer;}
   <button class="lb-prev" onclick="lbNav(-1)">‹</button>
   <img id="lb-img" src="" alt="">
   <button class="lb-next" onclick="lbNav(1)">›</button>
+  <div id="lb-count" style="position:absolute;bottom:18px;left:50%;transform:translateX(-50%);color:rgba(255,255,255,.8);font-size:.78rem;letter-spacing:.08em;"></div>
 </div>
 
 <!-- ENVOY FAB -->
@@ -1783,13 +1784,19 @@ function renderProperty(p,slug){
     var subR=document.getElementById('sub-rooms');if(subR)subR.textContent='Exclusive use';show('sub-rooms');
     show('rooms-section');
     } else {
-    rl.innerHTML=p.rooms.map(function(rm){
+    window._roomPhotoSets=p.rooms.map(function(rm){
+      return (rm.photos||[]).map(function(ph){return typeof ph==='string'?ph:(ph&&ph.url)||'';}).filter(Boolean);
+    });
+    rl.innerHTML=p.rooms.map(function(rm,ri){
       var meta=[rm.size?rm.size+(rm.size_unit==='sqft'?' ft²':' m²'):'',rm.beds||'',rm.max_occupancy?'Max '+rm.max_occupancy:''].filter(Boolean).join(' · ');
       var price=rm.price?'$'+parseInt(rm.price).toLocaleString():'POA';
       var per=rm.per?' / '+rm.per:'';
-      var photos=(rm.photos||[]).filter(function(ph){return ph&&(typeof ph==='string'?ph:ph.url);});
-      var imgUrl=photos.length?esc(cfThumb(typeof photos[0]==='string'?photos[0]:photos[0].url)):'';
-      var img=imgUrl?'<div class="cabin-img"><img src="'+imgUrl+'" alt="'+esc(rm.name||'')+'" loading="lazy"></div>':'';
+      var photos=window._roomPhotoSets[ri];
+      var imgUrl=photos.length?esc(cfThumb(photos[0])):'';
+      // v78c: room photos open the lightbox on the room's own photo set —
+      // previously a dead thumbnail. Multi-photo rooms get a count badge.
+      var badge=photos.length>1?'<span style="position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.55);color:#fff;font-size:.66rem;padding:2px 8px;border-radius:10px;pointer-events:none;">'+photos.length+' photos</span>':'';
+      var img=imgUrl?'<div class="cabin-img" style="position:relative;cursor:pointer;" onclick="lbOpenRoom('+ri+',0)"><img src="'+imgUrl+'" alt="'+esc(rm.name||'')+'" loading="lazy">'+badge+'</div>':'';
       // v73ab: cabin-card "Select" button opens enquiry overlay, not checkout.
       var selectBtn='<button class="cabin-btn" onclick="openEnquiry()">Enquire</button>';
       return '<div class="cabin-card">'+img+'<div class="cabin-body"><div class="cabin-name">'+esc(rm.name||'')+'</div>'+(rm.description?'<div class="cabin-detail">'+esc(rm.description)+'</div>':'')+(meta?'<div class="cabin-detail" style="font-size:.7rem;color:var(--mist);">'+esc(meta)+'</div>':'')+'<div class="cabin-price">'+esc(price)+'<small>'+esc(per)+'</small></div>'+selectBtn+'</div></div>';
@@ -2010,9 +2017,21 @@ function renderHeroMosaic(){
 }
 
 // ── LIGHTBOX ─────────────────────────────────────────────────────────
-function lbOpen(i){lbIdx=i;document.getElementById('lb-img').src=galleryUrls[i];document.getElementById('lightbox').classList.add('open');}
+// v78c: the lightbox now serves any photo set, not just the gallery. lbSet is
+// whichever array is being viewed; lbOpen keeps its old signature (gallery),
+// lbOpenRoom views one room's photos (full-res, not the card thumb). Rooms
+// previously rendered a dead thumbnail — clicking did nothing, which read as
+// broken next to the clickable gallery.
+var lbSet=[];
+function lbShow(){document.getElementById('lb-img').src=lbSet[lbIdx]||'';var c=document.getElementById('lb-count');if(c)c.textContent=lbSet.length>1?((lbIdx+1)+' / '+lbSet.length):'';}
+function lbOpen(i){lbSet=galleryUrls;lbIdx=i;lbShow();document.getElementById('lightbox').classList.add('open');}
+function lbOpenRoom(r,i){var sets=window._roomPhotoSets||[];lbSet=sets[r]||[];if(!lbSet.length)return;lbIdx=i||0;lbShow();document.getElementById('lightbox').classList.add('open');}
 function lbClose(){document.getElementById('lightbox').classList.remove('open');}
-function lbNav(d){lbIdx=(lbIdx+d+galleryUrls.length)%galleryUrls.length;document.getElementById('lb-img').src=galleryUrls[lbIdx];}
+function lbNav(d){if(!lbSet.length)return;lbIdx=(lbIdx+d+lbSet.length)%lbSet.length;lbShow();}
+// Swipe to scroll through on touch screens
+(function(){var lb=document.getElementById('lightbox'),sx=null;
+lb.addEventListener('touchstart',function(e){sx=e.touches[0].clientX;},{passive:true});
+lb.addEventListener('touchend',function(e){if(sx===null)return;var dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>50)lbNav(dx<0?1:-1);},{passive:true});})();
 document.addEventListener('keydown',function(e){if(!document.getElementById('lightbox').classList.contains('open'))return;if(e.key==='Escape')lbClose();if(e.key==='ArrowLeft')lbNav(-1);if(e.key==='ArrowRight')lbNav(1);});
 
 function xrecToggle(uid){
