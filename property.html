@@ -1628,8 +1628,9 @@ function renderProperty(p,slug){
   setText('bc-name',p.name||'');
   var ts=(p.type||'').toLowerCase();
   var bcl=document.getElementById('bc-type-link');
-  if(ts.includes('cruise')){bcl.href='/cruises.html';bcl.textContent='Cruises';}
-  else if(ts.includes('villa')){bcl.href='/villas.html';bcl.textContent='Villas';}
+  // v79l: yachts, dhows and expedition ships are cruises; exclusive-use houses, islands and estates are villas
+  if(/cruise|yacht|dhow|ship|boat/.test(ts)){bcl.href='/cruises.html';bcl.textContent='Cruises';}
+  else if(ts.includes('villa')||(p.pricing_model==='exclusive'&&/island|house|ch[aâ]teau|estate|private resort/.test(ts))){bcl.href='/villas.html';bcl.textContent='Villas';}
   setText('prop-type-pill',r.type_pill||p.type||'');
   // v75s: show the "Great for families" editorial badge when this property
   // carries the `family` tag. Tags may live at p.tags or p.details.tags;
@@ -2024,7 +2025,7 @@ function renderHeroMosaic(){
   var urls=heroUrls;
   mosaic.innerHTML=urls.map(function(h,i){
     var cls=urls.length===1?'hero-tile hero-tile-single':urls.length===2?'hero-tile hero-tile-two':'hero-tile';
-    return '<div class="'+cls+'" data-tile="'+i+'"><img src="'+esc(h.url)+'" alt="" style="object-position:'+(h.position||'center')+';" loading="'+(i===0?'eager':'lazy')+'"></div>';
+    return '<div class="'+cls+'" data-tile="'+i+'"><img src="'+esc(h.url)+'" alt="" style="object-position:'+(h.position||'center')+';" loading="'+(i<=2?'eager':'lazy')+'"></div>';
   }).join('');
   if(fade&&urls.length<=3)fade.style.display='none';
   mosaic.addEventListener('scroll',function(){if(fade){var e=mosaic.scrollLeft+mosaic.clientWidth>=mosaic.scrollWidth-10;fade.style.opacity=e?'0':'1';}});
