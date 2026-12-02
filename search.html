@@ -1312,7 +1312,11 @@ function ciAddMsg(text, type) {
   div.className = 'ci-msg ' + type;
   text.split('\n').filter(function(p){ return p.trim(); }).forEach(function(p, i) {
     var el = document.createElement('p');
-    el.textContent = p.trim();
+    // v78g: minimal markdown — **bold** from the model renders as <strong>
+    p.trim().split(/\*\*/).forEach(function(seg, si){
+      if (si % 2 === 1){ var b = document.createElement('strong'); b.textContent = seg; el.appendChild(b); }
+      else if (seg) el.appendChild(document.createTextNode(seg));
+    });
     if (i > 0) el.style.marginTop = '5px';
     div.appendChild(el);
   });

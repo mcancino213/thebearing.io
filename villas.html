@@ -1014,6 +1014,15 @@ body{background:var(--cream);color:var(--ink);}
 
 /* Stats row */
 .voyage-stats{display:flex;gap:0;margin-bottom:28px;}
+/* v78g: 4-across cramps at phone width — go 2x2 with hairline dividers */
+@media(max-width:600px){
+  .voyage-stats{display:grid;grid-template-columns:1fr 1fr;row-gap:2px;}
+  .vstat{padding:10px 14px 10px 0;border-right:none;border-bottom:1px solid rgba(255,255,255,.08);}
+  .vstat:nth-child(odd){border-right:1px solid rgba(255,255,255,.1);}
+  .vstat:nth-child(even){padding-left:14px;}
+  .vstat:nth-last-child(-n+2){border-bottom:none;}
+  .vstat-lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+}
 .vstat{padding:12px 20px;border-right:1px solid rgba(255,255,255,.1);}
 .vstat:first-child{padding-left:0;}
 .vstat:last-child{border-right:none;}
