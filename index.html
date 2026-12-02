@@ -996,8 +996,29 @@
 
   /* Two-column grids collapse to one */
   .included-grid{grid-template-columns:1fr!important;}
-  .prop-body{display:block!important;padding:20px 16px 60px!important;}
+  .prop-body{display:block!important;padding:12px 14px 14px!important;}
   .prop-body > aside{display:none!important;}
+
+  /* v78g: hotel rail — horizontal swipe carousel on mobile. The desktop
+     3-up grid became a tall stack of cards with empty white bodies. */
+  .prop-cards-wrap{
+    display:flex!important;grid-template-columns:none!important;
+    overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;
+    gap:12px!important;margin:0 -16px;padding:2px 16px 10px!important;
+    scrollbar-width:none;
+  }
+  .prop-cards-wrap::-webkit-scrollbar{display:none;}
+  .prop-cards-wrap .prop-card{
+    flex:0 0 78vw;max-width:320px;min-width:240px;
+    scroll-snap-align:center;margin-bottom:0;
+  }
+  .prop-cards-wrap .prop-img-wrap{height:52vw;max-height:230px;}
+  .prop-cards-wrap .prop-desc{
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+    overflow:hidden;margin-bottom:10px;
+  }
+  .prop-cards-wrap .prop-tags{margin-bottom:8px;}
+  .prop-cards-wrap .prop-btn{padding:9px 16px;font-size:.76rem;}
 
   /* Inquiry + checkout overlays — bottom sheet on mobile */
   .inq-overlay-inner,.tb-checkout-inner{
@@ -1013,8 +1034,8 @@
     max-height:90dvh!important;
   }
 
-  /* Cards — ensure they don't overflow */
-  .edit-card,.cruise-card,.prop-card{
+  /* Cards — ensure they don't overflow (prop-card sized by the carousel rule above) */
+  .edit-card,.cruise-card{
     width:72vw!important;min-width:220px!important;max-width:300px!important;
   }
 
@@ -2238,8 +2259,28 @@ function submitQuickEnquiry() { closeQuickEnquiry(); } // v76q: fake 'Enquiry se
     return '/property?slug=' + encodeURIComponent(slug);
   }
   function fmtPrice(p){
+    // v78g: KV records vary — price_from, exclusive.price, or room prices.
     var v = parseInt(p.price_from, 10);
-    return (v && v > 0) ? ('$' + v.toLocaleString()) : null;
+    if (!v && p.exclusive) v = parseInt(p.exclusive.price, 10);
+    if (!v && Array.isArray(p.rooms) && p.rooms.length){
+      var mins = p.rooms.map(function(r){ return parseInt(String(r.price||'').replace(/[^0-9]/g,''),10) || 0; }).filter(Boolean);
+      if (mins.length) v = Math.min.apply(null, mins);
+    }
+    return (v && v > 0 && v < 1e9) ? ('$' + v.toLocaleString()) : null;
+  }
+  function fmtPer(p){
+    if (p.exclusive && p.exclusive.per) return '/ ' + p.exclusive.per;
+    if (Array.isArray(p.rooms) && p.rooms[0] && p.rooms[0].per) return '/ ' + p.rooms[0].per;
+    return '/ night';
+  }
+  function cardDesc(p){
+    return p.tagline || p.short_pitch || p.hook ||
+      (p.overview && p.overview.p1 ? String(p.overview.p1).split('. ')[0] + '.' : '');
+  }
+  function cardTags(p){
+    if (Array.isArray(p.tags) && p.tags.length) return p.tags;
+    if (p.details && Array.isArray(p.details.tags)) return p.details.tags;
+    return [];
   }
 
   // ── cruise card (dark photo card, h-scroll) ──
@@ -2265,16 +2306,17 @@ function submitQuickEnquiry() { closeQuickEnquiry(); } // v76q: fake 'Enquiry se
     }
     var name = document.createElement('div'); name.className = 'cruise-name';
     name.textContent = displayName(slug, p); body.appendChild(name);
-    if (p.tagline){
+    var routeTxt = p.tagline || (p.render && p.render.duration_tagline) || '';
+    if (routeTxt){
       var route = document.createElement('div'); route.className = 'cruise-route';
-      route.textContent = p.tagline; body.appendChild(route);
+      route.textContent = routeTxt; body.appendChild(route);
     }
     var foot = document.createElement('div'); foot.className = 'cruise-foot';
     var priceStr = fmtPrice(p);
     if (priceStr){
       var price = document.createElement('div'); price.className = 'cruise-price';
       price.textContent = priceStr + ' ';
-      var small = document.createElement('small'); small.textContent = 'pp';
+      var small = document.createElement('small'); small.textContent = fmtPer(p).replace('/ ','/');
       price.appendChild(small); foot.appendChild(price);
     } else {
       foot.appendChild(document.createElement('div')); // spacer keeps button right-aligned
@@ -2313,11 +2355,12 @@ function submitQuickEnquiry() { closeQuickEnquiry(); } // v76q: fake 'Enquiry se
     bottom.appendChild(heart); iw.appendChild(bottom); card.appendChild(iw);
 
     var body = document.createElement('div'); body.className = 'prop-body';
-    if (Array.isArray(p.tags) && p.tags.length){
+    var tagsArr = cardTags(p);
+    if (tagsArr.length){
       var tags = document.createElement('div'); tags.className = 'prop-tags';
       // v75s: a `family` tag renders as the distinct "Great for families"
       // editorial badge (terra tone), not a generic tag — matching property.html.
-      var isFamily = p.tags.some(function(t){
+      var isFamily = tagsArr.some(function(t){
         var s = String(t||'').toLowerCase().trim();
         return s==='family'||s==='families'||s==='family-friendly'||s==='family friendly';
       });
@@ -2329,7 +2372,7 @@ function submitQuickEnquiry() { closeQuickEnquiry(); } // v76q: fake 'Enquiry se
         tags.appendChild(fam);
       }
       // other tags (skip family, already shown), up to 2 more
-      p.tags.filter(function(t){
+      tagsArr.filter(function(t){
         var s=String(t||'').toLowerCase().trim();
         return !(s==='family'||s==='families'||s==='family-friendly'||s==='family friendly');
       }).slice(0, isFamily?1:2).forEach(function(t){
@@ -2338,7 +2381,7 @@ function submitQuickEnquiry() { closeQuickEnquiry(); } // v76q: fake 'Enquiry se
       });
       body.appendChild(tags);
     }
-    var descTxt = p.tagline || p.short_pitch || '';
+    var descTxt = cardDesc(p);
     if (descTxt){
       var desc = document.createElement('p'); desc.className = 'prop-desc'; desc.textContent = descTxt;
       body.appendChild(desc);
@@ -2349,7 +2392,7 @@ function submitQuickEnquiry() { closeQuickEnquiry(); } // v76q: fake 'Enquiry se
       var pf = document.createElement('div');
       var from = document.createElement('div'); from.className = 'prop-from'; from.textContent = 'From';
       var price = document.createElement('div'); price.className = 'prop-price'; price.textContent = priceStr + ' ';
-      var per = document.createElement('span'); per.className = 'per'; per.textContent = '/ night';
+      var per = document.createElement('span'); per.className = 'per'; per.textContent = fmtPer(p);
       price.appendChild(per); pf.appendChild(from); pf.appendChild(price); foot.appendChild(pf);
     } else {
       foot.appendChild(document.createElement('div'));
