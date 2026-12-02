@@ -1,0 +1,102 @@
+{
+  "slug": "eilean-shona-house",
+  "name": "Eilean Shona House",
+  "type": "Private island house",
+  "status": "live",
+  "country": "Scotland",
+  "region": "Loch Moidart, West Highlands",
+  "airport": "GLA",
+  "tag": "Neverland, fully catered",
+  "hook": "A car-free tidal island in Loch Moidart where J.M. Barrie wrote Peter Pan's screenplay — Robert Lorimer's nine-bedroom house, fully catered, with the island to yourselves.",
+  "location_line": "Eilean Shona, Loch Moidart, West Highlands, Scotland",
+  "duration_tagline": "3-night minimum · house exclusive",
+  "type_pill": "Villa",
+  "rating": "",
+  "reviews": "",
+  "lat": "56.790",
+  "lng": "-5.866",
+  "commission_pct": 20,
+  "booking_type": "enquiry",
+  "price_indicator": "$$$$",
+  "p1": "Eilean Shona is a wooded tidal island at the mouth of Loch Moidart, two miles by one and a half, car-free, hydro-powered, with Castle Tioram's ruin guarding the channel. J.M. Barrie rented it for the summer of 1920 with Michael Llewelyn Davies — the boy behind Peter Pan — and worked on the Peter Pan screenplay here; his letters called it a wild, rocky, romantic island, and nothing much has contradicted him since.",
+  "p2": "The house is a Robert Lorimer-designed former hunting lodge the Branson–Devereux family has kept since 1995 — Vanessa Branson's bold, art-hung take on a Highland home: nine bedrooms sleeping eighteen, buttermilk drawing room, open fires, Grayson Perry prints and rolltop baths. It comes fully catered — resident chef, island host, house manager — with all meals, house wine and the boat transfers included.",
+  "p3": "Days are the island: the summit walk with Rum, Eigg and Muck on the horizon, kayaks to the white sand of Shoe Bay, wild swims off the pontoon, the new wood-fired sauna, deer and otters and both British eagles overhead. Phone signal dies at the jetty, which is rather the point.",
+  "body": "",
+  "verdict": "Britain's best private-island house take-over — real wilderness with a genuinely great kitchen and art-filled rooms, three hours from Glasgow. For multigenerational gatherings and milestone birthdays that want weather and wonder, not sunshine.",
+  "quote": {
+    "text": "A wild rocky romantic island it is too.",
+    "attribution": "J.M. Barrie, writing from Eilean Shona, 1920"
+  },
+  "stats": [
+    { "value": "1920", "label": "Barrie's Peter Pan summer" },
+    { "value": "9", "label": "Bedrooms, house exclusive" },
+    { "value": "18", "label": "Guests, fully catered" },
+    { "value": "0", "label": "Cars on the island" }
+  ],
+  "exclusive": {
+    "sleeps": "18",
+    "bedrooms": "9",
+    "baths": "7",
+    "price": "7600",
+    "per": "night",
+    "min_nights": "3",
+    "staff": "Resident chef, island host & house manager",
+    "oneline": "The Lorimer house and its island, fully catered — boats, meals and house wine included."
+  },
+  "inclusions": [
+    "Exclusive use of Eilean Shona House, sleeping 18",
+    "Resident chef — breakfast, lunch, afternoon tea and dinner",
+    "Soft drinks, beer and house wine throughout",
+    "RIB transfers from the mainland and island boat support",
+    "Island host, house manager and morning housekeeping",
+    "Kayaks, paddleboards and the island's walking trails",
+    "Wood-fired sauna and swimming pontoon"
+  ],
+  "tags": ["Private island", "Fully catered", "Literary", "Wild swimming", "Off-grid", "Family gatherings", "Scotland", "Conservation"],
+  "total_rooms": "9",
+  "max_guests": "18",
+  "year": "Lorimer-era lodge; Branson–Devereux custodianship since 1995",
+  "awards": "J.M. Barrie's 1920 Peter Pan island; 600-acre rewilding zone since 2011",
+  "season": "Year-round · 3-night minimum",
+  "getting_there": "Fly to Glasgow or Inverness (~3.5h drive), or West Highland Line rail to Lochailort; the island's RIB crosses Loch Moidart from the Dorlin jetty.",
+  "private_access": {
+    "name": "The Island, After the Boat Leaves",
+    "description": "Through The Bearing, the island is run to your party's rhythm: the host plans each day over breakfast — a summit picnic, oysters on Shoe Bay, a Castle Tioram crossing at low tide — and the chef cooks the west coast's larder to your table.",
+    "bullets": [
+      "Daily island plan set with your host over breakfast",
+      "Shoe Bay beach fires, oysters and sundowner picnics",
+      "Whisky evening with the Ardnamurchan Distillery team"
+    ],
+    "photo": "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/871ec4a7-893a-4cb4-4278-35aa82df0500/public"
+  },
+  "contact": {
+    "name": "Reservations",
+    "title": "Eilean Shona",
+    "email": "contact@eileanshona.com",
+    "phone": "",
+    "website": "https://eileanshona.com"
+  },
+  "photos": {
+    "hero": [
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/11d6aa7d-c547-4092-ba28-c1b9cfa5e000/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/35ac818e-d4e2-47cd-6b96-642ed370f700/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/c6727e78-b322-406c-6a26-bf6ad88a6b00/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/6e2cc994-91b3-44f7-920d-93c2fcb5e200/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/b98cfcea-7f16-4a73-060d-32031f6e5a00/public"
+    ],
+    "gallery": [
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/a1d5e424-416f-4a44-894b-13449a450300/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/9179a624-b7d4-4b59-e8e7-c96948a72200/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/8863bd85-f1e4-4eed-f3d2-3d3324130f00/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/6529d2f0-86de-4585-8c74-dd15509c5b00/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/a2ae23eb-eca0-4e91-7f47-6609442d2700/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/519d16b2-b775-4654-4e1d-b7e3c1acd600/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/f7bcafa0-20c0-41ac-8c05-3adcbd81f600/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/76e548b1-d555-4275-20a7-cc14c15a0d00/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/871ec4a7-893a-4cb4-4278-35aa82df0500/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/f146f263-ca6c-47f4-70e4-51bca9de7800/public"
+    ]
+  },
+  "meta_title": "Eilean Shona House — Private Island Exclusive Use, Scotland · TheBearing",
+  "meta_description": "J.M. Barrie's Peter Pan island in Loch Moidart: Robert Lorimer's 9-bedroom house for 18, fully catered with boats and house wine included. From ~$7,600/night."
+}
