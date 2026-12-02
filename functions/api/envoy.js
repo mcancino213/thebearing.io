@@ -7264,6 +7264,10 @@ View in admin: https://thebearing.io/admin-bookings.html
         console.warn('[Sync payment] booking ' + bookingRef + ' has no conversationId \u2014 system message NOT posted');
       }
 
+      // v78t: don't rely on the webhook for emails (its duplicate guard used
+      // to skip them once we'd processed state here). Idempotent via stamp.
+      try { await sendBookingConfirmedEmails(env, booking, bookingRef, depositPaid); } catch (e) { console.error('[Sync payment] email dispatch failed:', e && e.message); }
+
       console.log('[Sync payment] booking ' + bookingRef + ' confirmed via client sync for PI ' + pi.id);
       return jsonResponse({
         ok: true,
@@ -7662,6 +7666,9 @@ View in admin: https://thebearing.io/admin-bookings.html
           // Idempotency guard
           if (booking.paymentStatus === 'deposit_paid' && booking.stripeSessionId === session.id) {
             console.log('[Stripe webhook] duplicate event for session ' + session.id + ' — already processed');
+            // v78t: state was handled by sync-payment, but emails may not have
+            // been — the helper's confirmEmailsSentAt stamp makes this safe.
+            try { await sendBookingConfirmedEmails(env, booking, bookingRef, Number(booking.depositPaidAmount) || 0); } catch(_) {}
             return jsonResponse({ received: true, type: event.type, status: 'already-processed' });
           }
 
@@ -7826,14 +7833,67 @@ View in admin: https://thebearing.io/admin-bookings.html
             }
           }
 
-          // 4. Send Resend emails (customer + admin + partner)
-          // Email recipient strategy:
-          //   - Customer: booking.email
-          //   - Admin: loadNotificationRecipients() — configurable in admin-settings
-          //   - Partner: loadPartnerRecipients(slug) — per-property partner_emails
-          //     field (v73al). Falls back to PARTNER_EMAIL_TRANSITION_DEFAULT
-          //     until each property has its real partner_emails configured.
-          if (env.RESEND_API_KEY) {
+          // 4. Send Resend emails (customer + admin + partner) — v78t:
+          // extracted to sendBookingConfirmedEmails, idempotent via
+          // booking.confirmEmailsSentAt, callable from webhook AND sync.
+          await sendBookingConfirmedEmails(env, booking, bookingRef, depositPaid);
+
+          console.log('[Stripe webhook] booking ' + bookingRef + ' confirmed via session ' + session.id);
+        } catch (err) {
+          // Catch-all so we still 200 the webhook even if KV/Resend errors —
+          // Stripe doesn't need to retry for our infra bugs. Errors are logged
+          // and visible in admin-bookings (booking will show as cancelled-but-
+          // -paid which is a useful signal for manual intervention).
+          console.error('[Stripe webhook] processing error for event ' + event.id + ':', err && (err.stack || err.message));
+        }
+      }
+
+      return jsonResponse({ received: true, type: event.type, id: event.id });
+    }
+
+    // ── Everything else → static assets ───────────────────────────
+    return env.ASSETS.fetch(request);
+  },
+
+  // ── Scheduled cron handler ────────────────────────────────────
+  // Configured in wrangler.toml under [triggers] crons = ["0 * * * *"]
+  // Runs hourly. Two jobs:
+  //   - Staleness reminders for conversations awaiting admin reply.
+  //   - v74v: Reserve Credits promotion+expiry scan (only needs daily, but
+  //     since cron fires hourly we run it every hour — operations are
+  //     idempotent so re-running is safe and the volume is small).
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(runStaleConvReminders(env));
+    ctx.waitUntil(creditsRunPromotionScan(env).catch(function(e) {
+      console.error('[credits-cron] scan failed:', e && e.message);
+    }));
+    ctx.waitUntil(foundingMemberRunPromotionScan(env).catch(function(e) {
+      console.error('[fm-cron] scan failed:', e && e.message);
+    }));
+  }
+};
+
+
+// ── v78t: booking-confirmation emails (guest + admin + partner) ──────
+// Extracted from the checkout.session.completed webhook so the inline
+// Payment Element flow gets emails too. Previously: client sync-payment
+// usually won the race, the webhook then hit its duplicate-event guard and
+// returned BEFORE the email block — so inline payments sent no emails at
+// all. Now every confirm path calls this helper; the
+// booking.confirmEmailsSentAt stamp makes it idempotent across webhook
+// retries and the sync/webhook race.
+async function sendBookingConfirmedEmails(env, booking, bookingRef, depositPaid) {
+  if (!env.RESEND_API_KEY) {
+    console.warn('[Booking-Confirm] RESEND_API_KEY not set — skipping notifications for ' + bookingRef);
+    return { sent: false, reason: 'no-resend-key' };
+  }
+  if (booking.confirmEmailsSentAt) {
+    return { sent: false, reason: 'already-sent', at: booking.confirmEmailsSentAt };
+  }
+  // Stamp FIRST so a concurrent caller (webhook vs sync race) no-ops.
+  booking.confirmEmailsSentAt = new Date().toISOString();
+  try { await env.DOSSIERS.put('booking:' + bookingRef, JSON.stringify(booking)); } catch(_) {}
+  try {
             const customerEmail = booking.email;
             const adminRecipients = await loadNotificationRecipients(env);
             const partnerRecipients = await loadPartnerRecipients(booking.slug || booking.propertySlug, env);
@@ -7896,14 +7956,14 @@ View in admin: https://thebearing.io/admin-bookings.html
                 + (roomLine ? '<tr><td style="padding:8px 0;color:#7a6a58;font-size:.85rem;">Room</td><td style="padding:8px 0;color:#1e1810;font-size:.92rem;">' + eRoomLine + '</td></tr>' : '')
                 + '<tr><td style="padding:8px 0;color:#7a6a58;font-size:.85rem;">Guest</td><td style="padding:8px 0;color:#1e1810;font-size:.92rem;">' + (eGuestName || eCustomerEmail) + ' \u00b7 ' + eCustomerEmail + '</td></tr>'
                 + '<tr><td style="padding:8px 0;color:#7a6a58;font-size:.85rem;">Deposit paid</td><td style="padding:8px 0;color:#1e1810;font-size:.92rem;font-weight:600;">$' + eDepositPaid + '</td></tr>'
-                + '<tr><td style="padding:8px 0;color:#7a6a58;font-size:.85rem;">Stripe session</td><td style="padding:8px 0;color:#1e1810;font-size:.82rem;"><code style="font-family:\'JetBrains Mono\',Consolas,monospace;background:rgba(80,55,25,.06);padding:1px 6px;border-radius:4px;">' + escapeEmailHtml(session.id) + '</code></td></tr>'
+                + '<tr><td style="padding:8px 0;color:#7a6a58;font-size:.85rem;">Stripe session</td><td style="padding:8px 0;color:#1e1810;font-size:.82rem;"><code style="font-family:\'JetBrains Mono\',Consolas,monospace;background:rgba(80,55,25,.06);padding:1px 6px;border-radius:4px;">' + escapeEmailHtml(booking.stripePaymentIntent || booking.stripeSessionId || '') + '</code></td></tr>'
                 + '</table></div>';
               await sendBrandedEmail({
                 env, logTag: 'Booking-Confirm-Admin',
                 from: 'The Bearing Bookings <bookings@thebearing.io>',
                 to: adminRecipients,
                 subject: '[CONFIRMED] ' + propName + ' \u00b7 ' + bookingRef + ' \u00b7 $' + depositPaid.toLocaleString(),
-                text: 'Booking confirmed: ' + propName + ' (' + bookingRef + ')\n\nGuest: ' + (guestName || customerEmail || 'unknown') + ' \u00b7 ' + (customerEmail || 'no email') + '\nDeposit paid: $' + depositPaid.toLocaleString() + '\nStripe session: ' + session.id + '\n\nView in admin: https://thebearing.io/admin-bookings',
+                text: 'Booking confirmed: ' + propName + ' (' + bookingRef + ')\n\nGuest: ' + (guestName || customerEmail || 'unknown') + ' \u00b7 ' + (customerEmail || 'no email') + '\nDeposit paid: $' + depositPaid.toLocaleString() + '\nStripe session: ' + (booking.stripePaymentIntent || booking.stripeSessionId || '') + '\n\nView in admin: https://thebearing.io/admin-bookings',
                 shell: {
                   preheader: 'Booking confirmed at ' + propName,
                   kicker: 'The Bearing \u00b7 Admin',
@@ -7970,44 +8030,14 @@ View in admin: https://thebearing.io/admin-bookings.html
                 }
               });
             }
-          } else {
-            console.warn('[Stripe webhook] RESEND_API_KEY not set — skipping notifications for ' + bookingRef);
-          }
 
-          console.log('[Stripe webhook] booking ' + bookingRef + ' confirmed via session ' + session.id);
-        } catch (err) {
-          // Catch-all so we still 200 the webhook even if KV/Resend errors —
-          // Stripe doesn't need to retry for our infra bugs. Errors are logged
-          // and visible in admin-bookings (booking will show as cancelled-but-
-          // -paid which is a useful signal for manual intervention).
-          console.error('[Stripe webhook] processing error for event ' + event.id + ':', err && (err.stack || err.message));
-        }
-      }
-
-      return jsonResponse({ received: true, type: event.type, id: event.id });
-    }
-
-    // ── Everything else → static assets ───────────────────────────
-    return env.ASSETS.fetch(request);
-  },
-
-  // ── Scheduled cron handler ────────────────────────────────────
-  // Configured in wrangler.toml under [triggers] crons = ["0 * * * *"]
-  // Runs hourly. Two jobs:
-  //   - Staleness reminders for conversations awaiting admin reply.
-  //   - v74v: Reserve Credits promotion+expiry scan (only needs daily, but
-  //     since cron fires hourly we run it every hour — operations are
-  //     idempotent so re-running is safe and the volume is small).
-  async scheduled(event, env, ctx) {
-    ctx.waitUntil(runStaleConvReminders(env));
-    ctx.waitUntil(creditsRunPromotionScan(env).catch(function(e) {
-      console.error('[credits-cron] scan failed:', e && e.message);
-    }));
-    ctx.waitUntil(foundingMemberRunPromotionScan(env).catch(function(e) {
-      console.error('[fm-cron] scan failed:', e && e.message);
-    }));
+    console.log('[Booking-Confirm] emails dispatched for ' + bookingRef);
+    return { sent: true };
+  } catch (e) {
+    console.error('[Booking-Confirm] email dispatch failed for ' + bookingRef + ':', e && e.message);
+    return { sent: false, reason: 'error', error: e && e.message };
   }
-};
+}
 
 // Staleness thresholds in milliseconds
 const REMINDER_24H = 24 * 60 * 60 * 1000;
