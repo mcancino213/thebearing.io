@@ -9339,7 +9339,7 @@ const BASELINE_NOTIFICATION_RECIPIENT = 'admin@thebearing.io';
 // partnerList.indexOf(fromEmail.toLowerCase()) which never matched, so partner
 // replies were misclassified as guest messages. Resend ignores case on the
 // To: header so outbound still delivers to the inbox.
-const PARTNER_EMAIL_TRANSITION_DEFAULT = 'nourelniltest213@gmail.com';
+const PARTNER_EMAIL_TRANSITION_DEFAULT = 'thebearingpartner@gmail.com'; // v79c: dedicated partner test identity (was nourelniltest213@)
 
 async function loadNotificationRecipients(env) {
   if (!env.DOSSIERS) return [BASELINE_NOTIFICATION_RECIPIENT];
