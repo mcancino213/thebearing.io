@@ -112,13 +112,25 @@ if (typeof window.CI_SYSTEM !== 'string') window.CI_SYSTEM = "You are The Envoy 
       window.ciDetectProperties = function (text) {
         var lower = String(text || '').toLowerCase();
         var lowerPlain = lower.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-        var found = [], seenSlug = {};
+        // v78f: rank by first-mention position so the cards mirror the order
+        // the Envoy presented the properties in (earliest mention wins a slot).
+        var bestAt = {}; // slug -> earliest index in reply
         Object.keys(cards).forEach(function (key) {
-          if ((lower.indexOf(key) > -1 || lowerPlain.indexOf(key) > -1) && !seenSlug[cards[key].slug]) {
-            seenSlug[cards[key].slug] = true; found.push(cards[key]);
-          }
+          var at = lower.indexOf(key);
+          if (at < 0) at = lowerPlain.indexOf(key);
+          if (at < 0) return;
+          var slug = cards[key].slug;
+          if (!(slug in bestAt) || at < bestAt[slug]) bestAt[slug] = at;
         });
-        return found.slice(0, 3);
+        var bySlug = {};
+        Object.keys(cards).forEach(function (key) {
+          var c = cards[key];
+          if (c.slug in bestAt && !bySlug[c.slug]) bySlug[c.slug] = c;
+        });
+        return Object.keys(bestAt)
+          .sort(function (a, b) { return bestAt[a] - bestAt[b]; })
+          .slice(0, 3)
+          .map(function (slug) { return bySlug[slug]; });
       };
 
       window.ciAddPropertyCards = function (props) {
