@@ -531,7 +531,7 @@ hr.section-sep{border:none;border-top:1px solid var(--border);margin:8px 0 24px;
       ✦&nbsp;Ask the Envoy
     </button>
   </form>
-  <div class="tb-mono" style="font-size:.55rem;letter-spacing:.2em;text-transform:uppercase;color:var(--stone);margin-bottom:20px;">Results filter live as you type · ✦ sends your words to the AI</div>
+  <div class="tb-mono" style="font-size:.55rem;letter-spacing:.2em;text-transform:uppercase;color:var(--stone);margin-bottom:20px;">Search from anywhere lands here already read · type, press ✦, then refine in plain words</div>
   <style>
     #tbs-promptbox:focus-within{border-color:var(--terra);box-shadow:0 6px 34px rgba(176,88,48,.18);}
     @keyframes tbsGlow{0%,100%{box-shadow:0 6px 30px rgba(22,50,62,.1);}50%{box-shadow:0 6px 34px rgba(61,122,150,.28);}}
@@ -550,6 +550,12 @@ hr.section-sep{border:none;border-top:1px solid var(--border);margin:8px 0 24px;
   <div id="tbs-status" class="tb-mono" style="font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--chart-blue,#3d7a96);margin-bottom:22px;"></div>
 
   <div id="tbs-results" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px;margin-bottom:34px;"></div>
+
+  <!-- v78n: everything the Envoy did NOT pick lives below the fold -->
+  <div id="tbs-rest-wrap" style="display:none;">
+    <div class="tb-mono" style="display:flex;align-items:center;gap:10px;font-size:.6rem;letter-spacing:.24em;text-transform:uppercase;color:var(--stone);margin:8px 0 18px;">The rest of the collection<span id="tbs-rest-count" style="color:var(--terra);"></span><i class="tb-chart-rule" aria-hidden="true" style="flex:1;"></i></div>
+    <div id="tbs-rest" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px;margin-bottom:34px;"></div>
+  </div>
 
   </div>
 
@@ -1442,26 +1448,44 @@ function submitQuickEnquiry() { closeQuickEnquiry(); } // v76q: fake 'Enquiry se
 
 <script src="/assets/bearing.js"></script>
 <script>
-/* ═══ v76d consolidated search engine ═══ */
-var TBS = { all: [], t: null };
+/* ═══ v78n consolidated search engine ═══
+   - Arriving with ?q= auto-runs the Envoy (no button press needed)
+   - Envoy results render as TWO sections: "The Envoy recommends" on top,
+     "The rest of the collection" below
+   - The prompt box becomes a refine box after a reading — each ask keeps
+     conversation history so "quieter" / "under $3k" narrows the last answer
+   - Every card has the identical meta row: location line + From price
+     (price falls back through exclusive/room rates; never coordinates) */
+var TBS = { all: [], t: null, msgs: [], hasReading: false };
 function tbsInit(){
   // Hide the legacy static search UI (everything in .search-hero after #tbs)
   var hero = document.querySelector('.search-hero');
   if (hero){
-    var seen = false;
     Array.prototype.forEach.call(hero.children, function(el){
-      if (el.id === 'tbs'){ seen = true; return; }
-      if (seen || el.id !== 'tbs') { if (el.id !== 'tbs') el.style.display = 'none'; }
+      if (el.id !== 'tbs') el.style.display = 'none';
     });
   }
-  // Anything after the hero that belonged to the legacy results
   document.querySelectorAll('.search-hero ~ *:not(script):not(footer):not(.footer)').forEach(function(el){
     if (el.querySelector && (el.querySelector('.prop-card') || el.classList.contains('filters-bar'))) el.style.display='none';
   });
-  var q = new URLSearchParams(location.search).get('q') || '';
+  var pr = new URLSearchParams(location.search);
+  var q = pr.get('q') || '';
+  // Fold homepage extras (stay type, dates) into what the Envoy reads
+  var extra = [];
+  var ty = pr.get('type'); if (ty && ty !== 'all') extra.push(ty + ' only');
+  var ci = pr.get('checkin'), co = pr.get('checkout');
+  if (ci) extra.push('arriving ' + ci + (co ? (' to ' + co) : ''));
+  var seed = [q.trim(), extra.join(', ')].filter(Boolean).join(' — ');
   var inp = document.getElementById('tbs-q');
   if (inp){ inp.value = q; }
-  tbsLoad().then(function(){ tbsRun(); });
+  if (seed){
+    var st = document.getElementById('tbs-status');
+    if (st) st.textContent = 'The Envoy is reading your words…';
+  }
+  tbsLoad().then(function(){
+    tbsRun();
+    if (seed) tbsAskEnvoy(seed);   // v78n: search from the homepage lands straight on the Envoy's reading
+  });
 }
 function tbsLoad(){
   return fetch('/api/property').then(function(r){ return r.json(); }).then(function(d){
@@ -1487,6 +1511,7 @@ function tbsHay(p){
 }
 function tbsRunSoon(){ clearTimeout(TBS.t); TBS.t = setTimeout(tbsRun, 220); }
 function tbsRun(){
+  if (TBS.hasReading) return; // after a reading, the box refines via the Envoy — live keyword filtering would clobber the two sections
   var q = (document.getElementById('tbs-q')||{}).value || '';
   var toks = tbsTokens(q);
   var scored = TBS.all.map(function(r){
@@ -1501,20 +1526,36 @@ function tbsRun(){
     show = TBS.all; status.textContent = 'The collection · ' + TBS.all.length + ' places, each charted';
   } else if (hits.length){
     show = hits.map(function(x){ return x.r; });
-    status.textContent = hits.length + (hits.length === 1 ? ' bearing found' : ' bearings found');
+    status.textContent = hits.length + (hits.length === 1 ? ' bearing found' : ' bearings found') + ' · press ✦ for the Envoy’s reading';
   } else {
     show = TBS.all;
     status.innerHTML = 'No exact match — the whole collection is below, or ';
     var b = document.createElement('button');
-    b.textContent = 'ask the Envoy to read your phrase \u2192';
+    b.textContent = 'ask the Envoy to read your phrase →';
     b.style.cssText = 'border:none;background:none;cursor:pointer;color:var(--terra);font-family:inherit;font-size:inherit;letter-spacing:inherit;text-transform:inherit;padding:0;text-decoration:underline;';
     b.onclick = tbsAskEnvoy;
     status.appendChild(b);
   }
-  tbsRender(show);
+  document.getElementById('tbs-rest-wrap').style.display = 'none';
+  tbsRender(show, 'tbs-results');
 }
-function tbsRender(rows){
-  var g = document.getElementById('tbs-results');
+function tbsPrice(p){
+  // Identical fallback chain to the homepage cards (v78g):
+  // price_from → exclusive.price → cheapest room rate.
+  var v = parseInt(p.price_from, 10);
+  if (!v && p.exclusive) v = parseInt(p.exclusive.price, 10);
+  if (!v && Array.isArray(p.rooms) && p.rooms.length){
+    var mins = p.rooms.map(function(r){ return parseInt(String(r.price||'').replace(/[^0-9]/g,''),10) || 0; }).filter(Boolean);
+    if (mins.length) v = Math.min.apply(null, mins);
+  }
+  return (v && v > 0 && v < 1e9) ? ('From $' + v.toLocaleString()) : 'Price on request';
+}
+function tbsDesc(p){
+  return p.tagline || p.short_pitch || p.hook ||
+    (p.overview && p.overview.p1 ? String(p.overview.p1).split('. ')[0] + '.' : '');
+}
+function tbsRender(rows, gridId){
+  var g = document.getElementById(gridId || 'tbs-results');
   while (g.firstChild) g.removeChild(g.firstChild);
   rows.forEach(function(r){
     var p = r.p;
@@ -1524,7 +1565,7 @@ function tbsRender(rows){
     try { hero = p.photos.hero[0].url; } catch(e){}
     var card = document.createElement('a');
     card.href = href;
-    card.style.cssText = 'display:block;text-decoration:none;color:inherit;background:#fff;border:1px solid var(--border);border-radius:18px;overflow:hidden;transition:box-shadow .25s,transform .25s;';
+    card.style.cssText = 'display:flex;flex-direction:column;text-decoration:none;color:inherit;background:#fff;border:1px solid var(--border);border-radius:18px;overflow:hidden;transition:box-shadow .25s,transform .25s;';
     card.onmouseenter = function(){ card.style.boxShadow='0 10px 44px rgba(80,55,25,.14)'; card.style.transform='translateY(-2px)'; };
     card.onmouseleave = function(){ card.style.boxShadow='none'; card.style.transform='none'; };
     if (hero){
@@ -1533,74 +1574,103 @@ function tbsRender(rows){
       im.style.cssText = 'width:100%;height:170px;object-fit:cover;display:block;';
       card.appendChild(im);
     }
-    var body = document.createElement('div'); body.style.cssText = 'padding:14px 16px 16px;';
-    if (p.coords && window.tbCoordEl){
-      var co = window.tbCoordEl(p.coords.lat, p.coords.lng, null, false);
-      if (co){ co.style.marginBottom = '5px'; body.appendChild(co); }
-    }
+    var body = document.createElement('div'); body.style.cssText = 'padding:14px 16px 16px;display:flex;flex-direction:column;flex:1;';
     var nm = document.createElement('div');
     nm.style.cssText = "font-family:'Instrument Serif',serif;font-size:1.15rem;color:var(--ink);margin-bottom:3px;";
     nm.textContent = name; body.appendChild(nm);
+    // v78n: identical meta on EVERY card — location line…
     var loc = document.createElement('div');
     loc.style.cssText = 'font-size:.74rem;color:var(--stone);margin-bottom:6px;';
-    loc.textContent = (p.render && p.render.location_line) || [p.region, p.country].filter(Boolean).join(', ') || '';
+    loc.textContent = (p.render && p.render.location_line) || [p.region, p.country].filter(Boolean).join(', ') || '—';
     body.appendChild(loc);
-    if (p.tagline){
+    var d = tbsDesc(p);
+    if (d){
       var tg = document.createElement('div');
-      tg.style.cssText = 'font-size:.78rem;color:var(--stone);line-height:1.55;';
-      tg.textContent = p.tagline; body.appendChild(tg);
+      tg.style.cssText = 'font-size:.78rem;color:var(--stone);line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;';
+      tg.textContent = d; body.appendChild(tg);
     }
-    var pv = parseInt(p.price_from, 10);
-    if (pv > 0){
-      var pr = document.createElement('div');
-      pr.style.cssText = 'margin-top:9px;font-size:.72rem;color:var(--ink);font-weight:600;';
-      pr.textContent = 'From $' + pv.toLocaleString(); body.appendChild(pr);
-    }
+    // …and a From price, always (falls back to "Price on request")
+    var pr = document.createElement('div');
+    pr.style.cssText = 'margin-top:auto;padding-top:9px;font-size:.72rem;color:var(--ink);font-weight:600;';
+    pr.textContent = tbsPrice(p); body.appendChild(pr);
     card.appendChild(body);
     g.appendChild(card);
   });
 }
-function tbsAskEnvoy(){
-  var vibe = ((document.getElementById('tbs-q')||{}).value||'').trim();
-  if (!vibe) return;
+function tbsShowReading(picked){
+  var status = document.getElementById('tbs-status');
+  var restWrap = document.getElementById('tbs-rest-wrap');
+  if (picked.length){
+    status.textContent = 'The Envoy recommends · ' + picked.length + (picked.length === 1 ? ' bearing' : ' bearings');
+    tbsRender(picked, 'tbs-results');
+    var chosen = {}; picked.forEach(function(r){ chosen[r.slug] = 1; });
+    var rest = TBS.all.filter(function(r){ return !chosen[r.slug]; });
+    if (rest.length){
+      restWrap.style.display = 'block';
+      document.getElementById('tbs-rest-count').textContent = rest.length + ' more';
+      tbsRender(rest, 'tbs-rest');
+    } else {
+      restWrap.style.display = 'none';
+    }
+  } else {
+    status.textContent = 'No direct match — the whole collection, each one charted';
+    restWrap.style.display = 'none';
+    tbsRender(TBS.all, 'tbs-results');
+  }
+  // The box becomes a refine box
+  TBS.hasReading = true;
+  var inp = document.getElementById('tbs-q');
+  if (inp){ inp.value = ''; inp.placeholder = 'Refine it — “quieter”, “under $3,000”, “bring the kids”…'; }
   var btn = document.getElementById('tbs-envoy-btn');
-  if (!vibe){ var qi = document.getElementById('tbs-q'); if (qi) qi.focus(); return; }
+  if (btn) btn.innerHTML = '✦&nbsp;Refine';
+}
+function tbsAskEnvoy(override){
+  var inp = document.getElementById('tbs-q');
+  var vibe = (typeof override === 'string' && override) ? override : ((inp||{}).value||'').trim();
+  if (!vibe){ if (inp) inp.focus(); return; }
+  var btn = document.getElementById('tbs-envoy-btn');
   var note = document.getElementById('tbs-envoy-note');
   var noteText = document.getElementById('tbs-envoy-text');
   btn.disabled = true; btn.textContent = 'Reading the chart…';
+  document.getElementById('tbs-status').textContent = 'The Envoy is reading your words…';
   // The Envoy only knows the REAL published collection — built live from KV.
   var manifest = TBS.all.map(function(r){
     var p = r.p;
     return { slug: r.slug, name: p.name, type: p.type,
              where: (p.render && p.render.location_line) || p.country || '',
-             tags: p.tags || [], line: p.tagline || '' };
+             tags: p.tags || [], line: p.tagline || '',
+             from_usd: (function(){ var v=parseInt(p.price_from,10); if(!v&&p.exclusive)v=parseInt(p.exclusive.price,10); return v||null; })() };
   });
+  // v78n: conversation history → refinements narrow the previous reading
+  TBS.msgs.push({ role: 'user', content: vibe });
+  var msgs = TBS.msgs.slice(-7);
+  while (msgs.length && msgs[0].role !== 'user') msgs.shift();
   fetch('/api/envoy', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       model: 'claude-sonnet-4-6', max_tokens: 500,
-      system: 'You are The Envoy, The Bearing\'s travel matcher. This JSON array is the COMPLETE collection — recommend ONLY from it, by slug: ' + JSON.stringify(manifest) + ' — Reply with RAW JSON only, no fences: {"note":"2-3 warm editorial sentences explaining the match (or honestly saying nothing fits and describing the closest)","slugs":["best-match-first"]}. Never invent properties.',
-      messages: [{ role: 'user', content: vibe }]
+      system: 'You are The Envoy, The Bearing\'s travel matcher. This JSON array is the COMPLETE collection — recommend ONLY from it, by slug: ' + JSON.stringify(manifest) + ' — The conversation may contain earlier requests and your earlier readings; each new user message REFINES the request, so honor the whole conversation (e.g. "quieter" narrows your last answer, "under $3,000" filters by from_usd). Reply with RAW JSON only, no fences: {"note":"2-3 warm editorial sentences explaining the match (or honestly saying nothing fits and describing the closest)","slugs":["best-match-first"]}. Never invent properties.',
+      messages: msgs
     })
   }).then(function(r){ return r.json(); }).then(function(d){
     var txt = ((d.content||[]).map(function(c){ return c.text||''; }).join('')).replace(/```json|```/g,'').trim();
     var out = JSON.parse(txt);
+    TBS.msgs.push({ role: 'assistant', content: txt });
     note.style.display = 'block';
     noteText.textContent = out.note || '';
-    note.scrollIntoView({ behavior:'smooth', block:'nearest' });
     var order = {}; (out.slugs||[]).forEach(function(sl,i){ order[sl] = i; });
     var picked = TBS.all.filter(function(r){ return order.hasOwnProperty(r.slug); })
                         .sort(function(a,b){ return order[a.slug]-order[b.slug]; });
-    if (picked.length){
-      tbsRender(picked);
-      document.getElementById('tbs-status').textContent = 'The Envoy\u2019s reading · ' + picked.length + (picked.length===1?' bearing':' bearings');
-      document.getElementById('tbs-results').scrollIntoView({ behavior:'smooth', block:'start' });
-    }
-    btn.disabled = false; btn.innerHTML = '<span style="color:var(--terra);">✦</span>&nbsp;Ask the Envoy to read it';
+    tbsShowReading(picked);
+    note.scrollIntoView({ behavior:'smooth', block:'nearest' });
+    btn.disabled = false; btn.innerHTML = '✦&nbsp;Refine';
   }).catch(function(e){
+    TBS.msgs.pop(); // failed turn doesn't poison the history
     note.style.display = 'block';
-    noteText.textContent = 'The Envoy could not be reached just now \u2014 the results above are the full collection, and every page has a direct line to the property.';
-    btn.disabled = false; btn.innerHTML = '<span style="color:var(--terra);">✦</span>&nbsp;Ask the Envoy to read it';
+    noteText.textContent = 'The Envoy could not be reached just now — the results below are the full collection, and every page has a direct line to the property.';
+    document.getElementById('tbs-status').textContent = 'The collection · ' + TBS.all.length + ' places, each charted';
+    btn.disabled = false;
+    btn.innerHTML = TBS.hasReading ? '✦&nbsp;Refine' : '✦&nbsp;Ask the Envoy';
   });
 }
 /* v76f: the box announces itself — typing placeholder + idle glow.
@@ -1613,16 +1683,23 @@ function tbsAskEnvoy(){
   inp.addEventListener('focus', function(){ box.classList.remove('idle'); });
   inp.addEventListener('blur', function(){ if (!inp.value) box.classList.add('idle'); });
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var EXAMPLES = [
-    'A river with no other boats\u2026',
-    'Somewhere warm in February, kids along\u2026',
-    'Old-world, slow mornings, real quiet\u2026',
-    'A boat small enough to feel like ours\u2026'
+  var FRESH = [
+    'A river with no other boats…',
+    'Somewhere warm in February, kids along…',
+    'Old-world, slow mornings, real quiet…',
+    'A boat small enough to feel like ours…'
+  ];
+  var REFINE = [
+    'Quieter…',
+    'Under $3,000 a night…',
+    'Make it warmer…',
+    'Add the kids…'
   ];
   var ei = 0, ci = 0, deleting = false, timer = null;
   function tick(){
     if (document.activeElement === inp || inp.value){ timer = setTimeout(tick, 1200); return; }
-    var full = EXAMPLES[ei];
+    var EX = TBS.hasReading ? REFINE : FRESH;
+    var full = EX[ei % EX.length];
     if (!deleting){
       ci++;
       inp.placeholder = full.slice(0, ci);
@@ -1631,7 +1708,7 @@ function tbsAskEnvoy(){
     } else {
       ci--;
       inp.placeholder = full.slice(0, Math.max(ci, 0));
-      if (ci <= 0){ deleting = false; ei = (ei + 1) % EXAMPLES.length; timer = setTimeout(tick, 500); return; }
+      if (ci <= 0){ deleting = false; ei = (ei + 1) % EX.length; timer = setTimeout(tick, 500); return; }
       timer = setTimeout(tick, 28);
     }
   }
