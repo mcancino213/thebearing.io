@@ -4109,7 +4109,7 @@ async function propSave() {
 
   // Also attach the raw snapshot so the editor can reload all fields
   // v79k: fields written outside the editor (practical notes) survive an editor save
-  try { if (window.__tbLoadedRecord && Array.isArray(window.__tbLoadedRecord.know) && structuredData.know === undefined) structuredData.know = window.__tbLoadedRecord.know; } catch (e) {}
+  try { ['know','route','vessel','credits_note'].forEach(function(k){ if (window.__tbLoadedRecord && window.__tbLoadedRecord[k] !== undefined && structuredData[k] === undefined) structuredData[k] = window.__tbLoadedRecord[k]; }); } catch (e) {}
   structuredData.__editorSnapshot = propSnapshot();
 
   try {

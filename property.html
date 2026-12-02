@@ -1202,6 +1202,7 @@ button{font-family:inherit;cursor:pointer;}
           Enquire to book
         </button>
         <div style="font-size:.68rem;color:var(--stone);text-align:center;margin:8px 0 4px;">Same price as booking direct · 0% fees</div>
+        <div id="dbc-note" style="display:none;margin-top:10px;padding:10px 12px;background:rgba(176,88,48,.06);border:1px solid rgba(176,88,48,.15);border-radius:8px;font-size:.66rem;color:var(--bark);line-height:1.55;text-align:center;"><span style="color:var(--terra);font-weight:600;">Reserve Credits:</span> <span id="dbc-note-txt"></span></div>
         <div class="dbc-divider"></div>
         <div class="dbc-trust">
           <div class="dbc-trust-item"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Same price as booking direct</div>
@@ -1930,7 +1931,9 @@ function renderProperty(p,slug){
           return '<div class="exp-card"'+(x.image?'':' style="grid-template-columns:1fr;"')+'>'+img+'<div class="exp-body">'
                + '<div class="exp-title">'+esc(x.title||'')+'</div>'
                + '<div class="exp-desc">'+esc(x.description||'')+'</div>'
-               + tag + '</div></div>';
+               + tag
+               + (x.credit?'<div style="font-size:.56rem;color:var(--mist);margin-top:5px;line-height:1.3;">Photo: '+esc(x.credit)+'</div>':'')
+               + '</div></div>';
         }).join('');
         show('experiences-section');
       }
@@ -1941,12 +1944,15 @@ function renderProperty(p,slug){
   // (populated async by loadSimilar() called after renderProperty)
 
   // Desktop booking card
+  // v79m: Reserve Credits notice (p.credits_note) — set on the redemption property
+  if(p.credits_note){ setText('dbc-note-txt',p.credits_note); var _dn=document.getElementById('dbc-note'); if(_dn)_dn.style.display='block'; }
   if(isExclusive&&p.exclusive.price){
     var ex2=p.exclusive;
     setText('dbc-price','$'+parseInt(ex2.price).toLocaleString());
     setText('dbc-pp','per '+(ex2.per||'night')+' \u00b7 entire property');
     var dd2=[];
-    if(loc)dd2.push(['Location',loc]);
+    if(p.route)dd2.push(['Route',p.route]); else if(loc)dd2.push(['Location',loc]);
+    if(p.vessel)dd2.push(['Vessel',p.vessel]);
     if(ex2.sleeps)dd2.push(['Sleeps',ex2.sleeps]);
     if(ex2.bedrooms)dd2.push(['Bedrooms',ex2.bedrooms]);
     if(ex2.min_nights)dd2.push(['Minimum stay',ex2.min_nights+' nights']);
@@ -1957,8 +1963,9 @@ function renderProperty(p,slug){
     setText('dbc-price','$'+parseInt(dr.price).toLocaleString());
     setText('dbc-pp','per '+(dr.per||'night')+(r.duration_tagline?' · '+r.duration_tagline:''));
     var dd=[];
-    if(loc)dd.push(['Location',loc]);
-    if(p.details&&p.details.total_rooms)dd.push(['Rooms',p.details.total_rooms]);
+    // v79m: cruises show Route and Vessel (p.route / p.vessel) in place of Location and Rooms
+    if(p.route)dd.push(['Route',p.route]); else if(loc)dd.push(['Location',loc]);
+    if(p.vessel)dd.push(['Vessel',p.vessel]); else if(p.details&&p.details.total_rooms)dd.push(['Rooms',p.details.total_rooms]);
     if(r.duration_tagline)dd.push(['Duration',r.duration_tagline]);
     if(p.details&&p.details.max_guests)dd.push(['Max guests',p.details.max_guests]);
     document.getElementById('dbc-details').innerHTML=dd.map(function(d){return '<div class="dbc-detail"><span class="dbc-detail-lbl">'+esc(d[0])+'</span><span class="dbc-detail-val">'+esc(d[1])+'</span></div>';}).join('');
@@ -1996,8 +2003,9 @@ function renderProperty(p,slug){
     }
     // Details list — still show location / rooms / max guests if known
     var dd=[];
-    if(loc)dd.push(['Location',loc]);
-    if(p.details&&p.details.total_rooms)dd.push(['Rooms',p.details.total_rooms]);
+    // v79m: cruises show Route and Vessel (p.route / p.vessel) in place of Location and Rooms
+    if(p.route)dd.push(['Route',p.route]); else if(loc)dd.push(['Location',loc]);
+    if(p.vessel)dd.push(['Vessel',p.vessel]); else if(p.details&&p.details.total_rooms)dd.push(['Rooms',p.details.total_rooms]);
     if(r.duration_tagline)dd.push(['Duration',r.duration_tagline]);
     if(p.details&&p.details.max_guests)dd.push(['Max guests',p.details.max_guests]);
     var detailsEl = document.getElementById('dbc-details');

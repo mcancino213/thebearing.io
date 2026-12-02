@@ -643,6 +643,10 @@ id = "aa0c885871474266966e50f0676dd019"
 - assets/version.js: build-version badge, bottom-left on EVERY page (admin/partner/customer). RULE: bump TB_VERSION in assets/version.js in the same commit as any site change.
 - v78m admin-bookings universal detail drawer; v78n search auto-Envoy + split sections + refine + uniform cards; v78o stripe decline button reset + intelligent Similar journeys.
 
+## v79m (2026-12-02) — cruise booking card, credits notice, photo credits
+- property.html: booking card shows Route / Vessel when p.route / p.vessel are set (all cruises); Reserve Credits notice renders from p.credits_note; experience cards show a small photo credit when x.credit is set (Wikimedia images).
+- Editor preserves know, route, vessel, credits_note on save. v79l: breadcrumb category fix + eager hero photos.
+
 ## v79k (2026-12-02) — listing parity with the flagship
 - property.html: star row rounds the rating (4.99 → 5 stars); new p.know = [{label,text}] rows appended to Know before you go; experience cards without an image render text-only.
 - admin-property-editor keeps p.know across an editor save (window.__tbLoadedRecord).
