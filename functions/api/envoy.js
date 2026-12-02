@@ -768,6 +768,226 @@ export default {
     // ── /api/property — full property data save/load/delete/list ──
     // Keys: {slug}:property  (JSON string)
     // List index key: __property_index (JSON array of slugs)
+    // ── /api/partnership — partner outreach & negotiation pipeline (v78l) ──
+    // KV: partnership:<slug> = { slug, stage, contact{name,email}, terms{...},
+    //   replyToken, thread[{id,role:'bearing'|'partner'|'note',subject,text,at,
+    //   deliveredTo,testMode}], unread, log[{at,event}], contracts[] }
+    // __partnership_settings = { testMode:true } — while testMode, every
+    // outbound email is rerouted to the admin baseline address so the whole
+    // pipeline can be exercised without contacting a real property.
+    // pntoken:<token> → slug maps inbound reply+<token>@ addresses.
+    // Stages: not_contacted → outreach_sent → in_discussion → terms_agreed →
+    //   contract_sent → signed → onboarding → live (manual moves allowed; the
+    //   first inbound reply auto-advances outreach_sent → in_discussion).
+    if (url.pathname === '/api/partnership') {
+      if (!env.DOSSIERS) return jsonResponse({ error: 'KV not bound' }, 500);
+      if (!(await isAdmin())) return adminDenied();
+      const PSTAGES = ['not_contacted','outreach_sent','in_discussion','terms_agreed','contract_sent','signed','onboarding','live'];
+      const PKEY = (s) => 'partnership:' + s;
+      async function loadSettings() {
+        const raw = await env.DOSSIERS.get('__partnership_settings');
+        const s = raw ? JSON.parse(raw) : {};
+        if (s.testMode === undefined) s.testMode = true;
+        return s;
+      }
+      async function loadRec(slug) {
+        const raw = await env.DOSSIERS.get(PKEY(slug));
+        return raw ? JSON.parse(raw) : null;
+      }
+      async function saveRec(rec) {
+        rec.updatedAt = new Date().toISOString();
+        await env.DOSSIERS.put(PKEY(rec.slug), JSON.stringify(rec));
+      }
+      async function ensureRec(slug) {
+        let rec = await loadRec(slug);
+        if (rec) return rec;
+        const pRaw = await env.DOSSIERS.get(slug + ':property');
+        if (!pRaw) return null;
+        const p = JSON.parse(pRaw);
+        const token = 'pn' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+        rec = {
+          slug, propertyName: p.name || slug, stage: 'not_contacted',
+          contact: { name: (p.contact && p.contact.name) || '', email: (p.contact && p.contact.email) || '', title: (p.contact && p.contact.title) || '' },
+          terms: { commission_pct: (typeof p.commission_pct === 'number' ? p.commission_pct : 20), model: 'commission', min_nights: '', notes: '' },
+          replyToken: token, thread: [], unread: 0,
+          log: [{ at: new Date().toISOString(), event: 'Pipeline record created' }],
+          contracts: [],
+          createdAt: new Date().toISOString()
+        };
+        await env.DOSSIERS.put('pntoken:' + token, slug);
+        await saveRec(rec);
+        return rec;
+      }
+
+      if (request.method === 'GET') {
+        const slug = url.searchParams.get('slug');
+        if (slug) {
+          const rec = await ensureRec(slug);
+          if (!rec) return jsonResponse({ error: 'property not found: ' + slug }, 404);
+          return jsonResponse({ ok: true, record: rec, settings: await loadSettings() });
+        }
+        const idxRaw = await env.DOSSIERS.get('__property_index');
+        const slugs = (idxRaw ? JSON.parse(idxRaw) : []).filter((s) => typeof s === 'string' && !s.startsWith('__'));
+        const rows = [];
+        for (const s of slugs) {
+          const rec = await loadRec(s);
+          if (rec) {
+            const last = rec.thread[rec.thread.length - 1];
+            rows.push({ slug: s, propertyName: rec.propertyName, stage: rec.stage,
+              contact: rec.contact, unread: rec.unread || 0,
+              lastActivityAt: last ? last.at : rec.updatedAt,
+              lastPreview: last ? ((last.role === 'partner' ? '← ' : '→ ') + String(last.text || '').slice(0, 90)) : '',
+              terms: rec.terms, threadCount: rec.thread.length });
+          } else {
+            const pRaw = await env.DOSSIERS.get(s + ':property');
+            if (!pRaw) continue;
+            const p = JSON.parse(pRaw);
+            rows.push({ slug: s, propertyName: p.name || s, stage: 'not_contacted',
+              contact: { email: (p.contact && p.contact.email) || '' }, unread: 0,
+              lastActivityAt: null, lastPreview: '', terms: { commission_pct: (typeof p.commission_pct === 'number' ? p.commission_pct : 20) }, threadCount: 0 });
+          }
+        }
+        return jsonResponse({ ok: true, rows, stages: PSTAGES, settings: await loadSettings() });
+      }
+
+      if (request.method === 'POST') {
+        let body;
+        try { body = await request.json(); }
+        catch (e) { return jsonResponse({ error: 'invalid JSON' }, 400); }
+        const action = body.action;
+        const now = new Date().toISOString();
+
+        if (action === 'settings') {
+          const s = await loadSettings();
+          if (body.testMode === false) {
+            // Flipping live requires an explicit typed confirmation.
+            if (body.confirm !== 'LIVE') return jsonResponse({ error: 'confirm:"LIVE" required to disable test mode' }, 400);
+            s.testMode = false;
+          } else if (body.testMode === true) {
+            s.testMode = true;
+          }
+          await env.DOSSIERS.put('__partnership_settings', JSON.stringify(s));
+          return jsonResponse({ ok: true, settings: s });
+        }
+
+        const slug = String(body.slug || '');
+        const rec = await ensureRec(slug);
+        if (!rec) return jsonResponse({ error: 'property not found: ' + slug }, 404);
+
+        if (action === 'update') {
+          if (body.contact && typeof body.contact === 'object') rec.contact = Object.assign({}, rec.contact, body.contact);
+          if (body.terms && typeof body.terms === 'object') rec.terms = Object.assign({}, rec.terms, body.terms);
+          if (body.nextAction !== undefined) rec.nextAction = String(body.nextAction);
+          if (body.stage && PSTAGES.includes(body.stage) && body.stage !== rec.stage) {
+            rec.log.push({ at: now, event: 'Stage: ' + rec.stage + ' → ' + body.stage + ' (manual)' });
+            rec.stage = body.stage;
+          }
+          if (body.markRead) rec.unread = 0;
+          await saveRec(rec);
+          return jsonResponse({ ok: true, record: rec });
+        }
+
+        if (action === 'note') {
+          rec.thread.push({ id: 'pm_' + Date.now(), role: 'note', text: String(body.text || '').slice(0, 4000), at: now });
+          rec.log.push({ at: now, event: 'Internal note added' });
+          await saveRec(rec);
+          return jsonResponse({ ok: true, record: rec });
+        }
+
+        if (action === 'draft') {
+          if (!env.ANTHROPIC_API_KEY) return jsonResponse({ error: 'ANTHROPIC_API_KEY not configured' }, 500);
+          const pRaw = await env.DOSSIERS.get(slug + ':property');
+          const p = pRaw ? JSON.parse(pRaw) : {};
+          const tail = rec.thread.filter((m) => m.role !== 'note').slice(-8)
+            .map((m) => (m.role === 'bearing' ? 'THE BEARING' : 'PROPERTY') + ': ' + String(m.text || '').slice(0, 1200)).join('\n---\n');
+          const sys = 'You draft partnership emails for Miguel Cancino, founder of The Bearing (thebearing.io), a curated luxury travel platform listing ~30 exceptional properties. Write as Miguel, first person, warm but direct, concise (under 250 words), no flattery padding. Never invent terms beyond those given. Plain text only, no subject line unless asked, sign off as Miguel.';
+          const userMsg = 'Property: ' + (p.name || slug) + ' (' + [(p.region || ''), (p.country || '')].filter(Boolean).join(', ') + ')\n' +
+            'Contact: ' + (rec.contact.name || 'the reservations team') + (rec.contact.title ? ' (' + rec.contact.title + ')' : '') + '\n' +
+            'Our listing of them: https://thebearing.io/property?slug=' + slug + '\n' +
+            'Proposed terms: ' + (rec.terms.commission_pct || 20) + '% commission on bookings The Bearing originates' +
+            (rec.terms.model && rec.terms.model !== 'commission' ? (', model: ' + rec.terms.model) : '') +
+            (rec.terms.min_nights ? (', min nights: ' + rec.terms.min_nights) : '') +
+            (rec.terms.notes ? ('\nTerm notes: ' + rec.terms.notes) : '') + '\n' +
+            'Pipeline stage: ' + rec.stage + '\n' +
+            (tail ? ('Thread so far:\n' + tail + '\n') : 'No prior thread — this is the first outreach.\n') +
+            '\nInstruction: ' + String(body.instruction || 'Draft the next appropriate email.');
+          const ar = await fetch('https://api.anthropic.com/v1/messages', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
+            body: JSON.stringify({ model: 'claude-sonnet-4-6', max_tokens: 900, system: sys, messages: [{ role: 'user', content: userMsg }] })
+          });
+          const aj = await ar.json().catch(() => ({}));
+          const draft = aj && aj.content && aj.content[0] && aj.content[0].text;
+          if (!draft) return jsonResponse({ error: 'draft failed', detail: JSON.stringify(aj).slice(0, 200) }, 502);
+          return jsonResponse({ ok: true, draft });
+        }
+
+        if (action === 'send') {
+          const settings = await loadSettings();
+          const subject = String(body.subject || '').slice(0, 200);
+          const text = String(body.text || '');
+          if (!subject || !text) return jsonResponse({ error: 'subject and text required' }, 400);
+          const realTo = (rec.contact && rec.contact.email || '').trim();
+          if (!settings.testMode && !realTo) return jsonResponse({ error: 'no contact email on record' }, 400);
+          // v78l: live sends require a verified contact — Miguel's rule: never
+          // click send without confirming the address is right.
+          if (!settings.testMode && !(rec.contact && rec.contact.verified)) {
+            return jsonResponse({ error: 'contact not verified \u2014 verify the email address before a live send' }, 400);
+          }
+          const to = settings.testMode ? ADMIN_EMAILS_BASELINE[0] : realTo;
+          const replyTo = 'reply+' + rec.replyToken + '@replies.thebearing.io';
+          const sent = await sendBrandedEmail({
+            env, logTag: 'Partnership', to: [to], replyTo,
+            subject: (settings.testMode ? '[TEST \u2192 ' + (realTo || 'no contact set') + '] ' : '') + subject,
+            text,
+            shell: {
+              preheader: 'Partnership \u2014 The Bearing',
+              kicker: 'The Bearing \u00b7 Partnerships',
+              heading: subject,
+              intro: '',
+              bodyHtml: '<div style="white-space:pre-wrap;font-size:.92rem;line-height:1.65;color:#2a2118;">' +
+                text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</div>',
+              footerNote: 'Reply to this email and it will reach Miguel directly.',
+              refLabel: rec.slug
+            }
+          });
+          rec.thread.push({ id: 'pm_' + Date.now(), role: 'bearing', subject, text, at: now,
+            deliveredTo: to, testMode: !!settings.testMode });
+          if (rec.stage === 'not_contacted') {
+            rec.stage = 'outreach_sent';
+            rec.log.push({ at: now, event: 'Stage: not_contacted \u2192 outreach_sent (outreach emailed)' });
+          }
+          rec.log.push({ at: now, event: 'Email sent to ' + to + (settings.testMode ? ' [TEST MODE \u2014 real contact: ' + (realTo || 'none') + ']' : '') });
+          await saveRec(rec);
+          return jsonResponse({ ok: true, record: rec, deliveredTo: to, testMode: !!settings.testMode, emailOk: !!sent });
+        }
+
+        if (action === 'generate-contract') {
+          const t = rec.terms || {};
+          const cId = 'AGR-' + new Date().getFullYear() + '-' + Math.floor(1000 + Math.random() * 9000);
+          const contractText =
+            'PARTNERSHIP AGREEMENT \u2014 ' + cId + '\n' +
+            'Between: The Bearing (thebearing.io) and ' + rec.propertyName + '\n' +
+            'Date: ' + now.slice(0, 10) + '\n\n' +
+            '1. LISTING. The Bearing lists ' + rec.propertyName + ' on thebearing.io and presents it to its members.\n' +
+            '2. COMMISSION. The property pays The Bearing ' + (t.commission_pct || 20) + '% of the total booking value for each confirmed stay originated through The Bearing.\n' +
+            (t.min_nights ? '3. MINIMUM STAY. Bookings respect a minimum of ' + t.min_nights + ' nights.\n' : '') +
+            (t.notes ? 'ADDITIONAL TERMS. ' + t.notes + '\n' : '') +
+            '\nPAYMENT. The Bearing collects its commission as a booking deposit at confirmation; the property collects the balance from the guest directly.\n' +
+            'TERM. Either party may end this agreement with 30 days\u2019 written notice; confirmed bookings are honoured.\n\n' +
+            'Signed for The Bearing: ____________________  Date: ________\n' +
+            'Signed for ' + rec.propertyName + ': ____________________  Date: ________\n';
+          rec.contracts.push({ id: cId, at: now, terms: JSON.parse(JSON.stringify(t)), text: contractText });
+          rec.log.push({ at: now, event: 'Contract ' + cId + ' generated (terms snapshot)' });
+          await saveRec(rec);
+          return jsonResponse({ ok: true, record: rec, contractId: cId, contractText });
+        }
+
+        return jsonResponse({ error: 'unknown action' }, 400);
+      }
+      return jsonResponse({ error: 'method not allowed' }, 405);
+    }
+
     // ── /api/journal — editorial articles (v78i) ────────────────────────
     // KV: journal:<slug> holds the full article JSON; __journal_index holds
     // the ordered slug list (newest first). Public GETs only see published
@@ -4376,6 +4596,47 @@ View in admin: https://thebearing.io/admin-bookings.html
       }
 
       if (!env.DOSSIERS) return jsonResponse({ error: 'KV not bound' }, 500);
+
+      // ── v78l: partnership reply tokens (reply+pn…@) route into the
+      // partnership pipeline, not guest conversations. First reply
+      // auto-advances outreach_sent → in_discussion and badges the admin.
+      if (/^pn/.test(convId)) {
+        const pSlug = await env.DOSSIERS.get('pntoken:' + convId);
+        if (!pSlug) return jsonResponse({ error: 'unknown partnership token' }, 404);
+        const pRaw = await env.DOSSIERS.get('partnership:' + pSlug);
+        if (!pRaw) return jsonResponse({ error: 'partnership record missing' }, 404);
+        const pr = JSON.parse(pRaw);
+        let pText = body.text || body.plain || (body.data && (body.data.text || body.data.plain)) || '';
+        let pHtml = body.html || (body.data && body.data.html) || '';
+        const pEmailId = (body.data && body.data.email_id) || body.email_id;
+        if (!pText && !pHtml && pEmailId && env.RESEND_API_KEY) {
+          try {
+            const ar = await fetch('https://api.resend.com/emails/receiving/' + pEmailId, { headers: { 'Authorization': 'Bearer ' + env.RESEND_API_KEY } });
+            if (ar.ok) { const ad = await ar.json(); pText = ad.text || ''; pHtml = ad.html || ''; }
+          } catch (e) {}
+        }
+        if (!pText && pHtml) {
+          pText = pHtml.replace(/<style[\s\S]*?<\/style>/gi, '').replace(/<script[\s\S]*?<\/script>/gi, '')
+            .replace(/<\/(p|div|br|tr|li|h[1-6])>/gi, '\n').replace(/<br\s*\/?>/gi, '\n')
+            .replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').trim();
+        }
+        const fromAddr = (body.from && (body.from.email || body.from.address || body.from)) ||
+          (body.data && body.data.from && (body.data.from.email || body.data.from.address || body.data.from)) || '';
+        const pNow = new Date().toISOString();
+        pr.thread.push({ id: 'pm_' + Date.now(), role: 'partner',
+          subject: String(body.subject || (body.data && body.data.subject) || '').slice(0, 200),
+          text: String(pText || '(empty reply)').slice(0, 20000), at: pNow, from: String(fromAddr).slice(0, 120) });
+        pr.unread = (pr.unread || 0) + 1;
+        if (pr.stage === 'outreach_sent' || pr.stage === 'not_contacted') {
+          pr.log.push({ at: pNow, event: 'Stage: ' + pr.stage + ' \u2192 in_discussion (reply received)' });
+          pr.stage = 'in_discussion';
+        }
+        pr.log.push({ at: pNow, event: 'Reply received from ' + (fromAddr || 'unknown sender') });
+        pr.updatedAt = pNow;
+        await env.DOSSIERS.put('partnership:' + pSlug, JSON.stringify(pr));
+        console.log('[Inbound] partnership reply routed to', pSlug);
+        return jsonResponse({ ok: true, routed: 'partnership', slug: pSlug });
+      }
 
       const convRaw = await env.DOSSIERS.get('conversation:' + convId);
       if (!convRaw) return jsonResponse({ error: 'conversation not found', convId }, 404);
