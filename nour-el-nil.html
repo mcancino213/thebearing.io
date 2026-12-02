@@ -2739,7 +2739,7 @@ function tbBuildStep2Summary() {
   var s = document.getElementById('tb-step2-summary');
   if (s) s.innerHTML = [
     '<div><strong>'+tbCheckout.property+'</strong></div>',
-    arrival ? '<div>'+new Date(arrival).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})+' → '+new Date(departure).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})+'</div>' : '',
+    arrival ? '<div>'+new Date(arrival+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})+' → '+new Date(departure+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})+'</div>' : '',
     nights > 0 ? '<div>'+nights+' night'+(nights>1?'s':'')+' · '+guests+'</div>' : '',
     roomName ? '<div>'+roomName+'</div>' : '',
     tbCheckout.depositAmount > 0 ? '<div style="margin-top:6px;font-weight:600;color:#b05830;">Deposit: $'+tbCheckout.depositAmount.toLocaleString()+'</div>' : ''

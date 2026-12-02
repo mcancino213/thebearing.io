@@ -3098,8 +3098,9 @@ function openOfferDetail(offerId) {
         if (o.room) labelParts.push(o.room);
         if (o.arrival && o.departure) {
           try {
-            var aF = new Date(o.arrival).toLocaleDateString('en-GB', { day:'numeric', month:'short' });
-            var dF = new Date(o.departure).toLocaleDateString('en-GB', { day:'numeric', month:'short' });
+            var pl = function(x){ return new Date(String(x).length === 10 ? (x + 'T00:00') : x); }; // v78s: local midnight, not UTC
+            var aF = pl(o.arrival).toLocaleDateString('en-GB', { day:'numeric', month:'short' });
+            var dF = pl(o.departure).toLocaleDateString('en-GB', { day:'numeric', month:'short' });
             labelParts.push(aF + ' \u2192 ' + dF);
           } catch(_) {}
         }

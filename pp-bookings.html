@@ -704,7 +704,11 @@ function fmtUSD(n) {
 function fmtDateRange(arrival, departure, nights) {
   if (!arrival || !departure) return '<span style="color:var(--text3);">Dates TBD</span>';
   try {
-    var a = new Date(arrival), d = new Date(departure);
+    // v78r: date-only strings must parse as LOCAL midnight. new Date('2027-10-12')
+    // is UTC midnight, which renders as the previous day in any western timezone
+    // (the "Oct 12 shows as Oct 11" bug).
+    var parseLocal = function(x){ return new Date(String(x).length === 10 ? (x + 'T00:00') : x); };
+    var a = parseLocal(arrival), d = parseLocal(departure);
     var aOpts = { month: 'short', day: 'numeric' };
     var dOpts = { month: 'short', day: 'numeric', year: 'numeric' };
     // v73ak: if nights wasn't provided (legacy enquiries created before
@@ -733,7 +737,11 @@ function fmtDateRange(arrival, departure, nights) {
 function fmtDateRangePlain(arrival, departure, nights) {
   if (!arrival || !departure) return 'Dates TBD';
   try {
-    var a = new Date(arrival), d = new Date(departure);
+    // v78r: date-only strings must parse as LOCAL midnight. new Date('2027-10-12')
+    // is UTC midnight, which renders as the previous day in any western timezone
+    // (the "Oct 12 shows as Oct 11" bug).
+    var parseLocal = function(x){ return new Date(String(x).length === 10 ? (x + 'T00:00') : x); };
+    var a = parseLocal(arrival), d = parseLocal(departure);
     var aOpts = { month: 'short', day: 'numeric' };
     var dOpts = { month: 'short', day: 'numeric', year: 'numeric' };
     var base = a.toLocaleDateString('en-US', aOpts) + ' \u2013 ' + d.toLocaleDateString('en-US', dOpts);
@@ -1215,7 +1223,7 @@ function renderKPIs() {
     else if (cat === 'confirmed') confirmed++;
     if (b.arrival) {
       try {
-        var days = Math.round((new Date(b.arrival).getTime() - now) / (24*60*60*1000));
+        var days = Math.round((new Date(String(b.arrival).length === 10 ? (b.arrival + 'T00:00') : b.arrival).getTime() - now) / (24*60*60*1000)); // v78s: local midnight
         if (days > 0) { leadTimeSum += days; leadTimeCount++; }
       } catch(_) {}
     }
@@ -2166,39 +2174,74 @@ function buildOfferPayload(sendImmediately) {
   };
 }
 
+// v78s: the Send/Save buttons could fail with NO feedback if anything threw
+// before the fetch (a missing field element, stale modalState) — the error
+// box only ever covered API-level errors. Now: buttons show a busy state,
+// every failure path surfaces in the box AND a toast, and a thrown
+// exception is caught and shown instead of dying silently in the console.
+function offerModalButtons(busy) {
+  document.querySelectorAll('#offer-modal .btn, .om-footer .btn').forEach(function(b) {
+    if (/offer/i.test(b.textContent) || b.getAttribute('onclick') === 'sendOffer()' || b.getAttribute('onclick') === 'saveOfferDraft()') {
+      b.disabled = !!busy;
+      b.style.opacity = busy ? '.55' : '1';
+    }
+  });
+}
+function offerFail(msg) {
+  var box = document.getElementById('om-error');
+  if (box) {
+    box.textContent = msg;
+    box.style.display = 'block';
+    try { box.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch(_) {}
+  }
+  ppToast(msg, 'error');
+  offerModalButtons(false);
+}
 function postOffer(payload, successMsg) {
+  offerModalButtons(true);
   fetch('/api/offer', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload)
   })
-    .then(function(r) { return r.json().then(function(j) { return { ok: r.ok, body: j }; }); })
+    .then(function(r) {
+      return r.json()
+        .catch(function() { throw new Error('Server replied ' + r.status + ' ' + r.statusText); })
+        .then(function(j) { return { ok: r.ok, body: j }; });
+    })
     .then(function(res) {
       if (!res.ok || res.body.error) {
-        var box = document.getElementById('om-error');
-        box.textContent = res.body.error || 'Save failed';
-        box.style.display = 'block';
+        offerFail(res.body && res.body.error || 'Save failed');
         return;
       }
+      offerModalButtons(false);
       ppToast(successMsg, 'ok');
       closeOfferModal();
       loadBookings();
     })
     .catch(function(e) {
-      var box = document.getElementById('om-error');
-      box.textContent = 'Network error: ' + (e && e.message || e);
-      box.style.display = 'block';
+      offerFail('Could not reach the server: ' + (e && e.message || e));
     });
 }
 
 function saveOfferDraft() {
-  if (!validateOfferForm()) return;
-  postOffer(buildOfferPayload(false), 'Offer saved as draft');
+  try {
+    if (!validateOfferForm()) return;
+    postOffer(buildOfferPayload(false), 'Offer saved as draft');
+  } catch(e) {
+    console.error('[Offer] draft failed:', e);
+    offerFail('Something went wrong building the offer: ' + e.message);
+  }
 }
 
 function sendOffer() {
-  if (!validateOfferForm()) return;
-  postOffer(buildOfferPayload(true), 'Offer sent to guest');
+  try {
+    if (!validateOfferForm()) return;
+    postOffer(buildOfferPayload(true), 'Offer sent to guest');
+  } catch(e) {
+    console.error('[Offer] send failed:', e);
+    offerFail('Something went wrong building the offer: ' + e.message);
+  }
 }
 
 // v73j: persist current section value as the property's default for

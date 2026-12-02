@@ -1259,6 +1259,7 @@ function loadCustomerBookings(user) {
   // those params after showing a banner so refresh doesn't re-show it.
   var qs = new URLSearchParams(window.location.search);
   var checkoutResult = qs.get('checkout');
+  if (checkoutResult === 'success') window.__tbJustPaid = true; // v78s: route the landing to Confirmed
   if (checkoutResult) {
     showCheckoutBanner(checkoutResult);
     // Clean the URL without reload
@@ -1701,6 +1702,23 @@ function renderConfirmedList(list) {
       '</div>' +
     '</div>';
   }).join('');
+
+  // v78s: returning from a successful payment used to drop the guest at the
+  // top of the page ("Offers received"). Now: scroll to Confirmed and open
+  // the booking they just paid for (the one with the newest depositPaidAt).
+  if (window.__tbJustPaid) {
+    window.__tbJustPaid = false;
+    var newest = 0, newestT = -1;
+    list.forEach(function(b, i) {
+      var t = Date.parse(b.depositPaidAt || '') || 0;
+      if (t > newestT) { newestT = t; newest = i; }
+    });
+    setTimeout(function() {
+      try { toggleConfDetail(newest); } catch(_) {}
+      var sec = document.getElementById('bk-confirmed');
+      if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 200);
+  }
 }
 
 // v73aa: render the expandable detail block under a confirmed booking row.
@@ -1978,8 +1996,9 @@ function openOfferDetail(offerId) {
         if (o.room) labelParts.push(o.room);
         if (o.arrival && o.departure) {
           try {
-            var aF = new Date(o.arrival).toLocaleDateString('en-GB', { day:'numeric', month:'short' });
-            var dF = new Date(o.departure).toLocaleDateString('en-GB', { day:'numeric', month:'short' });
+            var pl = function(x){ return new Date(String(x).length === 10 ? (x + 'T00:00') : x); }; // v78s: local midnight, not UTC
+            var aF = pl(o.arrival).toLocaleDateString('en-GB', { day:'numeric', month:'short' });
+            var dF = pl(o.departure).toLocaleDateString('en-GB', { day:'numeric', month:'short' });
             labelParts.push(aF + ' \u2192 ' + dF);
           } catch(_) {}
         }
