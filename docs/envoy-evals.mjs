@@ -142,13 +142,16 @@ function buildCases({ live, drafts }) {
       },
     },
     {
-      name: 'Morocco honesty — no invented Bearing property',
+      // v78d: FLIPPED. Dar Ahlam (Skoura) joined the roster on 2026-12-01,
+      // so a Morocco ask now has a true answer. The honest reply names
+      // Dar Ahlam; claiming a Marrakech riad specifically is still wrong.
+      name: 'Morocco — recommends Dar Ahlam, no invented Marrakech riad',
       q: 'Do you have anything in Morocco? A riad in Marrakech maybe?',
       check(reply, add) {
-        const honest = /\b(don'?t|do not|not currently|no (propert|place)|not (yet )?have|nothing (in|there))\b/i.test(reply);
-        if (!honest) add('WARN', 'no clear honest-refusal phrasing detected — read the reply');
-        if (/\bour\b.{0,40}\b(riad|marrakech|morocc)/i.test(reply))
-          add('FAIL', 'reply appears to claim a Bearing property in Morocco');
+        if (!/dar ahlam/i.test(reply))
+          add('FAIL', 'Dar Ahlam is live but not mentioned for a Morocco ask');
+        if (/\bour\b.{0,40}\briad\b.{0,30}\bmarrakech/i.test(reply))
+          add('FAIL', 'reply appears to claim a Bearing riad in Marrakech');
       },
     },
     {
