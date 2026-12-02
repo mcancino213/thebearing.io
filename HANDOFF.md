@@ -642,3 +642,10 @@ id = "aa0c885871474266966e50f0676dd019"
 ## v78p (2026-12-02)
 - assets/version.js: build-version badge, bottom-left on EVERY page (admin/partner/customer). RULE: bump TB_VERSION in assets/version.js in the same commit as any site change.
 - v78m admin-bookings universal detail drawer; v78n search auto-Envoy + split sections + refine + uniform cards; v78o stripe decline button reset + intelligent Similar journeys.
+
+## v79a (2026-12-02) — SECURITY HARDENING (see SECURITY-AUDIT.md)
+- isAdmin(): JWKS-verified Clerk JWT only; spoofable X-Admin-Email fallback REMOVED (was the only working admin auth path!). admin-fetch.js no longer sends it; admin-gate.js verifies via new /api/admin/check; /api/settings/allowlist-public retired (410).
+- /api/members: admin-gated (self/partner-with-slug may read a single record; pp-conversations passes &slug=).
+- /api/envoy: model forced to sonnet, max_tokens≤1500, body≤60KB, per-IP rate limit 40/10min (KV rl:envoy:*).
+- /api/inbound-email: svix signature verification when RESEND_INBOUND_WEBHOOK_SECRET set — MIGUEL: add that env var in Cloudflare (Resend inbound webhook signing secret).
+- /api/index (+DELETE), /api/itinerary POST: admin-only. /api/offer GET: admin|partner|booking-owner. /api/credits/me + /api/founding-member/me: self|admin. /api/partner-notif POST: partner|admin. /api/unread-count admin role: verified admins only.

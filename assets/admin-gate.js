@@ -51,19 +51,22 @@
     window.location.replace('/admin-login.html');
   }
 
-  // Fetch dynamic extras from the worker; fail-soft if unreachable.
-  // Kicked off immediately so it can run in parallel with Clerk.load().
-  var allowlistPromise = fetch('/api/settings/allowlist-public', { cache: 'no-store' })
-    .then(function(r) { return r.ok ? r.json() : null; })
-    .then(function(j) {
-      if (j && Array.isArray(j.allowlist)) {
-        j.allowlist.forEach(function(em) {
-          var lc = String(em || '').toLowerCase().trim();
-          if (lc && ADMIN_EMAILS.indexOf(lc) === -1) ADMIN_EMAILS.push(lc);
-        });
-      }
-    })
-    .catch(function() { /* baseline-only fallback */ });
+  // v79a: the public allowlist endpoint is gone (it leaked admin emails).
+  // The gate now asks the worker "/api/admin/check" with the Clerk session
+  // JWT; the worker verifies the JWT and the allowlist server-side.
+  function serverCheck(cb) {
+    var done = false;
+    function finish(v) { if (!done) { done = true; cb(v); } }
+    try {
+      window.Clerk.session.getToken().then(function(tok) {
+        var headers = tok ? { 'X-Clerk-Session': tok } : {};
+        return fetch('/api/admin/check', { headers: headers, cache: 'no-store' });
+      }).then(function(r) { return r.ok ? r.json() : null; })
+        .then(function(j) { finish(j ? (j.admin === true ? 'yes' : 'no') : 'err'); })
+        .catch(function() { finish('err'); });
+    } catch (e) { finish('err'); }
+    setTimeout(function() { finish('err'); }, 8000);
+  }
 
   function isAdmin(user) {
     if (!user) return false;
@@ -98,23 +101,28 @@
     }, 150);
   }
 
+  function watchSignOut() {
+    window.Clerk.addListener(function(resources) {
+      if (!resources.user) denied('signed_out');
+    });
+  }
+
   function evaluate() {
     var user = window.Clerk && window.Clerk.user;
     if (!user) {
       denied('not_signed_in');
       return;
     }
-    if (!isAdmin(user)) {
+    // Client-side baseline match is only a hint (the UI gate); the worker
+    // independently verifies every API call. Ask the server for the real
+    // verdict; if the server is unreachable, fail soft for baseline admins
+    // (the page shell renders but data calls still enforce auth).
+    var baselineOk = isAdmin(user);
+    serverCheck(function(res) {
+      if (res === 'yes') { reveal(); watchSignOut(); return; }
+      if (res === 'no') { denied('not_authorized'); return; }
+      if (baselineOk) { reveal(); watchSignOut(); return; }
       denied('not_authorized');
-      return;
-    }
-    // Authorized
-    reveal();
-    // Watch for sign-out/changes
-    window.Clerk.addListener(function(resources) {
-      if (!resources.user || !isAdmin(resources.user)) {
-        denied('signed_out');
-      }
     });
   }
 
@@ -124,16 +132,7 @@
         denied('clerk_timeout');
         return;
       }
-      // Make sure the allowlist fetch has settled (success or failure) before
-      // evaluating. allowlistPromise never rejects — failures fall through to
-      // baseline-only. We cap the wait at ~3s to avoid blocking forever on a
-      // network issue; baseline-only is a reasonable failure mode.
-      var settled = false;
-      var capT = setTimeout(function() { if (!settled) { settled = true; evaluate(); } }, 3000);
-      allowlistPromise.then(function() {
-        if (settled) return;
-        settled = true; clearTimeout(capT); evaluate();
-      });
+      evaluate();
     });
   }
 

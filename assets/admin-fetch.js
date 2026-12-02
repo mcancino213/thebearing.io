@@ -68,11 +68,8 @@
       await awaitClerkReady();
       init = init || {};
       init.headers = new Headers(init.headers || {});
-      var emails = getAdminEmails();
-      if (emails.length && !init.headers.has('X-Admin-Email')) {
-        // Comma-separated list — worker splits and checks each against allowlist
-        init.headers.set('X-Admin-Email', emails.join(','));
-      }
+      // v79a: X-Admin-Email is no longer sent — the worker ignores it (it was
+      // spoofable). Auth rides entirely on the verified Clerk session JWT.
       var token = await getSessionToken();
       if (token && !init.headers.has('X-Clerk-Session')) init.headers.set('X-Clerk-Session', token);
     }

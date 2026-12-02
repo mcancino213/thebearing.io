@@ -1233,7 +1233,7 @@ function openConv(id) {
       var convData = d.conversation;
       // Fetch guest avatar from members
       if (convData && convData.guestId && convData.guestId.indexOf('user_') === 0) {
-        fetch('/api/members?id=' + encodeURIComponent(convData.guestId))
+        fetch('/api/members?id=' + encodeURIComponent(convData.guestId) + '&slug=' + encodeURIComponent(PP_SLUG))
           .then(function(r){ return r.json(); })
           .then(function(md){
             if (md && md.data && md.data.avatar) convData.guestAvatar = md.data.avatar;
@@ -2037,7 +2037,7 @@ function renderGuestPane(conv) {
 
   // Member basics
   if (conv.guestId && conv.guestId.indexOf('user_') === 0) {
-    fetch('/api/members?id=' + encodeURIComponent(conv.guestId))
+    fetch('/api/members?id=' + encodeURIComponent(conv.guestId) + '&slug=' + encodeURIComponent(PP_SLUG))
       .then(function(r){ return r.json(); })
       .then(function(md){
         if (!md || !md.data) return;

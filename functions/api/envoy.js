@@ -164,9 +164,9 @@ export default {
 
     // ── Admin auth helper ─────────────────────────────────────────
     // Verifies the request comes from an authorized admin user.
-    // Strategy: client sends Clerk session token in X-Clerk-Session header.
-    // We verify it against Clerk's API to get the user's email, then check the allowlist.
-    // Falls back to X-Admin-Email header check (less secure) for environments without session tokens.
+    // Strategy (v79a): client sends the Clerk session JWT in X-Clerk-Session;
+    // we verify its signature against Clerk's JWKS, resolve the user's emails,
+    // and check the allowlist. There is no header fallback.
     //
     // The allowlist is the union of:
     //   1. ADMIN_EMAILS_BASELINE — hardcoded founder address, never removable via UI (failsafe)
@@ -187,64 +187,17 @@ export default {
     }
 
     async function isAdmin() {
+      // v79a SECURITY REWRITE: admin = a JWKS-verified Clerk session JWT whose
+      // user owns an allowlisted email. The old X-Admin-Email header fallback
+      // accepted a client-supplied header with NO verification — any caller
+      // could send "X-Admin-Email: admin@thebearing.io" and get full admin.
+      // That header is now ignored entirely. (The old Clerk "Path 1" was also
+      // calling the wrong Clerk endpoint and never succeeded, so in practice
+      // the spoofable header was doing all the work.)
       const allowlist = await getAllowlist();
-      const emailHeader = request.headers.get('X-Admin-Email');
-      const sessionToken = request.headers.get('X-Clerk-Session');
-
-      // Path 1: Clerk session token (most secure). If verification succeeds AND the
-      // user's emails include an allowlisted address, accept. ANY other outcome
-      // (token missing, secret missing, Clerk API error, email mismatch) falls
-      // through to Path 2 instead of returning false outright — so a misconfigured
-      // CLERK_SECRET_KEY can't poison auth for legitimate users.
-      if (sessionToken && env.CLERK_SECRET_KEY) {
-        try {
-          const verifyResp = await fetch('https://api.clerk.com/v1/sessions/' + sessionToken + '/tokens', {
-            method: 'POST',
-            headers: { 'Authorization': 'Bearer ' + env.CLERK_SECRET_KEY }
-          });
-          if (verifyResp.ok) {
-            const sessionData = await verifyResp.json();
-            if (sessionData.user_id) {
-              const userResp = await fetch('https://api.clerk.com/v1/users/' + sessionData.user_id, {
-                headers: { 'Authorization': 'Bearer ' + env.CLERK_SECRET_KEY }
-              });
-              if (userResp.ok) {
-                const user = await userResp.json();
-                const emails = (user.email_addresses || []).map(function(e) { return (e.email_address || '').toLowerCase(); });
-                if (emails.some(function(em) { return allowlist.indexOf(em) !== -1; })) {
-                  return true;
-                }
-                console.log('[Admin] Clerk path: user emails not in allowlist. emails=', emails.join(','), 'allowlist=', allowlist.join(','));
-              } else {
-                console.log('[Admin] Clerk path: user fetch failed:', userResp.status);
-              }
-            } else {
-              console.log('[Admin] Clerk path: no user_id in session response (expected for /sessions/{sid}/tokens — endpoint returns a JWT, not user info)');
-            }
-          } else {
-            console.log('[Admin] Clerk path: token verify failed:', verifyResp.status);
-          }
-        } catch(e) { console.log('[Admin] Clerk verify exception:', e.message); }
-      }
-
-      // Path 2: Email header fallback. Always runs if Path 1 didn't return true.
-      // admin-fetch.js sends ALL the user's emails as a comma-separated list
-      // (primary + secondaries), so accounts with a non-admin primary email but
-      // an admin secondary (e.g. gmail primary + admin@thebearing.io secondary)
-      // are still recognised. Less secure than session-token verification but
-      // raises the bar past random guessing.
-      if (emailHeader) {
-        const candidates = emailHeader.split(',').map(function(s) {
-          return s.toLowerCase().trim();
-        }).filter(Boolean);
-        const matched = candidates.find(function(em) { return allowlist.indexOf(em) !== -1; });
-        if (matched) return true;
-        console.log('[Admin] Email header path: no candidate in allowlist. candidates=', candidates.join('|'), 'allowlist=', allowlist.join('|'));
-        return false;
-      }
-
-      console.log('[Admin] No auth headers present');
-      return false;
+      const emails = await getRequesterEmails(); // verified JWT → Clerk user emails
+      if (!emails.length) return false;
+      return emails.some(function(em) { return allowlist.indexOf(em) !== -1; });
     }
 
     function adminDenied() {
@@ -343,6 +296,29 @@ export default {
 
       let bodyText = await request.text();
 
+      // v79a SECURITY: this proxy was fully open — any caller could burn the
+      // Anthropic key with arbitrary models and token counts. Clamp the model
+      // and max_tokens server-side, cap request size, and rate-limit per IP.
+      if (bodyText.length > 60000) return jsonResponse({ error: 'request too large' }, 413);
+      try {
+        const clampObj = JSON.parse(bodyText);
+        clampObj.model = 'claude-sonnet-4-6';
+        const mt = Number(clampObj.max_tokens) || 600;
+        clampObj.max_tokens = Math.min(Math.max(mt, 1), 1500);
+        clampObj.stream = false;
+        bodyText = JSON.stringify(clampObj);
+      } catch (_) { return jsonResponse({ error: 'invalid JSON' }, 400); }
+      try {
+        if (env.DOSSIERS) {
+          const ipRL = request.headers.get('CF-Connecting-IP') || 'unknown';
+          const bucketRL = Math.floor(Date.now() / 600000);
+          const rlKey = 'rl:envoy:' + ipRL + ':' + bucketRL;
+          const nRL = parseInt(await env.DOSSIERS.get(rlKey) || '0', 10) + 1;
+          if (nRL > 40) return jsonResponse({ error: 'rate limit — try again in a few minutes' }, 429);
+          await env.DOSSIERS.put(rlKey, String(nRL), { expirationTtl: 1200 });
+        }
+      } catch(_) {}
+
       // RAG: if VECTORIZE and AI are bound, embed the last user message
       // and inject the top matching chunks into the system prompt
       if (env.VECTORIZE && env.AI) {
@@ -426,6 +402,7 @@ export default {
       if (request.method !== 'POST') {
         return new Response('Method not allowed', { status: 405 });
       }
+      if (!(await isAdmin())) return adminDenied(); // v79a: RAG index writes were public — poisonable
       if (!env.VECTORIZE || !env.AI) {
         return jsonResponse({ error: 'VECTORIZE or AI binding not configured' }, 500);
       }
@@ -475,6 +452,7 @@ export default {
 
     // ── /api/index DELETE — remove a slug's vectors ───────────────
     if (url.pathname === '/api/index' && request.method === 'DELETE') {
+      if (!(await isAdmin())) return adminDenied(); // v79a
       if (!env.VECTORIZE) {
         return jsonResponse({ error: 'VECTORIZE binding not configured' }, 500);
       }
@@ -562,6 +540,8 @@ export default {
 
       // POST { slug, itinerary } → saves and returns { ok, slug, length }
       if (request.method === 'POST') {
+      if (!(await isAdmin())) return adminDenied(); // v79a: itineraries shown to guests were publicly writable
+
         try {
           const data = await request.json();
           if (!data.slug || typeof data.slug !== 'string') {
@@ -1998,6 +1978,12 @@ export default {
       // against Clerk session, but for now trust the param consistent with
       // existing patterns elsewhere in this file.
       const guestId = url.searchParams.get('guestId');
+      // v79a SECURITY: only the member themself (verified Clerk uid) or an
+      // admin may read this record.
+      {
+        const uidC = await getRequesterUserId();
+        if (uidC !== guestId && !(await isAdmin())) return jsonResponse({ error: 'not authorised' }, 403);
+      }
       if (!guestId) return jsonResponse({ error: 'guestId required' }, 400);
       if (request.method !== 'GET') return jsonResponse({ error: 'method not allowed' }, 405);
       const state = await creditsLoadLedger(env, guestId);
@@ -2164,6 +2150,12 @@ export default {
       if (!env.DOSSIERS) return jsonResponse({ error: 'KV not bound' }, 500);
       if (request.method !== 'GET') return jsonResponse({ error: 'method not allowed' }, 405);
       const guestId = url.searchParams.get('guestId');
+      // v79a SECURITY: only the member themself (verified Clerk uid) or an
+      // admin may read this record.
+      {
+        const uidC = await getRequesterUserId();
+        if (uidC !== guestId && !(await isAdmin())) return jsonResponse({ error: 'not authorised' }, 403);
+      }
       if (!guestId) return jsonResponse({ error: 'guestId required' }, 400);
       const member = await fmLoadMember(env, guestId);
       if (!member || !member.foundingMember || member.foundingMember.status === 'voided') {
@@ -2694,6 +2686,9 @@ View in admin: https://thebearing.io/admin-bookings.html
       let unread = 0;
       let loopUnread = 0; // v74b: separate count of conversations with active-loop unread for THIS role
       if (role === 'admin') {
+        // v79a: admin counters only for verified admins; others get zeros
+        // (graceful for badge pollers, no information disclosed).
+        if (!(await isAdmin())) return jsonResponse({ unread: 0, loopUnread: 0 });
         unread = counter.admin || 0;
         loopUnread = counter.adminLoop || 0;
       } else if (role === 'guest') {
@@ -4014,6 +4009,12 @@ View in admin: https://thebearing.io/admin-bookings.html
         if (!slug || typeof slug !== 'string') {
           return jsonResponse({ error: 'slug required' }, 400);
         }
+        // v79a SECURITY: notification prefs were publicly writable per slug.
+        {
+          const uidPN = await getRequesterUserId();
+          const okPN = (await isAdmin()) || (uidPN && await isPartnerOf(slug, uidPN));
+          if (!okPN) return jsonResponse({ error: 'not authorised' }, 403);
+        }
         if (slug.startsWith('__') || slug.indexOf(':') !== -1) {
           return jsonResponse({ error: 'invalid slug' }, 400);
         }
@@ -4554,8 +4555,38 @@ View in admin: https://thebearing.io/admin-bookings.html
     // why local `node -c` checks all passed). Added back here.
     if (url.pathname === '/api/inbound-email') {
       if (request.method !== 'POST') return jsonResponse({ error: 'POST only' }, 405);
+      const rawInbound = await request.text();
+      // v79a SECURITY: verify Resend's svix signature when a secret is
+      // configured. Without this check anyone could POST forged "inbound
+      // emails" that inject messages into guest conversations and advance
+      // partnership stages. Until RESEND_INBOUND_WEBHOOK_SECRET is set in
+      // Cloudflare, unsigned payloads are still accepted (logged loudly).
+      const inboundSecret = env.RESEND_INBOUND_WEBHOOK_SECRET || env.INBOUND_WEBHOOK_SECRET;
+      if (inboundSecret) {
+        let okSig = false;
+        try {
+          const svixId = request.headers.get('svix-id');
+          const svixTimestamp = request.headers.get('svix-timestamp');
+          const svixSignature = request.headers.get('svix-signature');
+          if (svixId && svixTimestamp && svixSignature &&
+              Math.abs(Date.now() / 1000 - parseInt(svixTimestamp)) <= 300) {
+            const signedContent = svixId + '.' + svixTimestamp + '.' + rawInbound;
+            const secretBytes = Uint8Array.from(atob(inboundSecret.replace('whsec_', '')), c => c.charCodeAt(0));
+            const key = await crypto.subtle.importKey('raw', secretBytes, { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']);
+            const sigs = svixSignature.split(' ').map(x => x.split(',')[1]).filter(Boolean);
+            const msgBytes = new TextEncoder().encode(signedContent);
+            for (const sig of sigs) {
+              const sigBytes = Uint8Array.from(atob(sig), c => c.charCodeAt(0));
+              if (await crypto.subtle.verify('HMAC', key, sigBytes, msgBytes)) { okSig = true; break; }
+            }
+          }
+        } catch (e) { console.error('[Inbound] signature verify error:', e && e.message); }
+        if (!okSig) return jsonResponse({ error: 'invalid signature' }, 401);
+      } else {
+        console.warn('[Inbound] no RESEND_INBOUND_WEBHOOK_SECRET set — accepting UNVERIFIED inbound webhook. Add the signing secret in Cloudflare to lock this down.');
+      }
       let body;
-      try { body = await request.json(); }
+      try { body = JSON.parse(rawInbound); }
       catch(e) { return jsonResponse({ error: 'invalid JSON' }, 400); }
 
       // Log full payload for debugging (visible in Cloudflare Worker logs)
@@ -4958,13 +4989,26 @@ View in admin: https://thebearing.io/admin-bookings.html
     // ── /api/members ──────────────────────────────────────────────
     if (url.pathname === '/api/members') {
       if (!env.DOSSIERS) return jsonResponse({ error: 'KV not bound' }, 500);
+      // v79a SECURITY: was fully unauthenticated — GET listed every member
+      // (name, email, notes, LTV), POST/DELETE wrote them. Now: the list,
+      // POST and DELETE are admin-only; a single record is readable by the
+      // member themself, an admin, or a verified partner (guest name/avatar
+      // in their inbox — pp-conversations passes &slug=).
+      const membersAdmin = await isAdmin();
       if (request.method === 'GET') {
         const id = url.searchParams.get('id');
         if (id) {
+          if (!membersAdmin) {
+            const uidM = await getRequesterUserId();
+            const slugM = url.searchParams.get('slug') || '';
+            const partnerOk = !!uidM && !!slugM && await isPartnerOf(slugM, uidM);
+            if (!(uidM === id || partnerOk)) return jsonResponse({ error: 'not authorised' }, 403);
+          }
           const raw = await env.DOSSIERS.get('member:' + id);
           const data = raw ? JSON.parse(raw) : null;
           return jsonResponse({ id, data, exists: !!data });
         }
+        if (!membersAdmin) return adminDenied();
         const rawIndex = await env.DOSSIERS.get('__members_index');
         const ids = rawIndex ? JSON.parse(rawIndex) : [];
         const members = await Promise.all(ids.map(async (uid) => {
@@ -4974,6 +5018,7 @@ View in admin: https://thebearing.io/admin-bookings.html
         return jsonResponse({ members: members.filter(Boolean) });
       }
       if (request.method === 'POST') {
+        if (!membersAdmin) return adminDenied();
         let body;
         try { body = await request.json(); } catch (e) { return jsonResponse({ error: 'invalid JSON' }, 400); }
         if (!body.id) return jsonResponse({ error: 'id required' }, 400);
@@ -5006,6 +5051,7 @@ View in admin: https://thebearing.io/admin-bookings.html
         return jsonResponse({ ok: true, member });
       }
       if (request.method === 'DELETE') {
+        if (!membersAdmin) return adminDenied();
         const id = url.searchParams.get('id');
         if (!id) return jsonResponse({ error: 'id required' }, 400);
         await env.DOSSIERS.delete('member:' + id);
@@ -5051,23 +5097,16 @@ View in admin: https://thebearing.io/admin-bookings.html
       return jsonResponse({ ok: true });
     }
 
-    // ── /api/settings/allowlist-public ─────────────────────────────
-    // Returns the merged admin allowlist (baseline + KV extras) WITHOUT auth.
-    // This is read by assets/admin-gate.js on every admin page load so the
-    // client gate can authorize additional admins added via the settings UI.
-    // No sensitive data: emails are admin login addresses, not customer data.
+    // ── /api/admin/check ── am-I-an-admin for the client gate (v79a) ──
+    if (url.pathname === '/api/admin/check') {
+      return jsonResponse({ admin: await isAdmin() });
+    }
+
+    // ── /api/settings/allowlist-public ── RETIRED (v79a security) ──
+    // It published the full admin allowlist to anyone. admin-gate.js now asks
+    // /api/admin/check instead.
     if (url.pathname === '/api/settings/allowlist-public') {
-      if (request.method !== 'GET') {
-        return jsonResponse({ error: 'GET only' }, 405);
-      }
-      const extras = await loadAllowlistExtras(env);
-      const merged = ADMIN_EMAILS_BASELINE.concat(extras);
-      const seen = {}; const out = [];
-      merged.forEach(function(e) {
-        const lc = String(e || '').toLowerCase().trim();
-        if (lc && !seen[lc]) { seen[lc] = 1; out.push(lc); }
-      });
-      return jsonResponse({ allowlist: out });
+      return jsonResponse({ error: 'gone' }, 410);
     }
 
     // ── /api/settings ──────────────────────────────────────────────
@@ -5551,16 +5590,40 @@ View in admin: https://thebearing.io/admin-bookings.html
       // ?id=X           → single offer
       // ?bookingId=X    → all offers for a booking, oldest first
       if (request.method === 'GET') {
+        // v79a SECURITY: offer ids and booking refs are short and guessable;
+        // offers were readable by anyone. Now: admin, the property's partner,
+        // or the guest the linked booking belongs to (verified Clerk email).
+        const adminO = await isAdmin();
+        const uidO = adminO ? null : await getRequesterUserId();
+        const emailsO = adminO ? [] : await getRequesterEmails();
+        async function bookingAllows(bkRef) {
+          if (adminO) return true;
+          try {
+            const br = await env.DOSSIERS.get('booking:' + bkRef);
+            if (!br) return false;
+            const bk = JSON.parse(br);
+            if (emailsO.length && emailsO.indexOf(String(bk.email || '').toLowerCase().trim()) !== -1) return true;
+            const pslug = bk.slug || bk.propertySlug || '';
+            if (uidO && pslug && await isPartnerOf(pslug, uidO)) return true;
+          } catch(_) {}
+          return false;
+        }
         const id = url.searchParams.get('id');
         if (id) {
           const raw = await env.DOSSIERS.get('offer:' + id);
           if (!raw) return jsonResponse({ id, data: null, exists: false });
-          return jsonResponse({ id, data: JSON.parse(raw), exists: true });
+          const data = JSON.parse(raw);
+          let okO = adminO;
+          if (!okO && uidO && data.propertySlug && await isPartnerOf(data.propertySlug, uidO)) okO = true;
+          if (!okO && data.bookingId) okO = await bookingAllows(data.bookingId);
+          if (!okO) return jsonResponse({ error: 'not authorised' }, 403);
+          return jsonResponse({ id, data, exists: true });
         }
         const bookingId = url.searchParams.get('bookingId');
         if (!bookingId) {
           return jsonResponse({ error: 'id or bookingId required' }, 400);
         }
+        if (!(await bookingAllows(bookingId))) return jsonResponse({ error: 'not authorised' }, 403);
         const idxRaw = await env.DOSSIERS.get('__offers_by_booking:' + bookingId);
         const ids = idxRaw ? JSON.parse(idxRaw) : [];
         const offers = await Promise.all(ids.map(async (oid) => {
