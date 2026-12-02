@@ -1704,16 +1704,20 @@
 
 <script>
   /* ══ SITE GLOBALS ══ */
+  // v78h: wishlist persists in localStorage so saved.html can render it.
   let wishlist = [];
+  try { wishlist = JSON.parse(localStorage.getItem('tb_wishlist')||'[]'); } catch(e) { wishlist = []; }
+  function persistWish(){ try{ localStorage.setItem('tb_wishlist', JSON.stringify(wishlist)); }catch(e){} }
 
   /* sticky advisor bar removed */
 
-  function toggleWish(btn,name,loc,thumb){
+  function toggleWish(btn,name,loc,thumb,slug){
     const i=wishlist.findIndex(w=>w.name===name);
-    if(i===-1){wishlist.push({name,loc,thumb});btn.classList.add('saved');toast('Saved to wishlist');}
+    if(i===-1){wishlist.push({name,loc,thumb,slug:slug||''});btn.classList.add('saved');toast('Saved to wishlist');}
     else{wishlist.splice(i,1);btn.classList.remove('saved');toast('Removed from wishlist');}
-    renderWish();updateBadge();
+    persistWish();renderWish();updateBadge();
   }
+  document.addEventListener('DOMContentLoaded', function(){ try{ renderWish(); updateBadge(); }catch(e){} });
   function updateBadge(){const el=document.getElementById('wcount');el.textContent=wishlist.length;el.classList.toggle('show',wishlist.length>0);}
   function renderWish(){
     const el=document.getElementById('wish-list');
@@ -1721,7 +1725,7 @@
     el.innerHTML=wishlist.map((w,i)=>`<div class="w-item"><div class="w-thumb"><img src="${w.thumb}" alt="${w.name}" style="width:100%;height:100%;object-fit:cover;"></div><div class="w-info"><div class="w-name">${w.name}</div><div class="w-loc">${w.loc}</div></div><button class="w-del" onclick="removeWish(${i})"><svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor"><use href="#ico-close"/></svg></button></div>`).join('');
   }
   function removeWish(i){
-    const{name}=wishlist[i];wishlist.splice(i,1);
+    const{name}=wishlist[i];wishlist.splice(i,1);persistWish();
     document.querySelectorAll('.prop-heart.saved').forEach(btn=>{if(btn.getAttribute('onclick').includes(name)){btn.classList.remove('saved');}});
     renderWish();updateBadge();
   }
@@ -2355,7 +2359,7 @@ function submitQuickEnquiry() { closeQuickEnquiry(); } // v76q: fake 'Enquiry se
     bottom.appendChild(nm);
     var heart = document.createElement('button'); heart.className = 'prop-heart';
     heart.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><use href="#ico-heart"/></svg>';
-    heart.addEventListener('click', function(e){ e.stopPropagation(); if (typeof toggleWish==='function') toggleWish(heart, name, loc, hero); });
+    heart.addEventListener('click', function(e){ e.stopPropagation(); if (typeof toggleWish==='function') toggleWish(heart, name, loc, hero, slug); });
     bottom.appendChild(heart); iw.appendChild(bottom); card.appendChild(iw);
 
     var body = document.createElement('div'); body.className = 'prop-body';

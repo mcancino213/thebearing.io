@@ -571,42 +571,11 @@
   <div style="background:#fff;border:1px solid var(--border-hi);border-radius:var(--r-xl);overflow:hidden;">
     <div style="font-size:.6rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--terra);padding:16px 18px 10px;">Upcoming stays</div>
 
-    <!-- Nour El Nil -->
-    <div onclick="window.location='/bookings.html'" style="display:grid;grid-template-columns:110px 1fr;cursor:pointer;border-top:1px solid var(--border);transition:background .15s;" onmouseover="this.style.background='var(--linen)'" onmouseout="this.style.background='transparent'">
-      <div style="position:relative;overflow:hidden;height:90px;">
-        <img src="https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=800&q=80&fit=crop" alt="Nour El Nil" style="width:100%;height:90px;object-fit:cover;object-position:center 40%;display:block;">
-        <div style="position:absolute;inset:0;background:linear-gradient(to right,transparent 50%,rgba(8,6,3,.25) 100%);"></div>
-      </div>
-      <div style="padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between;">
-        <div>
-          <div style="font-size:.58rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--terra);margin-bottom:3px;">River Cruise · Egypt</div>
-          <div style="font-size:.86rem;font-weight:600;color:var(--ink);font-family:'Instrument Serif',serif;">Nour El Nil · Najafa</div>
-          <div style="font-size:.7rem;color:var(--stone);margin-top:2px;">Oct 15–21, 2025 · Esna → Aswan</div>
-        </div>
-        <div style="display:flex;align-items:center;justify-content:space-between;">
-          <span style="font-size:.62rem;font-weight:600;color:var(--moss);display:flex;align-items:center;gap:4px;"><svg viewBox="0 0 8 8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" width="7" height="7"><polyline points="1,4 3,6 7,2"/></svg>Confirmed</span>
-          <span style="font-size:.68rem;color:var(--stone);">6 nights</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Al Moudira -->
-    <div onclick="window.location='/bookings.html'" style="display:grid;grid-template-columns:110px 1fr;cursor:pointer;border-top:1px solid var(--border);transition:background .15s;" onmouseover="this.style.background='var(--linen)'" onmouseout="this.style.background='transparent'">
-      <div style="position:relative;overflow:hidden;height:90px;">
-        <img src="https://images.unsplash.com/photo-1523592121529-f6dde35f079e?w=300&q=80&fit=crop" alt="Al Moudira" style="width:100%;height:90px;object-fit:cover;object-position:center 33%;display:block;">
-        <div style="position:absolute;inset:0;background:linear-gradient(to right,transparent 50%,rgba(8,6,3,.25) 100%);"></div>
-      </div>
-      <div style="padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between;">
-        <div>
-          <div style="font-size:.58rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--terra);margin-bottom:3px;">Palace Hotel · Egypt</div>
-          <div style="font-size:.86rem;font-weight:600;color:var(--ink);font-family:'Instrument Serif',serif;">Al Moudira</div>
-          <div style="font-size:.7rem;color:var(--stone);margin-top:2px;">Oct 21–24, 2025 · West Bank, Luxor</div>
-        </div>
-        <div style="display:flex;align-items:center;justify-content:space-between;">
-          <span style="font-size:.62rem;font-weight:600;color:var(--moss);display:flex;align-items:center;gap:4px;"><svg viewBox="0 0 8 8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" width="7" height="7"><polyline points="1,4 3,6 7,2"/></svg>Confirmed</span>
-          <span style="font-size:.68rem;color:var(--stone);">3 nights</span>
-        </div>
-      </div>
+    <!-- v78h: live bookings for the signed-in member — the two hardcoded
+         demo rows (fake Oct-2025 NEN + Al Moudira stays, Unsplash thumbs)
+         are gone. Renders from /api/booking?email= after Clerk resolves. -->
+    <div id="ma-upcoming">
+      <div style="padding:26px 18px;border-top:1px solid var(--border);font-size:.78rem;color:var(--stone);">Loading your stays…</div>
     </div>
 
     <div style="padding:12px 18px;border-top:1px solid var(--border);">
@@ -638,7 +607,7 @@
   </div>
   <div style="flex:1;">
     <div style="font-size:.82rem;font-weight:600;color:var(--ink);margin-bottom:2px;">The Envoy is ready</div>
-    <div style="font-size:.75rem;color:var(--stone);">Ask anything about your upcoming Nile trip — packing, temples, timing, what to eat.</div>
+    <div style="font-size:.75rem;color:var(--stone);">Ask anything about your next trip — where to go, when to travel, what to expect.</div>
   </div>
   <button onclick="openEnvoy()" style="padding:9px 18px;background:var(--ink);color:#fff;border:none;border-radius:100px;font-family:'Geist',sans-serif;font-size:.78rem;font-weight:600;cursor:pointer;white-space:nowrap;">Ask now</button>
 </div>
@@ -742,7 +711,7 @@ var ciHistory = ciLoadHistory();
 
 
 var CI_PROPERTIES = {
-  'nour el nil':        { slug:'nour-el-nil',         label:'Nour El Nil',         loc:'Nile River Cruise · Egypt',       rating:5, img:'https://images.unsplash.com/photo-1528360983277-13d401cdc186?w=600&q=80&fit=crop' },
+  'nour el nil':        { slug:'nour-el-nil',         label:'Nour El Nil',         loc:'Nile River Cruise · Egypt',       rating:5, img:'https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/58ae7ab2-bbea-4c1b-7d1d-0a77c42c3000/public' },
 };
 function ciDetectProperties(text) {
   var lower = text.toLowerCase(), found = [], seen = {};
@@ -974,6 +943,8 @@ window.addEventListener('load', async function() {
 
   clearTimeout(window.__bearingAuthTimeout);
   var user = window.Clerk.user;
+  if (user) loadUpcomingStays(user);
+
 
   if (user) {
     // Reveal the dashboard only once we have a real signed-in user
@@ -1106,5 +1077,60 @@ window.addEventListener('load', async function() {
 <script src="/assets/customer-sidebar-badges.js"></script>
 <script src="/assets/account-sidebar.js"></script>
 <script src="/assets/bearing.js"></script>
+
+<script>
+// v78h: real "Upcoming stays" card. Confirmed + offer/pending bookings for
+// this member, soonest arrival first, max 3 rows; property thumb + location
+// pulled from the live record.
+function loadUpcomingStays(user){
+  var box=document.getElementById('ma-upcoming'); if(!box) return;
+  var email=user && user.primaryEmailAddress ? user.primaryEmailAddress.emailAddress : '';
+  function empty(msg){ box.innerHTML='<div style="padding:26px 18px;border-top:1px solid var(--border);font-size:.78rem;color:var(--stone);line-height:1.6;">'+msg+'</div>'; }
+  if(!email){ empty('No email on your account yet.'); return; }
+  fetch('/api/booking?email='+encodeURIComponent(email),{cache:'no-store'})
+    .then(function(r){ return r.ok? r.json() : Promise.reject(r.status); })
+    .then(function(data){
+      var bs=(data&&data.bookings)||[];
+      var today=new Date().toISOString().slice(0,10);
+      bs=bs.filter(function(b){ return String(b.status||'')!=='cancelled' && (b.departure||b.arrival||'9999')>=today; })
+           .sort(function(a,b){ return String(a.arrival||'').localeCompare(String(b.arrival||'')); })
+           .slice(0,3);
+      if(!bs.length){ empty('No stays on the horizon yet — <a href="/search.html" style="color:var(--terra);font-weight:600;text-decoration:none;">the collection is waiting →</a>'); return; }
+      box.innerHTML='';
+      bs.forEach(function(b){
+        var row=document.createElement('div');
+        row.style.cssText='display:grid;grid-template-columns:110px 1fr;cursor:pointer;border-top:1px solid var(--border);transition:background .15s;';
+        row.onmouseover=function(){ this.style.background='var(--linen)'; };
+        row.onmouseout=function(){ this.style.background='transparent'; };
+        row.onclick=function(){ window.location='/bookings.html'; };
+        function fd(d){ try{ return new Date(d+'T00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});}catch(e){ return d||''; } }
+        var nights='';
+        try{ var n=Math.round((new Date(b.departure)-new Date(b.arrival))/86400000); if(n>0) nights=n+' night'+(n>1?'s':''); }catch(e){}
+        var st=String(b.status||'pending');
+        var conf=(st==='confirmed');
+        var stLbl=conf?'Confirmed':(st==='offer_sent'?'Offer received':'Enquiry sent');
+        var stCol=conf?'var(--moss)':'var(--terra)';
+        row.innerHTML=
+          '<div style="position:relative;overflow:hidden;height:90px;background:var(--linen);"><img data-slug style="width:100%;height:90px;object-fit:cover;display:block;"></div>'+
+          '<div style="padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between;">'+
+            '<div><div style="font-size:.86rem;font-weight:600;color:var(--ink);font-family:\'Instrument Serif\',serif;">'+(b.property||'')+'</div>'+
+            '<div style="font-size:.7rem;color:var(--stone);margin-top:2px;">'+fd(b.arrival)+(b.departure?' – '+fd(b.departure):'')+(b.room?' · '+b.room:'')+'</div></div>'+
+            '<div style="display:flex;align-items:center;justify-content:space-between;">'+
+              '<span style="font-size:.62rem;font-weight:600;color:'+stCol+';">'+stLbl+'</span>'+
+              '<span style="font-size:.68rem;color:var(--stone);">'+nights+'</span>'+
+            '</div></div>';
+        box.appendChild(row);
+        if(b.slug){
+          fetch('/api/property?slug='+encodeURIComponent(b.slug)).then(function(r){return r.json();}).then(function(pr){
+            var h=pr&&pr.data&&pr.data.photos&&pr.data.photos.hero&&pr.data.photos.hero[0];
+            var url=h&&(h.url||h); var img=row.querySelector('img[data-slug]');
+            if(url&&img) img.src=url;
+          }).catch(function(){});
+        }
+      });
+    })
+    .catch(function(){ empty('Could not load your stays — please refresh.'); });
+}
+</script>
 </body>
 </html>
