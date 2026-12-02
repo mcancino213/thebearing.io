@@ -1649,7 +1649,7 @@ function renderProperty(p,slug){
   var reviewKicker = document.querySelector('#step-2 .inq-kicker');
   if(reviewKicker && propLabel) reviewKicker.textContent = propLabel;
   if(r.rating){
-    setText('prop-stars','★'.repeat(Math.round(r.rating)));
+    setText('prop-stars','★'.repeat(Math.max(1,Math.floor(parseFloat(r.rating)||0))));
     setText('prop-rating-val',r.rating);
     setText('prop-reviews-val','· '+(r.reviews||'')+' reviews'+((r.verified===true||r.verified==='true')?' · The Bearing Verified':''));
     show('prop-rating');
