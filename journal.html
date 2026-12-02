@@ -996,6 +996,7 @@ body.ci-open{margin-right:clamp(320px,25vw,480px);}.ci-fab.drawer-open{right:cal
     <p style="font-size:.85rem;color:var(--stone);">Written by the people who've been — and a few who live there.</p>
   </div>
 
+  <div id="jour-static">
   <div class="jour-hero-card" onclick="toast('Article coming soon')">
     <img src="https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/84be3da4-a0ed-488b-72d2-1a6e9e59ae00/public" alt="Featured">
     <div class="jour-hero-grad"></div>
@@ -1039,6 +1040,7 @@ body.ci-open{margin-right:clamp(320px,25vw,480px);}.ci-fab.drawer-open{right:cal
     <div class="jour-meta">7 min read · Tanzania</div>
   </div>
 </div></div>
+  </div><!-- /jour-static -->
 </div><footer style="background:var(--ink);padding:48px 20px 40px;margin-top:60px;">
   <div style="max-width:900px;margin:0 auto;">
     <div style="font-family:'Instrument Serif',serif;font-size:1.4rem;color:#fff;margin-bottom:4px;">The Bearing<span style="color:var(--terra);font-family:'Geist',sans-serif;font-size:.9em;">.io</span></div>
@@ -1386,4 +1388,46 @@ function submitAccount(){
 }
 </script>
 <script src="/assets/bearing.js"></script>
+
+<script>
+// v78i: live Journal. Published articles from /api/journal replace the
+// static "coming soon" teasers; with none published the teasers stand.
+(function(){
+  fetch('/api/journal').then(function(r){return r.json();}).then(function(res){
+    var arts=(res&&res.articles)||[];
+    if(!arts.length) return;
+    var stat=document.getElementById('jour-static');
+    if(!stat) return;
+    var frag=document.createDocumentFragment();
+    function esc(s){var d=document.createElement('div');d.textContent=String(s||'');return d.innerHTML;}
+    var lead=arts[0];
+    var hero=document.createElement('div');
+    hero.className='jour-hero-card';
+    hero.onclick=function(){window.location='/journal-article.html?slug='+encodeURIComponent(lead.slug);};
+    hero.innerHTML='<img src="'+esc(lead.hero)+'" alt="'+esc(lead.title)+'">'+
+      '<div class="jour-hero-grad"></div>'+
+      '<div class="jour-hero-content">'+
+        '<div style="font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:6px;">'+esc(lead.category||'Featured')+'</div>'+
+        '<div style="font-family:\'Instrument Serif\',serif;font-size:1.7rem;color:#fff;margin-bottom:6px;line-height:1.15;">'+esc(lead.title)+'</div>'+
+        '<div style="font-size:.78rem;color:rgba(255,255,255,.55);">'+esc((lead.read_min?lead.read_min+' min read':''))+(lead.kicker?' · '+esc(lead.kicker):'')+'</div>'+
+      '</div>';
+    frag.appendChild(hero);
+    var grid=document.createElement('div'); grid.className='jour-grid';
+    arts.slice(1).forEach(function(a){
+      var c=document.createElement('div'); c.className='jour-card';
+      c.onclick=function(){window.location='/journal-article.html?slug='+encodeURIComponent(a.slug);};
+      c.innerHTML='<div class="jour-img"><img src="'+esc(a.hero)+'" alt="'+esc(a.title)+'" loading="lazy"></div>'+
+        '<div class="jour-body">'+
+          '<div class="jour-cat">'+esc(a.category||'')+'</div>'+
+          '<div class="jour-title">'+esc(a.title)+'</div>'+
+          '<div class="jour-excerpt">'+esc(a.excerpt||'')+'</div>'+
+          '<div class="jour-meta">'+esc((a.read_min?a.read_min+' min read':''))+(a.kicker?' · '+esc(a.kicker):'')+'</div>'+
+        '</div>';
+      grid.appendChild(c);
+    });
+    if (arts.length>1) frag.appendChild(grid);
+    stat.replaceWith(frag);
+  }).catch(function(){});
+})();
+</script>
 </body></html>

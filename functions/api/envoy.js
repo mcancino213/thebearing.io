@@ -768,6 +768,88 @@ export default {
     // ── /api/property — full property data save/load/delete/list ──
     // Keys: {slug}:property  (JSON string)
     // List index key: __property_index (JSON array of slugs)
+    // ── /api/journal — editorial articles (v78i) ────────────────────────
+    // KV: journal:<slug> holds the full article JSON; __journal_index holds
+    // the ordered slug list (newest first). Public GETs only see published
+    // articles; admins see everything (?all=1 on the list, any status on
+    // single reads). POST/DELETE are admin-gated. Article shape:
+    // { slug, title, kicker, category, hero, excerpt, body, author,
+    //   property_slug, date (YYYY-MM-DD), read_min, status: 'draft'|'published' }
+    if (url.pathname === '/api/journal') {
+      if (!env.DOSSIERS) return jsonResponse({ error: 'KV namespace DOSSIERS not bound' }, 500);
+      const JKEY = (s) => 'journal:' + s;
+
+      if (request.method === 'GET') {
+        const slug = url.searchParams.get('slug');
+        const admin = await isAdmin();
+        if (!slug) {
+          const rawIndex = await env.DOSSIERS.get('__journal_index');
+          let slugs = rawIndex ? JSON.parse(rawIndex) : [];
+          slugs = slugs.filter((s) => typeof s === 'string' && s && !s.startsWith('__'));
+          const rows = await Promise.all(slugs.map(async (s) => {
+            const raw = await env.DOSSIERS.get(JKEY(s));
+            if (!raw) return null;
+            try {
+              const a = JSON.parse(raw);
+              return { slug: s, title: a.title || s, kicker: a.kicker || '', category: a.category || '',
+                       hero: a.hero || '', excerpt: a.excerpt || '', author: a.author || '',
+                       property_slug: a.property_slug || '', date: a.date || '',
+                       read_min: a.read_min || '', status: a.status || 'draft' };
+            } catch (e) { return null; }
+          }));
+          let articles = rows.filter(Boolean);
+          if (!(admin && url.searchParams.get('all') === '1')) {
+            articles = articles.filter((a) => a.status === 'published');
+          }
+          return jsonResponse({ articles });
+        }
+        const raw = await env.DOSSIERS.get(JKEY(slug));
+        let data = null;
+        if (raw) { try { data = JSON.parse(raw); } catch (e) { data = null; } }
+        if (data && data.status !== 'published' && !admin) data = null;
+        return jsonResponse({ slug, data, exists: data !== null });
+      }
+
+      if (request.method === 'POST') {
+        if (!(await isAdmin())) return adminDenied();
+        let body;
+        try { body = await request.json(); }
+        catch (err) { return jsonResponse({ error: 'invalid JSON: ' + err.message }, 400); }
+        const slug = String(body.slug || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        const a = body.article;
+        if (!slug) return jsonResponse({ error: 'slug required' }, 400);
+        if (!a || typeof a !== 'object' || !a.title) return jsonResponse({ error: 'article with title required' }, 400);
+        a.slug = slug;
+        a.status = a.status === 'published' ? 'published' : 'draft';
+        if (!a.date) a.date = new Date().toISOString().slice(0, 10);
+        if (!a.read_min) {
+          const words = String(a.body || '').split(/\s+/).length;
+          a.read_min = Math.max(2, Math.round(words / 220));
+        }
+        a.updated_at = new Date().toISOString();
+        await env.DOSSIERS.put(JKEY(slug), JSON.stringify(a));
+        const rawIndex = await env.DOSSIERS.get('__journal_index');
+        let slugs = rawIndex ? JSON.parse(rawIndex) : [];
+        if (!slugs.includes(slug)) slugs.unshift(slug);
+        await env.DOSSIERS.put('__journal_index', JSON.stringify(slugs));
+        return jsonResponse({ ok: true, slug, status: a.status });
+      }
+
+      if (request.method === 'DELETE') {
+        if (!(await isAdmin())) return adminDenied();
+        const slug = url.searchParams.get('slug');
+        if (!slug) return jsonResponse({ error: 'slug required' }, 400);
+        await env.DOSSIERS.delete(JKEY(slug));
+        const rawIndex = await env.DOSSIERS.get('__journal_index');
+        let slugs = rawIndex ? JSON.parse(rawIndex) : [];
+        slugs = slugs.filter((s) => s !== slug);
+        await env.DOSSIERS.put('__journal_index', JSON.stringify(slugs));
+        return jsonResponse({ ok: true, deleted: slug });
+      }
+
+      return jsonResponse({ error: 'method not allowed' }, 405);
+    }
+
     if (url.pathname === '/api/property') {
       if (!env.DOSSIERS) {
         return jsonResponse({ error: 'KV namespace DOSSIERS not bound' }, 500);

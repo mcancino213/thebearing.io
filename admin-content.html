@@ -224,16 +224,134 @@ window.addEventListener('load', async function() {
 <div class="page-header">
   <div class="page-eyebrow">Journal, collections, and property pages</div>
   <div class="page-title">Content</div>
-  <div class="page-subtitle">Manage editorial content, review queue, and SEO.</div>
+  <div class="page-subtitle">Write, edit and publish Journal articles. Published pieces replace the public teasers immediately.</div>
 </div>
-<div class="card"><div class="card-body" style="padding:60px;text-align:center;">
-  <div class="empty-icon">✦</div>
-  <div class="empty-title" style="font-family:Fraunces,serif;font-size:20px;">Content</div>
-  <div class="empty-desc" style="margin-top:8px;">Manage editorial content, review queue, and SEO.</div>
-  <div style="margin-top:24px;display:flex;gap:10px;justify-content:center;">
-    <a href="admin-dashboard.html" class="btn btn-ghost">← Dashboard</a>
+<div class="card" style="margin-bottom:18px;"><div class="card-body">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+    <div class="card-title">Journal articles</div>
+    <button class="btn" onclick="jNew()" style="background:var(--accent,#b05830);color:#fff;border:none;padding:8px 16px;border-radius:8px;cursor:pointer;font-size:13px;">+ New article</button>
+  </div>
+  <div id="j-list" style="display:flex;flex-direction:column;gap:6px;">
+    <div style="color:var(--text2);font-size:13px;">Loading…</div>
   </div>
 </div></div>
+
+<div class="card" id="j-editor" style="display:none;"><div class="card-body">
+  <div class="card-title" id="j-ed-title" style="margin-bottom:14px;">New article</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+    <div class="field"><label style="font-size:12px;color:var(--text2);display:block;margin-bottom:4px;">Title</label><input id="jf-title" style="width:100%;"></div>
+    <div class="field"><label style="font-size:12px;color:var(--text2);display:block;margin-bottom:4px;">Slug (blank = from title)</label><input id="jf-slug" style="width:100%;"></div>
+    <div class="field"><label style="font-size:12px;color:var(--text2);display:block;margin-bottom:4px;">Category (e.g. Destinations)</label><input id="jf-category" style="width:100%;"></div>
+    <div class="field"><label style="font-size:12px;color:var(--text2);display:block;margin-bottom:4px;">Kicker (e.g. Egypt)</label><input id="jf-kicker" style="width:100%;"></div>
+    <div class="field"><label style="font-size:12px;color:var(--text2);display:block;margin-bottom:4px;">Author</label><input id="jf-author" style="width:100%;"></div>
+    <div class="field"><label style="font-size:12px;color:var(--text2);display:block;margin-bottom:4px;">Related property slug (optional)</label><input id="jf-prop" style="width:100%;" placeholder="e.g. nour-el-nil-x"></div>
+  </div>
+  <div class="field" style="margin-bottom:12px;"><label style="font-size:12px;color:var(--text2);display:block;margin-bottom:4px;">Hero image URL (use Upload in property editor to host on CF Images)</label><input id="jf-hero" style="width:100%;" placeholder="https://imagedelivery.net/…/public"></div>
+  <div class="field" style="margin-bottom:12px;"><label style="font-size:12px;color:var(--text2);display:block;margin-bottom:4px;">Excerpt (one sentence, shown on the Journal grid)</label><input id="jf-excerpt" style="width:100%;"></div>
+  <div class="field" style="margin-bottom:12px;">
+    <label style="font-size:12px;color:var(--text2);display:block;margin-bottom:4px;">Body — blank line between paragraphs · "## " subhead · "&gt; " pull quote · ![caption](image-url) · **bold** · *italic*</label>
+    <textarea id="jf-body" style="width:100%;min-height:340px;font-family:ui-monospace,monospace;font-size:13px;line-height:1.6;"></textarea>
+  </div>
+  <div style="display:flex;gap:10px;align-items:center;">
+    <button class="btn" onclick="jSave('draft')" style="padding:9px 18px;border-radius:8px;cursor:pointer;">Save draft</button>
+    <button class="btn" onclick="jSave('published')" style="background:#2f6b4f;color:#fff;border:none;padding:9px 18px;border-radius:8px;cursor:pointer;">Publish</button>
+    <button class="btn btn-ghost" onclick="document.getElementById('j-editor').style.display='none'" style="padding:9px 14px;cursor:pointer;">Close</button>
+    <a id="j-preview" href="#" target="_blank" style="display:none;font-size:13px;color:var(--accent,#b05830);margin-left:auto;">View live &rarr;</a>
+    <span id="j-status" style="font-size:12px;color:var(--text2);"></span>
+  </div>
+</div></div>
+
+<script>
+// v78i: Journal article manager — list / edit / publish via /api/journal.
+var jEditing = null;
+function jLoad(){
+  fetch('/api/journal?all=1').then(function(r){return r.json();}).then(function(res){
+    var list=document.getElementById('j-list');
+    var arts=(res&&res.articles)||[];
+    if(!arts.length){ list.innerHTML='<div style="color:var(--text2);font-size:13px;">No articles yet. The public Journal shows its “coming soon” teasers until the first publish.</div>'; return; }
+    list.innerHTML='';
+    arts.forEach(function(a){
+      var row=document.createElement('div');
+      row.style.cssText='display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--border,#2a2d33);border-radius:10px;';
+      var dot=document.createElement('span');
+      dot.style.cssText='width:8px;height:8px;border-radius:50%;flex-shrink:0;background:'+(a.status==='published'?'#4ade80':'#f0b429')+';';
+      row.appendChild(dot);
+      var tx=document.createElement('div'); tx.style.cssText='flex:1;min-width:0;';
+      tx.innerHTML='<div style="font-size:14px;font-weight:500;">'+a.title.replace(/[<>&]/g,'')+'</div>'+
+        '<div style="font-size:12px;color:var(--text2);">'+a.slug+' · '+(a.status||'draft')+(a.date?' · '+a.date:'')+'</div>';
+      row.appendChild(tx);
+      var ed=document.createElement('button'); ed.textContent='Edit'; ed.className='btn btn-ghost';
+      ed.style.cssText='cursor:pointer;padding:6px 12px;'; ed.onclick=function(){ jEdit(a.slug); };
+      row.appendChild(ed);
+      var del=document.createElement('button'); del.textContent='Delete'; del.className='btn btn-ghost';
+      del.style.cssText='cursor:pointer;padding:6px 12px;color:#e5484d;';
+      del.onclick=function(){ if(confirm('Delete "'+a.title+'" permanently?')) fetch('/api/journal?slug='+encodeURIComponent(a.slug),{method:'DELETE'}).then(jLoad); };
+      row.appendChild(del);
+      list.appendChild(row);
+    });
+  }).catch(function(){ document.getElementById('j-list').innerHTML='<div style="color:#e5484d;font-size:13px;">Could not load articles.</div>'; });
+}
+function jNew(){
+  jEditing=null;
+  ['jf-title','jf-slug','jf-category','jf-kicker','jf-author','jf-prop','jf-hero','jf-excerpt','jf-body'].forEach(function(id){document.getElementById(id).value='';});
+  document.getElementById('j-ed-title').textContent='New article';
+  document.getElementById('j-preview').style.display='none';
+  document.getElementById('j-status').textContent='';
+  document.getElementById('j-editor').style.display='block';
+  document.getElementById('jf-title').focus();
+}
+function jEdit(slug){
+  fetch('/api/journal?slug='+encodeURIComponent(slug)).then(function(r){return r.json();}).then(function(res){
+    var a=res&&res.data; if(!a){ alert('Could not load '+slug); return; }
+    jEditing=slug;
+    document.getElementById('jf-title').value=a.title||'';
+    document.getElementById('jf-slug').value=a.slug||slug;
+    document.getElementById('jf-category').value=a.category||'';
+    document.getElementById('jf-kicker').value=a.kicker||'';
+    document.getElementById('jf-author').value=a.author||'';
+    document.getElementById('jf-prop').value=a.property_slug||'';
+    document.getElementById('jf-hero').value=a.hero||'';
+    document.getElementById('jf-excerpt').value=a.excerpt||'';
+    document.getElementById('jf-body').value=a.body||'';
+    document.getElementById('j-ed-title').textContent='Editing: '+(a.title||slug);
+    var pv=document.getElementById('j-preview');
+    pv.href='/journal-article.html?slug='+encodeURIComponent(slug);
+    pv.style.display=a.status==='published'?'inline':'none';
+    document.getElementById('j-status').textContent=a.status||'draft';
+    document.getElementById('j-editor').style.display='block';
+  });
+}
+function jSave(status){
+  var slug=document.getElementById('jf-slug').value.trim()||document.getElementById('jf-title').value;
+  var article={
+    title:document.getElementById('jf-title').value.trim(),
+    category:document.getElementById('jf-category').value.trim(),
+    kicker:document.getElementById('jf-kicker').value.trim(),
+    author:document.getElementById('jf-author').value.trim(),
+    property_slug:document.getElementById('jf-prop').value.trim(),
+    hero:document.getElementById('jf-hero').value.trim(),
+    excerpt:document.getElementById('jf-excerpt').value.trim(),
+    body:document.getElementById('jf-body').value,
+    status:status
+  };
+  if(!article.title){ alert('Title required'); return; }
+  document.getElementById('j-status').textContent='Saving…';
+  fetch('/api/journal',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({slug:slug,article:article})})
+    .then(function(r){return r.json();})
+    .then(function(res){
+      if(res&&res.ok){
+        document.getElementById('j-status').textContent=(status==='published'?'Published ✓':'Draft saved ✓');
+        var pv=document.getElementById('j-preview');
+        pv.href='/journal-article.html?slug='+encodeURIComponent(res.slug);
+        pv.style.display=status==='published'?'inline':'none';
+        jEditing=res.slug; document.getElementById('jf-slug').value=res.slug;
+        jLoad();
+      } else { document.getElementById('j-status').textContent='Save failed: '+((res&&res.error)||'unknown'); }
+    })
+    .catch(function(e){ document.getElementById('j-status').textContent='Save failed: '+e; });
+}
+jLoad();
+</script>
 </div>
 </div>
 </div>
