@@ -1394,10 +1394,14 @@ function ciAddMsg(text, type) {
   div.className = 'ci-msg ' + type;
   text.split('\n').filter(function(p){ return p.trim(); }).forEach(function(p, i) {
     var el = document.createElement('p');
-    // v78g: minimal markdown — **bold** from the model renders as <strong>
+    // v78u: minimal markdown — **bold** and *italic* from the model render
+    // as <strong>/<em> instead of literal asterisks. DOM-safe (textContent only).
     p.trim().split(/\*\*/).forEach(function(seg, si){
       if (si % 2 === 1){ var b = document.createElement('strong'); b.textContent = seg; el.appendChild(b); }
-      else if (seg) el.appendChild(document.createTextNode(seg));
+      else if (seg) seg.split(/\*/).forEach(function(s2, s2i){
+        if (s2i % 2 === 1 && s2){ var em = document.createElement('em'); em.textContent = s2; el.appendChild(em); }
+        else if (s2) el.appendChild(document.createTextNode(s2));
+      });
     });
     if (i > 0) el.style.marginTop = '5px';
     div.appendChild(el);
