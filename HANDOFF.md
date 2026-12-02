@@ -638,3 +638,7 @@ id = "aa0c885871474266966e50f0676dd019"
 
 ---
 *Update this file every time a new build is pushed to GitHub.*
+
+## v78p (2026-12-02)
+- assets/version.js: build-version badge, bottom-left on EVERY page (admin/partner/customer). RULE: bump TB_VERSION in assets/version.js in the same commit as any site change.
+- v78m admin-bookings universal detail drawer; v78n search auto-Envoy + split sections + refine + uniform cards; v78o stripe decline button reset + intelligent Similar journeys.
