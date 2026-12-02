@@ -504,7 +504,7 @@ function openBookingDetail(bookingRef) {
   var LBL = 'font-size:.58rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#9a8e80;margin-bottom:4px;';
 
   var status = b.status || 'pending';
-  var statusLabel = status.charAt(0).toUpperCase() + status.slice(1);
+  var statusLabel = (status.charAt(0).toUpperCase() + status.slice(1)).replace(/_/g, ' ');
   var statusColor = status === 'confirmed' ? '#3a7055' : status === 'cancelled' ? '#b03030' : '#9a7230';
 
   var hasSnapshot = (typeof b.confirmed_total_amount === 'number' && b.confirmed_total_amount > 0);
@@ -664,7 +664,7 @@ function openBookingDetail(bookingRef) {
         return '<div style="background:#fff;border:1px solid #e5e0d8;border-radius:10px;padding:12px 14px;margin-bottom:8px;">' +
           '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
             '<span style="font-family:\'JetBrains Mono\',monospace;font-size:.72rem;color:#1e1810;">' + escapeHtml(o.id || '') + '</span>' +
-            '<span style="font-size:.6rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:' + oc + ';border:1px solid currentColor;border-radius:99px;padding:2px 8px;">' + escapeHtml(o.status || 'draft') + '</span>' +
+            '<span style="font-size:.6rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:' + oc + ';border:1px solid currentColor;border-radius:99px;padding:2px 8px;">' + escapeHtml(String(o.status || 'draft').replace(/_/g, ' ')) + '</span>' +
             '<span style="margin-left:auto;font-family:\'Instrument Serif\',Georgia,serif;font-size:1.05rem;color:#1e1810;">' + money(o.total_amount || 0) + '</span>' +
           '</div>' +
           '<div style="font-size:.76rem;color:#9a8e80;margin-top:6px;">' +
