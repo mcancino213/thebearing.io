@@ -2361,6 +2361,38 @@ function submitQuickEnquiry() { closeQuickEnquiry(); } // v76q: fake 'Enquiry se
   }
 
   // ── load + render ──
+  // v78d: show both dynamic modules immediately with fixed-size skeletons.
+  // iOS Safari has no scroll anchoring: when these sections used to appear
+  // seconds after load, everything below the viewport lurched while the
+  // reader was mid-scroll ("the page bounces around"). Reserving the space
+  // up front means the later swap changes nothing above the fold line.
+  (function(){
+    var cm = document.getElementById('cruises-module'); if (cm) cm.style.display = '';
+    var hm = document.getElementById('hotels-module'); if (hm) hm.style.display = '';
+    var cWrap = document.getElementById('home-cruise-cards');
+    if (cWrap && !cWrap.children.length){
+      for (var i=0;i<3;i++){
+        var sk = document.createElement('div');
+        sk.className = 'cruise-card tb-skel';
+        sk.style.cssText = 'background:linear-gradient(110deg,#2a2217 40%,#352b1d 50%,#2a2217 60%);background-size:200% 100%;animation:tbSkel 1.4s linear infinite;';
+        cWrap.appendChild(sk);
+      }
+    }
+    var hWrap = document.getElementById('home-hotel-cards');
+    if (hWrap && !hWrap.children.length){
+      for (var j=0;j<2;j++){
+        var hk = document.createElement('div');
+        hk.className = 'prop-card tb-skel';
+        hk.style.cssText = 'height:360px;background:linear-gradient(110deg,#efe9df 40%,#f7f3ea 50%,#efe9df 60%);background-size:200% 100%;animation:tbSkel 1.4s linear infinite;border:1px solid var(--border);';
+        hWrap.appendChild(hk);
+      }
+    }
+    if (!document.getElementById('tb-skel-kf')){
+      var st = document.createElement('style'); st.id='tb-skel-kf';
+      st.textContent='@keyframes tbSkel{from{background-position:200% 0}to{background-position:-200% 0}}';
+      document.head.appendChild(st);
+    }
+  })();
   fetch('/api/property').then(function(r){ return r.json(); }).then(function(d){
     var slugs = (d.slugs || []).filter(function(s){ return s.indexOf('__') !== 0; });
     return Promise.all(slugs.map(function(s){
@@ -2379,22 +2411,28 @@ function submitQuickEnquiry() { closeQuickEnquiry(); } // v76q: fake 'Enquiry se
       return (a.slug === 'nour-el-nil-x' ? -1 : 0) - (b.slug === 'nour-el-nil-x' ? -1 : 0);
     });
 
-    if (cruises.length >= MIN_TO_SHOW){
-      var cWrap = document.getElementById('home-cruise-cards');
-      if (cWrap){
+    var cWrap = document.getElementById('home-cruise-cards');
+    if (cWrap){
+      if (cruises.length >= MIN_TO_SHOW){
+        cWrap.innerHTML = '';
         cruises.forEach(function(r){ cWrap.appendChild(cruiseCard(r.slug, r.p)); });
-        var cm = document.getElementById('cruises-module'); if (cm) cm.style.display = '';
+      } else {
+        var cm2 = document.getElementById('cruises-module'); if (cm2) cm2.style.display = 'none';
       }
     }
-    if (hotels.length >= MIN_TO_SHOW){
-      var hWrap = document.getElementById('home-hotel-cards');
-      if (hWrap){
+    var hWrap = document.getElementById('home-hotel-cards');
+    if (hWrap){
+      if (hotels.length >= MIN_TO_SHOW){
+        hWrap.innerHTML = '';
         hotels.forEach(function(r){ hWrap.appendChild(hotelCard(r.slug, r.p)); });
-        var hm = document.getElementById('hotels-module'); if (hm) hm.style.display = '';
+      } else {
+        var hm2 = document.getElementById('hotels-module'); if (hm2) hm2.style.display = 'none';
       }
     }
   }).catch(function(e){
-    // KV unreachable → sections simply stay hidden. No fake fallback.
+    // KV unreachable → pull the skeletons back down. No fake fallback.
+    var cm3 = document.getElementById('cruises-module'); if (cm3) cm3.style.display = 'none';
+    var hm3 = document.getElementById('hotels-module'); if (hm3) hm3.style.display = 'none';
     console.log('[home] property load failed:', e && e.message);
   });
 })();
