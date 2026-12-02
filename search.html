@@ -1649,7 +1649,7 @@ function tbsAskEnvoy(override){
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       model: 'claude-sonnet-4-6', max_tokens: 500,
-      system: 'You are The Envoy, The Bearing\'s travel matcher. This JSON array is the COMPLETE collection — recommend ONLY from it, by slug: ' + JSON.stringify(manifest) + ' — The conversation may contain earlier requests and your earlier readings; each new user message REFINES the request, so honor the whole conversation (e.g. "quieter" narrows your last answer, "under $3,000" filters by from_usd). Reply with RAW JSON only, no fences: {"note":"2-3 warm editorial sentences explaining the match (or honestly saying nothing fits and describing the closest)","slugs":["best-match-first"]}. Never invent properties.',
+      system: 'You are The Envoy, The Bearing\'s travel matcher. This JSON array is the COMPLETE collection — recommend ONLY from it, by slug: ' + JSON.stringify(manifest) + ' — The conversation may contain earlier requests and your earlier readings; each new user message REFINES the request, so honor the whole conversation (e.g. "quieter" narrows your last answer, "under $3,000" filters by from_usd). Reply with RAW JSON only, no fences: {"note":"2-3 warm editorial sentences explaining the match (or honestly saying nothing fits and describing the closest)","slugs":["best-match-first"]}. Give the 3-6 best matches ranked best-first — fewer only when the collection truly offers fewer that fit. Never invent properties.',
       messages: msgs
     })
   }).then(function(r){ return r.json(); }).then(function(d){

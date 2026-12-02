@@ -1527,12 +1527,13 @@ async function loadSimilar(p, currentSlug){
       var photo = (q.photos&&q.photos.hero&&q.photos.hero[0]&&q.photos.hero[0].url) || '';
       var region = (q.render&&q.render.location_line) || q.region || q.country || '';
       var price = x.price ? ('From $'+x.price.toLocaleString()) : 'Price on request';
+      var dispName = (slug==='nour-el-nil-x') ? 'Nour El Nil' : (q.name||'');
       var href = (slug==='nour-el-nil-x') ? '/nour-el-nil.html' : '/property.html?slug='+encodeURIComponent(slug);
       return '<div class="sim-card" onclick="window.location=\''+href+'\'">'
         +(photo?'<div class="sim-img"><img src="'+esc(photo)+'" alt="'+esc(q.name||'')+'" loading="lazy"></div>':'<div class="sim-img"></div>')
         +'<div class="sim-body">'
         +'<div class="sim-region">'+esc(region)+'</div>'
-        +'<div class="sim-name">'+esc(q.name||'')+'</div>'
+        +'<div class="sim-name">'+esc(dispName)+'</div>'
         +'<div class="sim-price"><strong>'+esc(price)+'</strong></div>'
         +'</div></div>';
     }).join('');
