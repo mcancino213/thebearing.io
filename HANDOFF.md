@@ -643,6 +643,9 @@ id = "aa0c885871474266966e50f0676dd019"
 - assets/version.js: build-version badge, bottom-left on EVERY page (admin/partner/customer). RULE: bump TB_VERSION in assets/version.js in the same commit as any site change.
 - v78m admin-bookings universal detail drawer; v78n search auto-Envoy + split sections + refine + uniform cards; v78o stripe decline button reset + intelligent Similar journeys.
 
+## v79h (2026-12-02) — image import by URL
+- POST /api/upload now also accepts JSON { url } (admin only): the worker fetches the image and uploads the bytes as a file to Cloudflare Images. Used to pull photos from a property's own site without a local download.
+
 ## v79g (2026-12-02) — sign-in identity cleanup
 - Customer-only identities now come from Clerk public_metadata.tb_role = "customer" (and/or Cloudflare env var CUSTOMER_ONLY_EMAILS, comma-separated). No addresses hardcoded in source any more.
 - /api/partner/check self-links a verified Clerk address listed in a property's partner_emails (or the partner transition default where none is set) into that property's partnerUserIds.

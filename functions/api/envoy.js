@@ -1763,14 +1763,36 @@ export default {
         return jsonResponse({ error: 'CF_IMAGES_TOKEN secret not configured' }, 500);
       }
 
-      let formData;
-      try {
-        formData = await request.formData();
-      } catch (err) {
-        return jsonResponse({ error: 'Could not parse form data: ' + err.message }, 400);
+      let file = null;
+      // v79h: admin-only import by URL. JSON body { url } — the worker fetches
+      // the image bytes itself and uploads them as a FILE (CF's own
+      // upload-by-URL produced images that rendered broken, see v78b).
+      if ((request.headers.get('content-type') || '').indexOf('application/json') !== -1) {
+        if (!uploadAdmin) return adminDenied();
+        let jb;
+        try { jb = await request.json(); } catch (e) { return jsonResponse({ error: 'invalid JSON' }, 400); }
+        const src = String((jb && jb.url) || '');
+        if (!/^https:\/\/[^\s]+$/i.test(src)) return jsonResponse({ error: 'https url required' }, 400);
+        let imgRes;
+        try { imgRes = await fetch(src, { headers: { 'User-Agent': 'Mozilla/5.0 (TheBearing image import)' } }); }
+        catch (e) { return jsonResponse({ error: 'fetch failed: ' + e.message }, 502); }
+        const ctype = imgRes.headers.get('content-type') || '';
+        if (!imgRes.ok || ctype.indexOf('image/') !== 0) {
+          return jsonResponse({ error: 'source returned ' + imgRes.status + ' ' + ctype }, 502);
+        }
+        const buf = await imgRes.arrayBuffer();
+        if (buf.byteLength > 20 * 1024 * 1024) return jsonResponse({ error: 'image over 20MB' }, 413);
+        const ext = (ctype.split('/')[1] || 'jpg').split(';')[0];
+        file = new File([buf], 'import.' + ext, { type: ctype.split(';')[0] });
+      } else {
+        let formData;
+        try {
+          formData = await request.formData();
+        } catch (err) {
+          return jsonResponse({ error: 'Could not parse form data: ' + err.message }, 400);
+        }
+        file = formData.get('file');
       }
-
-      const file = formData.get('file');
       if (!file) {
         return jsonResponse({ error: 'No file field in form data' }, 400);
       }
