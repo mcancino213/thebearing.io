@@ -1549,6 +1549,49 @@ export default {
       return jsonResponse({ ok: true, id: imgId, deliveryStatus: dStatus, contentType: dType, meta, metaErr, fixed });
     }
 
+    // ── /api/image-fix-batch — repair CF Images flags in bulk (v78b) ──────
+    // POST { ids: [imageId,...] } (admin only). For each id: reads the image's
+    // CF metadata; if requireSignedURLs is set, PATCHes it to false. Returns
+    // per-id { draft, rsu, patched }. Companion to /api/image-status for the
+    // broken-photos incident on the collection build-out listings.
+    if (url.pathname === '/api/image-fix-batch') {
+      if (request.method !== 'POST') return jsonResponse({ error: 'POST only' }, 405);
+      if (!(await isAdmin())) return adminDenied();
+      const token = env.CF_IMAGES_TOKEN;
+      if (!token) return jsonResponse({ error: 'CF_IMAGES_TOKEN secret not configured' }, 500);
+      let body;
+      try { body = await request.json(); } catch (e) { return jsonResponse({ error: 'Bad JSON' }, 400); }
+      const ids = Array.isArray(body && body.ids) ? body.ids.slice(0, 200) : [];
+      if (!ids.length) return jsonResponse({ error: 'ids[] required' }, 400);
+      const results = [];
+      for (const rawId of ids) {
+        const iid = String(rawId);
+        if (!/^[a-f0-9-]{20,40}$/i.test(iid)) { results.push({ id: iid, error: 'bad id' }); continue; }
+        try {
+          const mRes = await fetch(
+            `https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT_ID}/images/v1/${iid}`,
+            { headers: { 'Authorization': `Bearer ${token}` } }
+          );
+          const mData = await mRes.json();
+          if (!mData.success) { results.push({ id: iid, error: (mData.errors||[]).map(e=>e.message).join(', ') || 'lookup failed' }); continue; }
+          const draft = mData.result.draft || false;
+          const rsu = mData.result.requireSignedURLs || false;
+          let patched = false;
+          if (rsu) {
+            const pRes = await fetch(
+              `https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT_ID}/images/v1/${iid}`,
+              { method: 'PATCH', headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ requireSignedURLs: false }) }
+            );
+            const pData = await pRes.json();
+            patched = !!pData.success;
+          }
+          results.push({ id: iid, draft, rsu, patched });
+        } catch (e) { results.push({ id: iid, error: e.message }); }
+      }
+      return jsonResponse({ ok: true, count: results.length, results });
+    }
+
     // ── /api/upload-from-url — server-side re-host into CF Images (v78a) ──
     // POST { url } (admin only). The worker fetches the image itself — no
     // browser CORS constraints — and pushes it into Cloudflare Images.
@@ -1567,6 +1610,8 @@ export default {
       // CF Images can ingest by URL directly — no need to stream the bytes through us.
       const upForm = new FormData();
       upForm.append('url', srcUrl);
+      // v78b: be explicit — ingested images must serve publicly from /public.
+      upForm.append('requireSignedURLs', 'false');
       const cfRes2 = await fetch(
         `https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT_ID}/images/v1`,
         { method: 'POST', headers: { 'Authorization': `Bearer ${token}` }, body: upForm }
