@@ -1,0 +1,104 @@
+{
+  "slug": "villa-la-cassinella",
+  "name": "Villa La Cassinella",
+  "type": "Lakefront estate",
+  "status": "live",
+  "country": "Italy",
+  "region": "Lenno, Lake Como",
+  "airport": "MXP",
+  "tag": "Boat-access only",
+  "hook": "Lake Como's most private estate — reachable only by boat, next door to Villa del Balbianello, with eight bedrooms, a chef brigade and a pool tiled in 22-carat gold.",
+  "location_line": "Lenno, western shore, Lake Como, Italy",
+  "duration_tagline": "Weekly stays · estate exclusive",
+  "type_pill": "Villa",
+  "rating": "",
+  "reviews": "",
+  "lat": "45.965",
+  "lng": "9.200",
+  "commission_pct": 20,
+  "booking_type": "enquiry",
+  "price_indicator": "$$$$",
+  "p1": "No road reaches Villa La Cassinella. The estate sits on the flank of the Lavedo peninsula at Lenno, sharing its dock approach with Villa del Balbianello — the headland Bond and Star Wars both borrowed — and guests arrive the way everything arrives: by water, thirty minutes up-lake from Como by the villa's own launch. That single fact buys a privacy no gate on the lake can match.",
+  "p2": "The main villa holds six bedrooms over its terraced gardens, with two more in the Terrace House — seventeen guests in all. The staffing is the lake's most complete: chef and sous chef, butler service, boat assistants, villa manager, concierge and daily housekeeping, all included in the weekly rate. The heated pool is tiled in 22-carat gold and hangs in the gardens above the water.",
+  "p3": "Days run by boat: Bellagio's market before the ferries, a Riva circuit to Varenna, waterskiing off the point, kayaks from the boathouse. Evenings end at the boathouse terrace as the lake stills and Balbianello's cypresses blacken against the last light — the exact postcard, without another soul on it.",
+  "body": "",
+  "verdict": "Lake Como's definitive private estate — boat-only seclusion, full chef-brigade staffing and the lake's most storied neighbour. For the Como week done properly, nothing else on the water compares.",
+  "quote": {
+    "text": "Three hectares of garden and lawns with impressive cypress trees and stunning views over Lake Como.",
+    "attribution": "Red Savannah, on Villa La Cassinella"
+  },
+  "stats": [
+    { "value": "0", "label": "Roads to the estate — boat only" },
+    { "value": "8", "label": "Bedrooms, villa + Terrace House" },
+    { "value": "17", "label": "Guests, chef brigade included" },
+    { "value": "22ct", "label": "Gold tiles lining the pool" }
+  ],
+  "exclusive": {
+    "sleeps": "17",
+    "bedrooms": "8",
+    "baths": "9",
+    "price": "25000",
+    "per": "night",
+    "min_nights": "7",
+    "staff": "Chef & sous chef, butler, boat crew, villa manager",
+    "oneline": "The whole estate by water — villa, Terrace House, boathouse and launch, fully staffed."
+  },
+  "inclusions": [
+    "Exclusive use of the villa, Terrace House and gardens",
+    "Chef and sous chef cooking all meals (provisions at cost)",
+    "Butler service and daily housekeeping",
+    "Boat assistants, wooden launch and kayaks",
+    "Heated pool with 22-carat gold tiling",
+    "Tennis court, gym and cinema room",
+    "Villa manager and concierge throughout"
+  ],
+  "tags": ["Boat-access only", "Fully staffed", "Lake Como", "Chef included", "Pool", "Tennis", "Cinema", "Balbianello"],
+  "total_rooms": "8",
+  "max_guests": "17",
+  "year": "Historic lakefront villa, rebuilt to estate standard this century",
+  "awards": "Lake Como's benchmark boat-only private estate; neighbour to FAI's Villa del Balbianello",
+  "season": "Spring to autumn season · 7-night weeks standard",
+  "getting_there": "Fly Milan Malpensa (MXP) or Linate; private car to Como or Cernobbio, then the villa's launch — 30 minutes up-lake. Helicopter to the nearby pad by arrangement.",
+  "private_access": {
+    "name": "Balbianello, Before the Boats",
+    "description": "Through The Bearing, the week opens doors along the shore: a private early-morning visit to Villa del Balbianello's gardens arranged before public hours, the chef's missoltini-and-polenta table done the true Como way, and a Riva day to Varenna with lunch held at the water's edge.",
+    "bullets": [
+      "Early private entry to Villa del Balbianello's gardens",
+      "The chef's old-Como missoltini dinner, unlisted",
+      "Classic Riva day to Bellagio and Varenna"
+    ],
+    "photo": "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/92d2833d-5abc-4bf1-4143-82c4720d9c00/public"
+  },
+  "contact": {
+    "name": "Reservations",
+    "title": "Villa La Cassinella",
+    "email": "info@lacassinella.com",
+    "phone": "",
+    "website": "https://www.lacassinella.com"
+  },
+  "photos": {
+    "hero": [
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/12339062-b09c-4c38-8f8d-1a72e6842800/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/62672ece-e432-4e7c-bfcd-e845f541b600/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/14624a14-b76c-497d-c1a6-6ef7518faf00/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/f134386e-97bc-414f-ac2e-abdb85772400/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/deca46ba-4dde-4334-3c82-8e17aa51eb00/public"
+    ],
+    "gallery": [
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/18683074-b9e9-484b-c7dc-d0203bcbc600/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/a32c9959-52c3-47d8-da06-dc9419d32500/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/cd5d5ca7-d517-4dd8-5f45-3b096971ed00/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/1b74ade4-6088-4e9d-da76-16ffb1f95600/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/08631f8f-ee98-4680-dbb2-b1263ee44f00/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/a2cf237d-3908-4fad-8140-fd8b0dc16900/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/98496526-6bbe-41f9-5a3d-bbbbddfd7300/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/33528d96-5166-4bf9-93e8-24dc3ac24800/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/b7a8b71f-687e-4775-bc59-c7dfde596600/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/ac14e011-e2ff-46cd-9867-ac4ea3ca1700/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/13b22057-a444-49cb-3b4c-9a7917868900/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/1e92a8b8-6d84-4b86-3e7c-cd96a9c53300/public"
+    ]
+  },
+  "meta_title": "Villa La Cassinella — Boat-Only Lake Como Estate, Exclusive Use · TheBearing",
+  "meta_description": "Lake Como's boat-access-only estate beside Villa del Balbianello: 8 bedrooms for 17, chef brigade, gold-tiled pool. Weekly exclusive from ~€164,000."
+}
