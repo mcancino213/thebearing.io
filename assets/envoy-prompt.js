@@ -81,6 +81,71 @@ if (typeof window.CI_SYSTEM !== 'string') window.CI_SYSTEM = "You are The Envoy 
         else if (ok) console.log('[Envoy] Collection rebuilt from KV: ' + pub.length + ' published properties');
       })();
       window.__tbLiveCollection = pub.map(function (r) { return r.slug; });
+
+      // v78e: thumbnail cards for named properties. The drawer's reply flow
+      // already calls ciDetectProperties()/ciAddPropertyCards() (a stub that
+      // only knew Nour El Nil). We rebuild the directory from the same live
+      // records fetched above — name → {label, loc, img, href} — and replace
+      // the two functions centrally so every Envoy page gets tappable cards
+      // for exactly the properties the model chose to name. Conversation
+      // leads; the cards follow under the reply. Max 3 per reply.
+      var cards = {};
+      function addKey(k, v){ k = k.toLowerCase().trim(); if (k.length > 3 && !cards[k]) cards[k] = v; }
+      pub.forEach(function (r) {
+        var p = r.p;
+        var label = displayName(r.slug, p);
+        var hero = (p.photos && p.photos.hero && p.photos.hero[0] && p.photos.hero[0].url) || '';
+        if (!hero) return;
+        var v = {
+          slug: r.slug, label: label,
+          loc: (p.render && p.render.location_line) || [p.region, p.country].filter(Boolean).join(', ') || '',
+          img: hero,
+          href: r.slug === 'nour-el-nil-x' ? '/nour-el-nil' : '/property?slug=' + encodeURIComponent(r.slug)
+        };
+        addKey(label, v);
+        addKey(label.normalize('NFD').replace(/[\u0300-\u036f]/g, ''), v); // ÀNI → ANI
+        if (/^the /i.test(label)) addKey(label.replace(/^the /i, ''), v);
+        addKey(label.replace(/ (at|by) .*$/i, ''), v); // "Fleming Villa at GoldenEye" → "Fleming Villa"
+      });
+      window.__tbEnvoyCards = cards;
+
+      window.ciDetectProperties = function (text) {
+        var lower = String(text || '').toLowerCase();
+        var lowerPlain = lower.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        var found = [], seenSlug = {};
+        Object.keys(cards).forEach(function (key) {
+          if ((lower.indexOf(key) > -1 || lowerPlain.indexOf(key) > -1) && !seenSlug[cards[key].slug]) {
+            seenSlug[cards[key].slug] = true; found.push(cards[key]);
+          }
+        });
+        return found.slice(0, 3);
+      };
+
+      window.ciAddPropertyCards = function (props) {
+        if (!props || !props.length) return;
+        var msgs = document.getElementById('ci-messages');
+        if (!msgs) return;
+        var row = document.createElement('div');
+        row.className = 'ci-prop-cards';
+        props.slice(0, 3).forEach(function (p) {
+          var a = document.createElement('a');
+          a.className = 'ci-prop-card';
+          a.href = p.href || ('/property?slug=' + encodeURIComponent(p.slug));
+          var img = document.createElement('img');
+          img.src = p.img; img.alt = p.label; img.loading = 'lazy';
+          img.onerror = function () { this.style.display = 'none'; };
+          var body = document.createElement('div');
+          body.className = 'ci-prop-card-body';
+          var nm = document.createElement('span');
+          nm.className = 'ci-prop-card-name'; nm.textContent = p.label;
+          var lc = document.createElement('span');
+          lc.className = 'ci-prop-card-loc'; lc.textContent = p.loc || '';
+          body.appendChild(nm); body.appendChild(lc);
+          a.appendChild(img); a.appendChild(body); row.appendChild(a);
+        });
+        msgs.appendChild(row);
+        msgs.scrollTop = msgs.scrollHeight;
+      };
     })
     .catch(function () { /* static fallback stands */ });
 })();
