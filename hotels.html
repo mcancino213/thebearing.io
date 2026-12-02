@@ -1246,9 +1246,11 @@ initHotelScale();
       if (!res || !res.data) return;
       var p = res.data;
       var type = (p.type||'').toLowerCase();
-      // v78e: hotels page = rooms-model stays on land. Exclusive-use
+      // v78f: hotels page = rooms-model stays on land. Exclusive-use
       // take-overs belong to the villas page; anything nautical to cruises.
-      if (/cruise|river|yacht|dahabiya|villa|dhow|sail|estate|château|chateau|island house/.test(type)) return;
+      // Keyword list dropped 'estate'/'villa' word-matching — 'Country estate
+      // hotel' (Borgo, The Newt) is a hotel; villas are caught by pricing.
+      if (/cruise|river|yacht|dahabiya|dhow|boat|ship|sail|barge/.test(type)) return;
       if (p.pricing_model === 'exclusive') return;
       var st = String(p.status||'').toLowerCase();
       if (st !== 'live' && st !== 'coming-soon') return;
