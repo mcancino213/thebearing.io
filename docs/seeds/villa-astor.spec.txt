@@ -1,0 +1,103 @@
+{
+  "slug": "villa-astor",
+  "name": "Villa Astor",
+  "type": "Clifftop villa",
+  "status": "live",
+  "country": "Italy",
+  "region": "Sorrento, Bay of Naples",
+  "airport": "NAP",
+  "tag": "An Astor's Pompeii",
+  "hook": "William Waldorf Astor's clifftop fantasy above the Bay of Naples — six Jacques Garcia suites, Pompeii antiquities in the halls, and a private sea grotto carved into the rock.",
+  "location_line": "Via Marina Grande, Sorrento, Italy",
+  "duration_tagline": "Weekly stays · villa exclusive",
+  "type_pill": "Villa",
+  "rating": "",
+  "reviews": "",
+  "lat": "40.628",
+  "lng": "14.368",
+  "commission_pct": 20,
+  "booking_type": "enquiry",
+  "price_indicator": "$$$$",
+  "p1": "Lord William Waldorf Astor — then the richest man in America — bought this Sorrento clifftop in 1905 and spent his fortune turning it into a Gilded-Age dream of antiquity: a 'Pompeiian' pavilion with Ionic columns and frescoes by Mario Spinetti, gardens laid over a former Dominican monastery, and a collection of Greek and Roman marbles, many excavated at Pompeii itself, that still furnishes the house and gardens.",
+  "p2": "Today the villa takes one party at a time: six suites with marble baths, each decorated by Jacques Garcia of Hôtel Costes fame, a private chef in the kitchen, and a 20,000-square-metre botanical garden ranked among Europe's finest — over a thousand species between the town and the cliff edge. A guest house adds four more beds on request.",
+  "p3": "The sea is the villa's own: a swimming grotto carved into the cliff beneath the house, reached by an internal stair, and a private landing where the boat waits for Capri, Nerano or an evening circuit of the bay. Vesuvius fills the view across the water; Sorrento's passeggiata is three minutes uphill when wanted.",
+  "body": "",
+  "verdict": "The Amalfi coast's most storied private villa — genuine Astor provenance, museum-grade antiquities and Garcia interiors, with sea access no hotel can match. For connoisseur families and intimate celebrations, it is the coast's definitive address.",
+  "quote": {
+    "text": "One of the finest gardens in Europe.",
+    "attribution": "The Heritage Collection, on Villa Astor's botanical garden"
+  },
+  "stats": [
+    { "value": "1905", "label": "Astor acquires the cliff" },
+    { "value": "6", "label": "Jacques Garcia suites" },
+    { "value": "1,000+", "label": "Species in the botanical garden" },
+    { "value": "270°", "label": "Bay of Naples panorama" }
+  ],
+  "exclusive": {
+    "sleeps": "12",
+    "bedrooms": "6",
+    "baths": "6",
+    "price": "35000",
+    "per": "night",
+    "min_nights": "7",
+    "staff": "Private chef, house manager & housekeeping",
+    "oneline": "The villa, gardens, grotto and pontile — staffed and exclusively yours (guest house adds 4)."
+  },
+  "inclusions": [
+    "Exclusive use of the villa and botanical gardens",
+    "Private chef — menus set daily (provisions at cost)",
+    "House manager, concierge and daily housekeeping",
+    "The cliff-carved swimming grotto and sea access",
+    "Private pontile for boat days to Capri and Nerano",
+    "Swimming pool and garden dining terraces",
+    "Astor's antiquities collection, lived with daily"
+  ],
+  "tags": ["Historic", "Astor", "Jacques Garcia", "Sea access", "Botanical garden", "Weddings", "Amalfi Coast", "Fully staffed"],
+  "total_rooms": "6",
+  "max_guests": "12",
+  "year": "Rebuilt by W.W. Astor from 1905; restored with Jacques Garcia interiors",
+  "awards": "Astor provenance 1905–1919; gardens ranked among Europe's finest; The Heritage Collection flagship",
+  "season": "Year-round · 7-night Saturday weeks in season",
+  "getting_there": "Fly to Naples (NAP); private transfer ~1h15, hydrofoil + car, or 15-minute helicopter. The villa's pontile receives arrivals by sea.",
+  "private_access": {
+    "name": "The Grotto and the Marbles",
+    "description": "Through The Bearing, the house opens its Astor rituals: a dawn swim in the private grotto before the bay wakes, the house historian's walk through the Pompeii marbles, and dinner in the colonnade with Vesuvius going violet across the water.",
+    "bullets": [
+      "Private grotto swim at first light",
+      "Curator-led walk through Astor's antiquities",
+      "Colonnade dinner facing Vesuvius at dusk"
+    ],
+    "photo": "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/c72e1655-6f9c-4eb6-bdff-bcb4400bd400/public"
+  },
+  "contact": {
+    "name": "Reservations",
+    "title": "The Heritage Collection",
+    "email": "info@theheritage-collection.com",
+    "phone": "",
+    "website": "https://theheritage-collection.com/villa-astor/"
+  },
+  "photos": {
+    "hero": [
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/73a9f690-dad0-4261-af74-3f4996992200/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/a280ba2f-ab97-4219-53b2-6dcc00382500/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/23602b1c-9ee5-4367-79ca-7acc53c91100/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/f3963c2d-9b02-409c-1103-debdb8cd5a00/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/1f616108-8fbf-4139-6beb-c8b9ea521e00/public"
+    ],
+    "gallery": [
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/8ad9dab2-8f3b-420f-562b-118a2c818700/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/b9c84e6f-ee3b-42b5-c4ca-6d4c4e8e7c00/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/592b27c7-700c-4ab0-ec72-019113a1bc00/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/22fee91f-0cb0-4c9a-f90e-aa83a3b3d500/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/5d1f1afa-52a3-4a01-0fbf-806fec4dae00/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/ae1cab59-099e-4170-0195-440882b1e500/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/30d3bb01-9f41-43e6-c62c-2dd0b0f4b200/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/2c0a9e04-ebd3-4cab-71e7-60c21eaffa00/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/c439e813-8802-4d72-42ab-ab8cdf8dff00/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/80d9826a-8da2-4caf-a012-4a27b753e000/public",
+      "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/35c2a1a3-5530-469e-796c-64259a186b00/public"
+    ]
+  },
+  "meta_title": "Villa Astor — W.W. Astor's Sorrento Villa, Exclusive Use · TheBearing",
+  "meta_description": "Astor's 1905 clifftop villa over the Bay of Naples: 6 Jacques Garcia suites, Pompeii antiquities, private sea grotto and pontile. Weekly exclusive use."
+}
