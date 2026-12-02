@@ -1246,7 +1246,10 @@ initHotelScale();
       if (!res || !res.data) return;
       var p = res.data;
       var type = (p.type||'').toLowerCase();
-      if (type.indexOf('cruise')>-1 || type.indexOf('river')>-1 || type.indexOf('yacht')>-1 || type.indexOf('dahabiya')>-1 || type.indexOf('villa')>-1) return;
+      // v78e: hotels page = rooms-model stays on land. Exclusive-use
+      // take-overs belong to the villas page; anything nautical to cruises.
+      if (/cruise|river|yacht|dahabiya|villa|dhow|sail|estate|château|chateau|island house/.test(type)) return;
+      if (p.pricing_model === 'exclusive') return;
       var st = String(p.status||'').toLowerCase();
       if (st !== 'live' && st !== 'coming-soon') return;
       var img = (p.photos && p.photos.hero && p.photos.hero.length) ? (p.photos.hero[0].url || p.photos.hero[0]) : '';

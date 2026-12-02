@@ -2403,8 +2403,8 @@ function submitQuickEnquiry() { closeQuickEnquiry(); } // v76q: fake 'Enquiry se
     }));
   }).then(function(rows){
     rows = (rows || []).filter(function(r){ return r && r.p && heroUrl(r.p); }); // must have a photo to be a card
-    var cruises = rows.filter(function(r){ return /cruise/i.test(r.p.type || ''); });
-    var hotels  = rows.filter(function(r){ return /hotel|lodge|resort|camp/i.test(r.p.type || ''); });
+    var cruises = rows.filter(function(r){ return /cruise|river|yacht|dhow|dahabiya|sail/i.test(r.p.type || ''); });
+    var hotels  = rows.filter(function(r){ return /hotel|lodge|resort|camp/i.test(r.p.type || '') && r.p.pricing_model !== 'exclusive'; });
 
     // Flagship first in the cruise row
     cruises.sort(function(a, b){

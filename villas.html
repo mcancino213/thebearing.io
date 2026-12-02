@@ -1249,7 +1249,14 @@ initVillaScale();
       if (!res || !res.data) return;
       var p = res.data;
       var type = (p.type||'').toLowerCase();
-      if (!(type.indexOf('villa')>-1 || type.indexOf('exclusive')>-1 || type.indexOf('estate')>-1 || type.indexOf('chalet')>-1)) return;
+      // v78e: villas = exclusive-use stays. Type keywords alone missed
+      // 'Private island', 'Private resort', 'Historic château' etc., so an
+      // exclusive-use pricing model now qualifies too — unless the type is
+      // nautical (those belong to the cruise page).
+      var nautical = /cruise|yacht|dhow|boat|ship|sail/.test(type);
+      var keyword = type.indexOf('villa')>-1 || type.indexOf('exclusive')>-1 || type.indexOf('estate')>-1 || type.indexOf('chalet')>-1 || type.indexOf('château')>-1 || type.indexOf('chateau')>-1 || type.indexOf('island house')>-1;
+      var exclusiveStay = (p.pricing_model==='exclusive') && !nautical;
+      if (!(keyword || exclusiveStay)) return;
       var st = String(p.status||'').toLowerCase();
       if (st !== 'live' && st !== 'coming-soon') return;
       var img = (p.photos && p.photos.hero && p.photos.hero.length) ? (p.photos.hero[0].url || p.photos.hero[0]) : '';
