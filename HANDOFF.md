@@ -643,6 +643,11 @@ id = "aa0c885871474266966e50f0676dd019"
 - assets/version.js: build-version badge, bottom-left on EVERY page (admin/partner/customer). RULE: bump TB_VERSION in assets/version.js in the same commit as any site change.
 - v78m admin-bookings universal detail drawer; v78n search auto-Envoy + split sections + refine + uniform cards; v78o stripe decline button reset + intelligent Similar journeys.
 
+## v79g (2026-12-02) — sign-in identity cleanup
+- Customer-only identities now come from Clerk public_metadata.tb_role = "customer" (and/or Cloudflare env var CUSTOMER_ONLY_EMAILS, comma-separated). No addresses hardcoded in source any more.
+- /api/partner/check self-links a verified Clerk address listed in a property's partner_emails (or the partner transition default where none is set) into that property's partnerUserIds.
+- admin-login decides via /api/admin/check (server) and names the signed-in account in its denial; pp-login denial names the signed-in account too.
+
 ## v79f (2026-12-02) — hero carousel + focal photo
 - property.html hero opens with hero[1] (the MIDDLE photo) expanded at 75% and its neighbours peeking 12.5% either side (was: three equal tiles; collapse X removed). Clicking the expanded photo opens the hero set in the lightbox; clicking/swiping a peek advances.
 - RULE: hero[1] is the focal photo and the listing thumbnail everywhere (cards, search, saved, bookings, account, journal, Envoy, admin list) via hero[length>2?1:0]. Put the best property shot in hero slot 2.

@@ -200,8 +200,22 @@ body{display:flex;align-items:center;justify-content:center;min-height:100vh;bac
 <script>
 var ADMIN_EMAILS = ['admin@thebearing.io'];
 
-// v79d: customer-only identities are never admins (worker enforces the same).
-var CUSTOMER_ONLY_EMAILS = ['mcancino@gmail.com'];
+// v79g: the worker is the only judge of admin access (customer-only list
+// lives in a Cloudflare env var). Client-side email matching is a hint only.
+function serverIsAdmin() {
+  return new Promise(function(resolve) {
+    var done = false;
+    function fin(v) { if (!done) { done = true; resolve(v); } }
+    try {
+      window.Clerk.session.getToken().then(function(tok) {
+        return fetch('/api/admin/check', { headers: tok ? { 'X-Clerk-Session': tok } : {}, cache: 'no-store' });
+      }).then(function(r) { return r.ok ? r.json() : null; })
+        .then(function(j) { fin(!!(j && j.admin === true)); })
+        .catch(function() { fin(false); });
+    } catch (e) { fin(false); }
+    setTimeout(function() { fin(false); }, 8000);
+  });
+}
 function userEmails(user) {
   var out = [];
   if (user && user.primaryEmailAddress && user.primaryEmailAddress.emailAddress) out.push(user.primaryEmailAddress.emailAddress.toLowerCase());
@@ -210,7 +224,6 @@ function userEmails(user) {
 }
 function isAdminUser(user) {
   if (!user) return false;
-  if (userEmails(user).some(function(em){ return CUSTOMER_ONLY_EMAILS.indexOf(em) !== -1; })) return false;
   var emails = [];
   if (user.primaryEmailAddress && user.primaryEmailAddress.emailAddress) emails.push(user.primaryEmailAddress.emailAddress);
   if (Array.isArray(user.emailAddresses)) {
@@ -228,6 +241,17 @@ function showDenialMessage(reason) {
   };
   var note = msgs[reason];
   if (!note || reason === 'not_signed_in') return;
+  // v79g: say WHO is signed in, and explain a linked customer address.
+  try {
+    if (reason === 'not_authorized' && window.Clerk && window.Clerk.user) {
+      var em = userEmails(window.Clerk.user);
+      note = 'You’re signed in as ' + em.join(', ') + ', which doesn’t have admin access.';
+      var hasAdmin = em.some(function(x){ return ADMIN_EMAILS.indexOf(x) !== -1; });
+      note += (hasAdmin && em.length > 1)
+        ? ' The admin address is attached to the same sign-in account as another address that is blocked from admin — remove the admin address from that user in the Clerk dashboard, then sign in with it on its own.'
+        : ' Sign in as a different account.';
+    }
+  } catch(e) {}
   var banner = document.createElement('div');
   banner.style.cssText = 'background:#fef3c7;border:1px solid #fbbf24;color:#854d0e;padding:12px 16px;border-radius:10px;font-size:13px;margin-bottom:18px;text-align:center;line-height:1.5;';
   banner.textContent = note;
@@ -282,7 +306,7 @@ window.addEventListener('load', async function() {
 
   // If already signed in: verify admin and redirect to dashboard, OR show denial without mounting sign-in
   if (window.Clerk.user) {
-    if (isAdminUser(window.Clerk.user)) {
+    if (await serverIsAdmin()) {
       window.location.href = '/admin-dashboard';
       return;
     } else {
@@ -320,13 +344,10 @@ window.addEventListener('load', async function() {
 
   window.Clerk.addListener(function(resources) {
     if (resources.user) {
-      if (isAdminUser(resources.user)) {
-        window.location.href = '/admin-dashboard';
-      } else {
-        // Just-signed-in non-admin: show denial and reload to switch state
-        showDenialMessage('not_authorized');
-        // No redirect — let the page re-evaluate on next manual interaction
-      }
+      serverIsAdmin().then(function(ok) {
+        if (ok) { window.location.href = '/admin-dashboard'; }
+        else { showDenialMessage('not_authorized'); }
+      });
     }
   });
   } catch(err) {

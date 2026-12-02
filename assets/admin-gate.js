@@ -79,8 +79,8 @@
         if (e.emailAddress) emails.push(e.emailAddress);
       });
     }
-    // v79d: customer-only identities never pass, even via a linked admin@ email
-    if (emails.some(function(em) { return ['mcancino@gmail.com'].indexOf(em.toLowerCase()) !== -1; })) return false;
+    // v79g: customer-only blocking is enforced by the worker (env var); this
+    // client hint is only used when /api/admin/check is unreachable.
     return emails.some(function(em) {
       return ADMIN_EMAILS.indexOf(em.toLowerCase()) !== -1;
     });

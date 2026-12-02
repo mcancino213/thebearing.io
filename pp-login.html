@@ -281,7 +281,10 @@ window.addEventListener('load', async function() {
       try { localStorage.removeItem('tb_signin_intent'); } catch(e) {}
       var mount = document.getElementById('clerk-sign-in');
       if (!mount) return;
-      mount.innerHTML = '<div style="background:#fef3c7;border:1px solid #fbbf24;color:#854d0e;padding:12px 16px;border-radius:10px;font-size:13px;margin-bottom:18px;text-align:center;line-height:1.5;">This account doesn\u2019t have partner access. Sign in with your property\u2019s partner account.</div>' +
+      var who = '';
+      try { who = (window.Clerk.user.emailAddresses || []).map(function(e){ return e.emailAddress; }).join(', ').replace(/[<>&"]/g, ''); } catch(e) {}
+      var whoHtml = who ? ' You\u2019re signed in as <b>' + who + '</b>.' : '';
+      mount.innerHTML = '<div style="background:#fef3c7;border:1px solid #fbbf24;color:#854d0e;padding:12px 16px;border-radius:10px;font-size:13px;margin-bottom:18px;text-align:center;line-height:1.5;">This account doesn\u2019t have partner access.' + whoHtml + ' Sign in with your property\u2019s partner account.</div>' +
         '<div style="text-align:center;padding:8px 0;"><button id="pp-switch-account" style="display:inline-block;padding:10px 22px;background:#b05830;color:#fff;border:none;border-radius:100px;font-family:Geist,sans-serif;font-size:.85rem;font-weight:600;cursor:pointer;">Sign in as a different account</button>' +
         '<div style="font-size:.7rem;color:#9a8e80;margin-top:14px;">Or <a href="/" style="color:#b05830;">return to The Bearing</a></div></div>';
       document.getElementById('pp-switch-account').onclick = async function() {

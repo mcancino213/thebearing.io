@@ -149,6 +149,8 @@ async function verifyClerkJWT(token, env) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    CUSTOMER_ONLY_EMAILS = String((env && env.CUSTOMER_ONLY_EMAILS) || '')
+      .split(',').map(function(e) { return e.toLowerCase().trim(); }).filter(Boolean); // v79g
 
     // ── CORS preflight ────────────────────────────────────────────
     if (request.method === 'OPTIONS') {
@@ -182,7 +184,10 @@ export default {
     async function requesterIsCustomerOnly() {
       if (cachedCustomerOnly !== undefined) return cachedCustomerOnly;
       const emails = await getRequesterEmails();
-      cachedCustomerOnly = emails.some(function(em) { return CUSTOMER_ONLY_EMAILS.indexOf(em) !== -1; });
+      // v79g: a Clerk user whose public_metadata.tb_role is "customer" is
+      // customer-only too (set in Clerk; no addresses in source).
+      cachedCustomerOnly = requesterTbRole === 'customer' ||
+        emails.some(function(em) { return CUSTOMER_ONLY_EMAILS.indexOf(em) !== -1; });
       return cachedCustomerOnly;
     }
     // Partner-auth view of a property's partnerUserIds: empty when the
@@ -287,6 +292,7 @@ export default {
     // only read bookings for an email they actually own. Fetches the Clerk
     // user once (cached per request). Requires CLERK_SECRET_KEY.
     let cachedEmails = undefined;
+    let requesterTbRole = null; // v79g: Clerk public_metadata.tb_role, filled by getRequesterEmails()
     async function getRequesterEmails() {
       if (cachedEmails !== undefined) return cachedEmails;
       const userId = await getRequesterUserId();
@@ -297,6 +303,7 @@ export default {
         });
         if (!r.ok) { cachedEmails = []; return cachedEmails; }
         const user = await r.json();
+        requesterTbRole = (user.public_metadata && user.public_metadata.tb_role) || null;
         cachedEmails = (user.email_addresses || [])
           .map(function(e) { return (e.email_address || '').toLowerCase().trim(); })
           .filter(Boolean);
@@ -5185,16 +5192,35 @@ View in admin: https://thebearing.io/admin-bookings.html
       if (await requesterIsCustomerOnly()) return jsonResponse({ partner: false, reason: 'customer_account' });
       const admin = await isAdmin();
       const slugs = [];
+      const linked = [];
+      // v79g: self-provisioning. A verified Clerk address listed in a
+      // property's partner_emails (or, for properties with none set, equal to
+      // the partner transition default) is linked to that property's
+      // partnerUserIds on first sign-in. Admin controls partner_emails and
+      // Clerk only reports verified addresses, so this is the invite path.
+      const myEmails = await getRequesterEmails();
       try {
         const idx = JSON.parse((await env.DOSSIERS.get('__property_index')) || '[]');
         for (let i = 0; i < idx.length; i++) {
-          const raw = await env.DOSSIERS.get(idx[i] + ':property');
+          const key = idx[i] + ':property';
+          const raw = await env.DOSSIERS.get(key);
           if (!raw) continue;
           let d; try { d = JSON.parse(raw); } catch(_) { continue; }
-          if (Array.isArray(d.partnerUserIds) && d.partnerUserIds.indexOf(uid) !== -1) slugs.push(idx[i]);
+          const ids = Array.isArray(d.partnerUserIds) ? d.partnerUserIds : [];
+          if (ids.indexOf(uid) !== -1) { slugs.push(idx[i]); continue; }
+          const pe = (Array.isArray(d.partner_emails) ? d.partner_emails : [])
+            .map(function(e){ return String(e || '').toLowerCase().trim(); })
+            .filter(function(e){ return e && CUSTOMER_ONLY_EMAILS.indexOf(e) === -1; });
+          const eligible = pe.length ? pe : [PARTNER_EMAIL_TRANSITION_DEFAULT];
+          if (myEmails.some(function(em){ return eligible.indexOf(em) !== -1; })) {
+            d.partnerUserIds = ids.concat([uid]);
+            await env.DOSSIERS.put(key, JSON.stringify(d));
+            slugs.push(idx[i]); linked.push(idx[i]);
+          }
         }
       } catch(e) { console.log('[partner/check] index error:', e.message); }
-      return jsonResponse({ partner: admin || slugs.length > 0, admin: admin, slugs: slugs });
+      if (linked.length) console.log('[partner/check] linked ' + uid + ' to ' + linked.join(','));
+      return jsonResponse({ partner: admin || slugs.length > 0, admin: admin, slugs: slugs, linked: linked });
     }
 
     // ── /api/admin/check ── am-I-an-admin for the client gate (v79a) ──
@@ -9368,8 +9394,10 @@ async function sendBrandedEmail(opts) {
 }
 
 // v79d: customer-only identities — never admin, never partner, never a
-// partner-notification recipient. (Hoisted const; referenced inside fetch handler.)
-const CUSTOMER_ONLY_EMAILS = ['mcancino@gmail.com'];
+// partner-notification recipient. v79g: the list lives in the Cloudflare env
+// var CUSTOMER_ONLY_EMAILS (comma-separated) instead of source — set per
+// request at the top of fetch(). Empty when the var is unset.
+let CUSTOMER_ONLY_EMAILS = [];
 
 const BASELINE_NOTIFICATION_RECIPIENT = 'admin@thebearing.io';
 
