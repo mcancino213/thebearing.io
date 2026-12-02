@@ -815,7 +815,15 @@ export default {
         let body;
         try { body = await request.json(); }
         catch (err) { return jsonResponse({ error: 'invalid JSON: ' + err.message }, 400); }
-        const slug = String(body.slug || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        const slug = String(body.slug || '').toLowerCase().replace(/[^a-z0-9_]+/g, '-').replace(/^-|-$/g, '');
+        // curated ordering: POST {slug:'__journal_index', order:[...]} rewrites
+        // the index wholesale (same pattern as the property curated lists).
+        if (slug === '__journal_index') {
+          if (!Array.isArray(body.order)) return jsonResponse({ error: 'order array required' }, 400);
+          const clean = body.order.filter((s) => typeof s === 'string' && s && !s.startsWith('__'));
+          await env.DOSSIERS.put('__journal_index', JSON.stringify(clean));
+          return jsonResponse({ ok: true, count: clean.length });
+        }
         const a = body.article;
         if (!slug) return jsonResponse({ error: 'slug required' }, 400);
         if (!a || typeof a !== 'object' || !a.title) return jsonResponse({ error: 'article with title required' }, 400);
