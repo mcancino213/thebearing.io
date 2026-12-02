@@ -90,6 +90,24 @@ if (typeof window.CI_SYSTEM !== 'string') window.CI_SYSTEM = "You are The Envoy 
       // for exactly the properties the model chose to name. Conversation
       // leads; the cards follow under the reply. Max 3 per reply.
       var cards = {};
+      var EXTRA_ALIASES = {
+        'eleven-deplar-farm': ['deplar farm', 'deplar'],
+        'deplar-farm': ['deplar farm', 'deplar'],
+        'family-hotel-sonnwies': ['san sonnea', 'sonnea', 'sonnwies'],
+        'rosewood-little-dix-bay': ['little dix bay', 'little dix'],
+        'secret-atlas-svalbard': ['secret atlas'],
+        'kudanil-explorer': ['kudanil'],
+        'villa-la-cassinella': ['la cassinella', 'cassinella'],
+        'calivigny-island': ['calivigny'],
+        'eilean-shona-house': ['eilean shona'],
+        'villa-cetinale': ['cetinale'],
+        'chateau-de-villette': ['villette'],
+        'nihi-sumba': ['nihi'],
+        'grace-galapagos': ['grace kelly yacht'],
+        'borgo-santo-pietro': ['borgo santo pietro'],
+        'three-camel-lodge': ['three camel'],
+        'zambezi-queen': ['zambezi queen']
+      };
       function addKey(k, v){ k = k.toLowerCase().trim(); if (k.length > 3 && !cards[k]) cards[k] = v; }
       pub.forEach(function (r) {
         var p = r.p;
@@ -106,6 +124,8 @@ if (typeof window.CI_SYSTEM !== 'string') window.CI_SYSTEM = "You are The Envoy 
         addKey(label.normalize('NFD').replace(/[\u0300-\u036f]/g, ''), v); // ÀNI → ANI
         if (/^the /i.test(label)) addKey(label.replace(/^the /i, ''), v);
         addKey(label.replace(/ (at|by) .*$/i, ''), v); // "Fleming Villa at GoldenEye" → "Fleming Villa"
+        // v78f: shorthand the Envoy actually uses in prose
+        (EXTRA_ALIASES[r.slug] || []).forEach(function (a) { addKey(a, v); });
       });
       window.__tbEnvoyCards = cards;
 
@@ -114,10 +134,23 @@ if (typeof window.CI_SYSTEM !== 'string') window.CI_SYSTEM = "You are The Envoy 
         var lowerPlain = lower.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
         // v78f: rank by first-mention position so the cards mirror the order
         // the Envoy presented the properties in (earliest mention wins a slot).
+        // whole-word match: 'grace' must not fire inside 'graceful'
+        function findAt(hay, key) {
+          var from = 0;
+          while (true) {
+            var at = hay.indexOf(key, from);
+            if (at < 0) return -1;
+            var before = at > 0 ? hay[at - 1] : ' ';
+            var afterIdx = at + key.length;
+            var after = afterIdx < hay.length ? hay[afterIdx] : ' ';
+            if (!/[a-z0-9]/.test(before) && !/[a-z0-9]/.test(after)) return at;
+            from = at + 1;
+          }
+        }
         var bestAt = {}; // slug -> earliest index in reply
         Object.keys(cards).forEach(function (key) {
-          var at = lower.indexOf(key);
-          if (at < 0) at = lowerPlain.indexOf(key);
+          var at = findAt(lower, key);
+          if (at < 0) at = findAt(lowerPlain, key);
           if (at < 0) return;
           var slug = cards[key].slug;
           if (!(slug in bestAt) || at < bestAt[slug]) bestAt[slug] = at;
