@@ -19,8 +19,13 @@ export function buildProperty(spec) {
   const slug = S(spec.slug).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   if (!slug || !spec.name) throw new Error('spec.name and spec.slug required');
 
-  const heroArr = (spec.photos?.hero || []).map((u, i) => ({ url: u, position: i }));
-  const galArr = (spec.photos?.gallery || []).map((u, i) => ({ url: u, position: i }));
+  // v78d: position is an object-position CSS value, not an index — the page
+  // feeds it straight into the hero <img> style. Specs may pass photos.hero as
+  // ["url",...] or [{url, position:'center 30%'},...]; default 'center'.
+  const heroArr = (spec.photos?.hero || []).map((u) =>
+    typeof u === 'string' ? { url: u, position: 'center' } : { url: u.url, position: u.position || 'center' });
+  const galArr = (spec.photos?.gallery || []).map((u) =>
+    typeof u === 'string' ? { url: u, position: 'center' } : { url: u.url, position: u.position || 'center' });
   const rooms = (spec.rooms || []).map((r) => ({
     name: S(r.name), type: S(r.type || 'Suite'), price: S(r.price), per: S(r.per || 'night'),
     size: S(r.size), size_unit: S(r.size_unit || 'sqm'), beds: S(r.beds),
