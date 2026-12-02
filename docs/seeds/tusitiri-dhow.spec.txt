@@ -32,8 +32,8 @@
   "exclusive": { "sleeps": "10", "bedrooms": "0", "baths": "2", "price": "7500", "per": "night", "min_nights": "3", "staff": "Full crew incl. captain and chef", "oneline": "The whole dhow — star beds for 10, crew, speedboats and the archipelago" },
   "rooms": [],
   "photos": {
-    "hero": ["$IMG/65db06df-fef0-4bf0-9552-d08d01913300/public", "$IMG/ce11f849-b3a6-49f9-3715-06611a7a7800/public", "$IMG/b2a2c53a-fa97-4a26-eb73-88f2ef7ec900/public", "$IMG/b0efd6ed-f100-4d70-c041-8492a2494d00/public", "$IMG/40baa26a-1324-4dcf-ba71-c60ce97def00/public"],
-    "gallery": ["$IMG/cd694d22-a693-49d9-79e3-f1a5038d3300/public", "$IMG/4d47ba64-021a-43fa-4b50-13833aff3c00/public", "$IMG/bf74a8c4-0dae-4e18-c371-f064c7cdf800/public", "$IMG/58e1bae2-ad29-43c0-dbe4-0a9396f9a300/public", "$IMG/65db06df-fef0-4bf0-9552-d08d01913300/public", "$IMG/b2a2c53a-fa97-4a26-eb73-88f2ef7ec900/public"]
+    "hero": ["https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/65db06df-fef0-4bf0-9552-d08d01913300/public", "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/ce11f849-b3a6-49f9-3715-06611a7a7800/public", "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/b2a2c53a-fa97-4a26-eb73-88f2ef7ec900/public", "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/b0efd6ed-f100-4d70-c041-8492a2494d00/public", "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/40baa26a-1324-4dcf-ba71-c60ce97def00/public"],
+    "gallery": ["https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/cd694d22-a693-49d9-79e3-f1a5038d3300/public", "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/4d47ba64-021a-43fa-4b50-13833aff3c00/public", "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/bf74a8c4-0dae-4e18-c371-f064c7cdf800/public", "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/58e1bae2-ad29-43c0-dbe4-0a9396f9a300/public", "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/65db06df-fef0-4bf0-9552-d08d01913300/public", "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/b2a2c53a-fa97-4a26-eb73-88f2ef7ec900/public"]
   },
   "total_rooms": "0", "max_guests": "10", "year": "Traditional build · restored as liveaboard",
   "awards": "Lamu old town — UNESCO World Heritage — is the home anchorage",

@@ -32,8 +32,8 @@
   "exclusive": { "sleeps": "16", "bedrooms": "8", "baths": "8", "price": "26000", "per": "night", "min_nights": "5", "staff": "21 crew", "oneline": "The whole explorer — 8 terraced cabins, 21 crew, any route in the archipelago" },
   "rooms": [],
   "photos": {
-    "hero": ["$IMG/fbd40da6-60f9-4830-634b-32a9a2884200/public", "$IMG/c553997e-bd49-40ae-ba79-d8505343c100/public", "$IMG/d1badce2-6c01-45a5-c6ad-062da0f8d900/public", "$IMG/694be425-f197-43b6-4e35-27ba4fe61e00/public", "$IMG/2782c264-9291-41f0-3f4b-23b1c093a600/public"],
-    "gallery": ["$IMG/755b147f-f123-4cb4-a159-a94a8020e500/public", "$IMG/06a40a50-fec0-4ff1-9dae-2562295e6400/public", "$IMG/f7caa65b-bf26-4588-e848-2c0f01439300/public", "$IMG/9a372a5a-d9e4-4751-b681-f30ca5779900/public", "$IMG/708904f3-1419-4753-65da-38fe320be800/public", "$IMG/fbd40da6-60f9-4830-634b-32a9a2884200/public"]
+    "hero": ["https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/fbd40da6-60f9-4830-634b-32a9a2884200/public", "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/c553997e-bd49-40ae-ba79-d8505343c100/public", "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/d1badce2-6c01-45a5-c6ad-062da0f8d900/public", "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/694be425-f197-43b6-4e35-27ba4fe61e00/public", "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/2782c264-9291-41f0-3f4b-23b1c093a600/public"],
+    "gallery": ["https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/755b147f-f123-4cb4-a159-a94a8020e500/public", "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/06a40a50-fec0-4ff1-9dae-2562295e6400/public", "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/f7caa65b-bf26-4588-e848-2c0f01439300/public", "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/9a372a5a-d9e4-4751-b681-f30ca5779900/public", "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/708904f3-1419-4753-65da-38fe320be800/public", "https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/fbd40da6-60f9-4830-634b-32a9a2884200/public"]
   },
   "total_rooms": "8", "max_guests": "16", "year": "1978 / rebuilt 2018",
   "awards": "Commercial-class safety pedigree — built as an offshore standby vessel",
