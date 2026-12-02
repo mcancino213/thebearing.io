@@ -1687,7 +1687,7 @@ function renderProperty(p,slug){
   var reviewKicker = document.querySelector('#step-2 .inq-kicker');
   if(reviewKicker && propLabel) reviewKicker.textContent = propLabel;
   if(r.rating){
-    setText('prop-stars','★'.repeat(Math.max(1,Math.floor(parseFloat(r.rating)||0))));
+    setText('prop-stars','★'.repeat(Math.max(1,Math.min(5,Math.round(parseFloat(r.rating)||0))))); // v79k: 4.99 shows five stars
     setText('prop-rating-val',r.rating);
     setText('prop-reviews-val','· '+(r.reviews||'')+' reviews'+((r.verified===true||r.verified==='true')?' · The Bearing Verified':''));
     show('prop-rating');
@@ -1886,6 +1886,8 @@ function renderProperty(p,slug){
     if(p.details.awards)rows.push(['Awards',p.details.awards]);
   }
   if(p.airport)rows.push(['Nearest airport',p.airport]);
+  // v79k: practical notes (visa, currency, packing…) — p.know = [{label,text}]
+  if(Array.isArray(p.know))p.know.forEach(function(k){ if(k&&k.label&&k.text)rows.push([k.label,k.text]); });
   if(r.rating)rows.push(['Rating',r.rating+'★'+(r.reviews?' · '+r.reviews+' reviews':'')]);
   if(rows.length){
     document.getElementById('details-table').innerHTML=rows.map(function(rw){return '<div class="know-row"><div class="know-lbl">'+esc(rw[0])+'</div><div class="know-val">'+esc(rw[1])+'</div></div>';}).join('');
@@ -1922,9 +1924,9 @@ function renderProperty(p,slug){
       var rows=p.experiences.filter(function(x){ return x && (x.title||x.description); });
       if(rows.length){
         eg.innerHTML=rows.map(function(x){
-          var img=x.image?('<div class="exp-img"><img src="'+esc(x.image)+'" alt="'+esc(x.title||'')+'"></div>'):'<div class="exp-img"></div>';
+          var img=x.image?('<div class="exp-img"><img src="'+esc(x.image)+'" alt="'+esc(x.title||'')+'"></div>'):''; /* v79k: no empty image box */
           var tag=x.tag?('<span class="exp-tag">'+esc(x.tag)+'</span>'):'';
-          return '<div class="exp-card">'+img+'<div class="exp-body">'
+          return '<div class="exp-card"'+(x.image?'':' style="grid-template-columns:1fr;"')+'>'+img+'<div class="exp-body">'
                + '<div class="exp-title">'+esc(x.title||'')+'</div>'
                + '<div class="exp-desc">'+esc(x.description||'')+'</div>'
                + tag + '</div></div>';

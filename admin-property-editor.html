@@ -4108,6 +4108,8 @@ async function propSave() {
   }
 
   // Also attach the raw snapshot so the editor can reload all fields
+  // v79k: fields written outside the editor (practical notes) survive an editor save
+  try { if (window.__tbLoadedRecord && Array.isArray(window.__tbLoadedRecord.know) && structuredData.know === undefined) structuredData.know = window.__tbLoadedRecord.know; } catch (e) {}
   structuredData.__editorSnapshot = propSnapshot();
 
   try {
@@ -4161,6 +4163,7 @@ async function propLoad() {
     if (!res.ok || !data.exists) { propShowStatus('No saved data for: ' + slug, 'error'); return; }
 
     var saved = data.data;
+    window.__tbLoadedRecord = saved; // v79k: lets save carry over fields the editor has no form for
     // New format: structured data with __editorSnapshot embedded
     // Old format: flat snapshot object
     var snapshot = saved.__editorSnapshot || saved;
