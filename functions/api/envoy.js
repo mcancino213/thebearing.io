@@ -2376,6 +2376,56 @@ export default {
           updatedAt: createdAt,
         };
 
+        // v79b: every direct booking request gets a linked conversation, so
+        // the guest's ack email can reply-to reply+<convId>@replies and every
+        // follow-up threads to the property — never to a bare bookings@ inbox.
+        let bookingConvId = '';
+        try {
+          bookingConvId = 'conv_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+          const nowC = createdAt;
+          const convB = {
+            id: bookingConvId, propertySlug: slug || '', propertyName: property,
+            guestId: guestId || email, guestEmail: email,
+            guestName: (firstname || '') + (lastname ? ' ' + lastname : ''),
+            status: 'open', createdAt: nowC, lastMessageAt: nowC,
+            lastMessagePreview: 'Booking request ' + ref,
+            enquiry: { arrival: arrival || '', departure: departure || '', guests: guests || '', cabin: room || '' },
+            bookingRef: ref,
+            unreadAdmin: 1, unreadGuest: 0,
+            notifyAdmin: true, notifyPartner: true, notifyGuest: true
+          };
+          const msgsB = [{
+            id: 'msg_' + Date.now(), role: 'guest',
+            text: 'Booking request ' + ref + ' submitted for ' + property +
+                  (arrival && departure ? ' · ' + arrival + ' → ' + departure : '') +
+                  (room ? ' · ' + room : '') +
+                  (notes ? '\n\nNotes: ' + notes : ''),
+            senderName: convB.guestName || email, sentAt: nowC, readAt: null
+          }];
+          await env.DOSSIERS.put('conversation:' + bookingConvId, JSON.stringify(convB));
+          await env.DOSSIERS.put('conversation:' + bookingConvId + ':messages', JSON.stringify(msgsB));
+          const allRawC = await env.DOSSIERS.get('__conversations_index');
+          const allIdsC = allRawC ? JSON.parse(allRawC) : [];
+          allIdsC.push(bookingConvId);
+          await env.DOSSIERS.put('__conversations_index', JSON.stringify(allIdsC));
+          const gKey = 'guest:' + (guestId || email) + ':convs';
+          const gRawC = await env.DOSSIERS.get(gKey);
+          const gIdsC = gRawC ? JSON.parse(gRawC) : [];
+          gIdsC.push(bookingConvId);
+          await env.DOSSIERS.put(gKey, JSON.stringify(gIdsC));
+          if (slug) {
+            const pRawC = await env.DOSSIERS.get('prop:' + slug + ':convs');
+            const pIdsC = pRawC ? JSON.parse(pRawC) : [];
+            pIdsC.push(bookingConvId);
+            await env.DOSSIERS.put('prop:' + slug + ':convs', JSON.stringify(pIdsC));
+          }
+          booking.conversationId = bookingConvId;
+          try { await recomputeUnreadCounters(env); } catch(_) {}
+        } catch (convErr) {
+          console.error('[Booking] conversation create failed (non-fatal):', convErr && convErr.message);
+          bookingConvId = '';
+        }
+
         // Save booking
         await env.DOSSIERS.put('booking:' + ref, JSON.stringify(booking));
 
@@ -2400,9 +2450,9 @@ Guests: ${guests}
 Room: ${room}
 Deposit due: $${depositAmount}
 
-The property will contact you at ${email} within 24 hours to confirm your stay.
+${property} will get back to you at ${email} within 24 hours to confirm your stay. Questions in the meantime? Just reply to this email — it goes straight to the property.
 
-— The Bearing
+— ${property} via The Bearing
 https://thebearing.io
             `.trim();
 
@@ -2458,17 +2508,23 @@ View in admin: https://thebearing.io/admin-bookings.html
             await Promise.all([
               sendBrandedEmail({
                 env, logTag: 'Booking',
+                // v79b: the ack speaks for the PROPERTY, and replies thread
+                // into the linked conversation \u2014 never a bare bookings@ inbox.
+                from: property + ' via The Bearing <bookings@thebearing.io>',
                 to: [email],
+                replyTo: bookingConvId ? 'reply+' + bookingConvId + '@replies.thebearing.io' : undefined,
                 subject: 'Booking request received \u2014 ' + ref + ' \u00b7 ' + property,
                 text: guestEmailBody,
                 shell: {
-                  preheader: 'Your booking request for ' + property + ' has been received.',
-                  kicker: 'The Bearing',
-                  heading: 'Hi ' + escapeEmailHtml(firstname) + ', your booking is in',
-                  intro: 'We\u2019ve received your booking request. The property will confirm shortly.',
+                  preheader: 'Your request has been received \u2014 ' + property + ' will get back to you within 24 hours.',
+                  kicker: property,
+                  heading: 'Hi ' + escapeEmailHtml(firstname) + ', your request has been received',
+                  intro: '<strong>' + ePropLabel + '</strong> has your booking request and will get back to you within 24 hours.',
                   bodyHtml: guestBodyHtml,
                   refLabel: ref,
-                  footerNote: 'Questions in the meantime? Reply to this email and we\u2019ll route it to the right team.'
+                  footerNote: bookingConvId
+                    ? 'Questions in the meantime? Just reply to this email \u2014 it goes straight to ' + ePropLabel + '.'
+                    : ''
                 }
               }),
               sendBrandedEmail({
@@ -3059,7 +3115,7 @@ View in admin: https://thebearing.io/admin-bookings.html
 
               const guestText =
                 'Thanks for reaching out about ' + propertyName + '.\n\n'
-                + 'We\'ve passed your enquiry on to the property team \u2014 they will be in touch shortly.\n\n'
+                + propertyName + ' has your enquiry and will get back to you within 24 hours.\n\n'
                 + (enqRows.length ? 'Your enquiry:\n' + enqRows.map(function(r){return '  ' + r.k + ': ' + r.v;}).join('\n') + '\n\n' : '')
                 + 'Your message:\n"' + firstMessage + '"\n\n'
                 + 'You can reply directly to this email and it will route into your conversation with the property.\n\n'
@@ -3068,15 +3124,18 @@ View in admin: https://thebearing.io/admin-bookings.html
 
               await sendBrandedEmail({
                 env, logTag: 'Conv-Guest',
+                // v79b: the ack speaks for the property; replies already
+                // thread into the conversation via replyToken.
+                from: propertyName + ' via The Bearing <bookings@thebearing.io>',
                 to: [guestEmail],
                 replyTo: replyToken,
                 subject: 'Your Enquiry for ' + propertyName + ' Was Received',
                 text: guestText,
                 shell: {
-                  preheader: 'We\u2019ve passed your enquiry to the ' + propertyName + ' team.',
-                  kicker: 'The Bearing',
+                  preheader: propertyName + ' has your enquiry and will get back to you within 24 hours.',
+                  kicker: propertyName,
                   heading: 'Your enquiry was received',
-                  intro: 'Thanks ' + (eGuestName || 'for reaching out') + '. We\u2019ve passed your enquiry to <strong>' + ePropName + '</strong> \u2014 the property team will be in touch shortly.',
+                  intro: 'Thanks ' + (eGuestName || 'for reaching out') + '. <strong>' + ePropName + '</strong> has your enquiry and will get back to you within 24 hours.',
                   bodyHtml: guestSummaryHtml,
                   ctaUrl: 'https://thebearing.io/conversations.html?id=' + id,
                   ctaLabel: 'View the conversation',
