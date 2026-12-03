@@ -8,7 +8,7 @@ binding = "ASSETS"
 not_found_handling = "404-page"
 # v81a: these paths hit the Worker first so it can inject SEO head tags, JSON-LD and crawlable
 # content into the static HTML (anything it does not handle falls through to the asset).
-run_worker_first = ["/api/*", "/", "/index.html", "/hotels", "/hotels.html", "/cruises", "/cruises.html", "/villas", "/villas.html", "/journal", "/journal.html", "/journal-article", "/journal-article.html", "/property", "/property.html", "/guides", "/guides/*", "/faq", "/robots.txt", "/sitemap.xml", "/llms.txt", "/llms-full.txt"]
+run_worker_first = ["/api/*", "/", "/index.html", "/hotels", "/hotels.html", "/cruises", "/cruises.html", "/villas", "/villas.html", "/journal", "/journal.html", "/journal-article", "/journal-article.html", "/property", "/property.html", "/guides", "/guides/*", "/faq", "/collections", "/collections.html", "/robots.txt", "/sitemap.xml", "/llms.txt", "/llms-full.txt"]
 
 [observability]
 enabled = true

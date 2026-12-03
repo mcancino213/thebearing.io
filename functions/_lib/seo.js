@@ -176,7 +176,7 @@ export function propFaq(p) {
     const f = KNOW_Q[label.toLowerCase()];
     out.push([f ? f(n) : 'What should I know about ' + label.toLowerCase() + ' at ' + n + '?', stripTags(text)]);
   });
-  out.push(['How do I book ' + n + ' through The Bearing?', 'Send an enquiry from the ' + n + ' page. The Bearing confirms availability with the property and a deposit secures the booking. The Bearing charges no extra fees — you pay what you would pay booking direct, or less.']);
+  out.push(['How do I book ' + n + ' through The Bearing?', 'Send an enquiry from the ' + n + ' page. The Bearing confirms availability with the property and a deposit secures the booking. The Bearing adds no booking fee on top of the property\u2019s own rate.']);
   return out;
 }
 
@@ -191,7 +191,7 @@ function orgLd() {
   return {
     '@type': 'Organization', '@id': SITE + '/#org', name: ORG_NAME, url: SITE + '/',
     logo: SITE + '/apple-touch-icon.png',
-    description: 'The Bearing is a curated collection of rare hotels, private villas and small-ship cruises — every property visited, every stay arranged privately, with no extra fees.',
+    description: 'The Bearing is a curated collection of rare hotels, private villas and small-ship cruises — every property hand-selected, every stay arranged privately, with no extra fees.',
     slogan: 'Pointing you to the extraordinary.'
   };
 }
@@ -363,11 +363,11 @@ function guideCards(props) {
 function listFaq(topic, props) {
   const names = props.map(propName);
   const items = [
-    ['What are the best ' + topic + ' on The Bearing?', 'The Bearing currently lists ' + props.length + ': ' + names.join(', ') + '. Each has been visited and is bookable with no extra fees.']
+    ['What are the best ' + topic + ' on The Bearing?', 'The Bearing currently lists ' + props.length + ': ' + names.join(', ') + '. Each is hand-selected and bookable with no extra fees.']
   ];
   const pr = priceRange(props);
   if (pr) items.push(['How much do ' + topic + ' cost?', 'Starting rates for the room-based properties in this guide run from ' + pr + ' per night. Exclusive-use villas are priced per night for the whole property — see each listing. These are “from” rates; your exact quote comes with an enquiry.']);
-  items.push(['How do I book ' + topic + ' through The Bearing?', 'Open the property page and send an enquiry. The Bearing confirms availability with the property and a deposit secures the booking. There are no extra fees — you pay what you would pay booking direct, or less.']);
+  items.push(['How do I book ' + topic + ' through The Bearing?', 'Open the property page and send an enquiry. The Bearing confirms availability with the property and a deposit secures the booking. The Bearing adds no booking fee on top of the property\u2019s own rate.']);
   return items;
 }
 function faqHtml(items) { return '<h2>Frequently asked questions</h2><dl>' + items.map(function (qa) { return '<dt>' + esc(qa[0]) + '</dt><dd>' + esc(qa[1]) + '</dd>'; }).join('') + '</dl>'; }
@@ -398,7 +398,7 @@ async function renderGuide(env, slug) {
       '<h2>Quick references</h2><ul>' + SPECIAL.map(function (x) { return '<li><a href="/guides/' + x.slug + '">' + esc(x.title) + '</a></li>'; }).join('') + '</ul>' +
       '<h2>By theme</h2><ul>' + m.themes.map(function (t) { return '<li><a href="/guides/' + t.slug + '">' + esc(t.title) + '</a> — ' + t.props.length + '</li>'; }).join('') + '</ul>' +
       '<p><a href="/faq">Frequently asked questions</a> · <a href="/how-we-choose">How we choose</a> · <a href="/journal">The Journal</a></p>';
-    const intro = 'The Bearing is a curated collection of ' + m.props.length + ' rare hotels, private villas and small-ship cruises across ' + m.countries.length + ' countries. Every property has been visited, and every booking is arranged with no extra fees. Start with a destination, a kind of trip or a theme.';
+    const intro = 'The Bearing is a curated collection of ' + m.props.length + ' rare hotels, private villas and small-ship cruises across ' + m.countries.length + ' countries. Every property is hand-selected, and every booking is arranged with no extra fees. Start with a destination, a kind of trip or a theme.';
     return { title: 'Luxury Travel Guides: Rare Hotels, Villas & Cruises | The Bearing', desc: clip(intro, 158), url: url, body: guideShell('Luxury travel guides', intro, body), graph: [orgLd(), siteLd(), { '@type': 'CollectionPage', '@id': url + '#webpage', url: url, name: 'Luxury travel guides', isPartOf: { '@id': SITE + '/#website' } }, crumbLd([['Home', SITE + '/'], ['Guides', url]])] };
   }
   if (slug === 'best-time-to-go') {
@@ -424,7 +424,7 @@ async function renderGuide(env, slug) {
   let name, props, intro, topic, title;
   if (hit) {
     name = 'Luxury stays in ' + hit.name; props = hit.props; topic = 'luxury stays in ' + hit.name;
-    intro = 'The Bearing lists ' + props.length + ' hand-selected ' + (props.length === 1 ? 'property' : 'properties') + ' in ' + hit.name + ': ' + props.map(propName).join(', ') + '. Each has been visited by our team and is bookable with no extra fees.';
+    intro = 'The Bearing lists ' + props.length + ' hand-selected ' + (props.length === 1 ? 'property' : 'properties') + ' in ' + hit.name + ': ' + props.map(propName).join(', ') + '. Each has been hand-selected by our team and is bookable with no extra fees.';
     title = name + ': ' + props.length + ' Rare ' + (props.length === 1 ? 'Stay' : 'Stays') + ' | The Bearing';
   } else if (cat) {
     name = cat.title; props = cat.props; topic = cat.title.toLowerCase();
@@ -445,9 +445,9 @@ async function renderGuide(env, slug) {
 // ── FAQ page (about The Bearing itself — facts taken from site copy / code) ──
 function siteFaq(count) {
   return [
-    ['What is The Bearing?', 'The Bearing is a curated collection of rare hotels, private villas and small-ship cruises. We list ' + count + ' properties today, each visited by our team, and every booking includes a private experience arranged through us.'],
-    ['How does The Bearing choose what to list?', 'Six tests: it is genuinely hard to find; it carries fewer than 50 guests at a time; the people make it; it offers something private arranged for our guests; it costs you nothing extra; and we would go back. Chain hotels and properties that pay us a listing fee are not listed.'],
-    ['Does booking through The Bearing cost extra?', 'No. The Bearing earns a commission from the property. You pay what you would pay booking direct, or less — we never inflate prices.'],
+    ['What is The Bearing?', 'The Bearing is a curated collection of rare hotels, private villas and small-ship cruises. We list ' + count + ' properties today, each hand-selected by our team, and every property comes with a private experience arranged through us.'],
+    ['How does The Bearing choose what to list?', 'Six tests: it is genuinely hard to find; it is small by design; the people make it; it offers something private arranged for our guests; it costs you nothing extra; and we would go back. Large impersonal chains and properties that pay us a listing fee are not listed.'],
+    ['Does booking through The Bearing cost extra?', 'No. The Bearing earns a commission from the property. The Bearing adds no fee on top of the property\u2019s own rate.'],
     ['How do I book?', 'Open any property page and send an enquiry. The Bearing confirms availability with the property, and a deposit paid online secures the booking. Rates shown are “from” rates; the exact quote comes with the enquiry.'],
     ['What is The Envoy?', 'The Envoy is The Bearing’s AI travel concierge. It answers questions about every property from our own notes and records, can check current public information such as entry requirements, and can pass your question to the property through an enquiry.'],
     ['What are Reserve Credits?', 'Reserve Credits give you 10% of every eligible Bearing booking back as credit toward a cruise. Credits are used in $1,000 steps, and at $4,000 your cabin on the Nile aboard Nour El Nil is on us. Bookings of Nour El Nil itself do not earn credits, and credits expire 24 months after your last earn.'],
@@ -483,7 +483,7 @@ function articleGraph(a, props) {
 const STATIC_PAGES = [
   ['/', 1.0, 'daily'], ['/hotels', 0.9, 'weekly'], ['/cruises', 0.9, 'weekly'], ['/villas', 0.9, 'weekly'], ['/search', 0.6, 'monthly'],
   ['/journal', 0.8, 'weekly'], ['/guides', 0.8, 'weekly'], ['/faq', 0.7, 'monthly'], ['/how-we-choose', 0.7, 'monthly'], ['/about', 0.6, 'monthly'],
-  ['/the-envoy', 0.6, 'monthly'], ['/collections', 0.5, 'monthly'], ['/founding-member', 0.6, 'monthly']
+  ['/the-envoy', 0.6, 'monthly'], ['/founding-member', 0.6, 'monthly']
 ];
 async function sitemapXml(env) {
   const m = await guideModel(env);
@@ -511,7 +511,7 @@ async function llmsTxt(env) {
   const L = [];
   L.push('# The Bearing');
   L.push('');
-  L.push('> The Bearing (thebearing.io) is a curated collection of ' + m.props.length + ' rare hotels, private villas and small-ship cruises in ' + m.countries.length + ' countries. Every property has been visited; every booking is arranged privately with no extra fees (you pay what you would pay booking direct, or less). Bookings start with an enquiry; a deposit confirms the trip. Its AI concierge, The Envoy, answers questions about each property.');
+  L.push('> The Bearing (thebearing.io) is a curated collection of ' + m.props.length + ' rare hotels, private villas and small-ship cruises in ' + m.countries.length + ' countries. Every property is hand-selected; every booking is arranged privately with no booking fees (The Bearing earns a commission from the property and adds nothing to its rate). Bookings start with an enquiry; a deposit confirms the trip. Its AI concierge, The Envoy, answers questions about each property.');
   L.push('');
   L.push('Key facts: rates shown are "from" starting rates in USD; exclusive-use villas are priced per night for the whole property; Reserve Credits return 10% of eligible bookings toward a free cabin on the Nile cruise Nour El Nil at $4,000.');
   [['cruises', 'Cruises and small ships'], ['hotels', 'Hotels and lodges'], ['villas', 'Villas and exclusive-use estates']].forEach(function (c) {
@@ -589,6 +589,12 @@ export async function handleSeo(request, env, ctx) {
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, '') || '/';
   try {
+    if (path === '/collections' || path === '/collections.html') return Response.redirect(SITE + '/guides', 301);
+    if (path === '/api/site-stats') {
+      const ps = await loadProps(env);
+      const cs = {}; ps.forEach(function (p) { if (S(p.country)) cs[p.country] = 1; });
+      return new Response(JSON.stringify({ total: ps.length, hotels: ps.filter(function (p) { return category(p) === 'hotels'; }).length, cruises: ps.filter(function (p) { return category(p) === 'cruises'; }).length, villas: ps.filter(function (p) { return category(p) === 'villas'; }).length, countries: Object.keys(cs).length }), { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=300', 'access-control-allow-origin': '*' } });
+    }
     if (path === '/robots.txt') return textResp(robotsTxt(), 'text/plain; charset=utf-8', request);
     if (path === '/sitemap.xml') return textResp(await sitemapXml(env), 'application/xml; charset=utf-8', request);
     if (path === '/llms.txt') return textResp(await llmsTxt(env), 'text/plain; charset=utf-8', request);
@@ -647,10 +653,10 @@ export async function handleSeo(request, env, ctx) {
       if (!res.ok) return null;
       let html = await res.text();
       const u = SITE + CAT[key].path;
-      const desc = 'Every ' + CAT[key].noun + ' on The Bearing, hand-selected and visited by our team: ' + props.map(propName).join(', ') + '.';
+      const desc = 'Every ' + CAT[key].noun + ' on The Bearing, hand-selected and hand-selected by our team: ' + props.map(propName).join(', ') + '.';
       const title = (key === 'cruises' ? 'Luxury Boutique Cruises & Small Ships' : key === 'hotels' ? 'Rare Hotels, Lodges & Country Estates' : 'Private Villas & Exclusive-Use Estates') + ' | The Bearing';
       html = applyHead(html, { title: title, desc: clip(desc, 158), url: u, image: props[0] ? heroUrl(props[0]) : '', graph: [orgLd(), siteLd(), { '@type': 'CollectionPage', '@id': u + '#webpage', url: u, name: CAT[key].label + ' — The Bearing', isPartOf: { '@id': SITE + '/#website' } }, itemListLd(u, CAT[key].label, props), crumbLd([['Home', SITE + '/'], [CAT[key].label, u]])] });
-      html = appendBody(html, indexBlock('All ' + CAT[key].label.toLowerCase() + ' on The Bearing', 'Every property below has been visited and is bookable with no extra fees.', props, '<p><a href="/guides">Browse travel guides</a> · <a href="/faq">FAQ</a></p>'));
+      html = appendBody(html, indexBlock('All ' + CAT[key].label.toLowerCase() + ' on The Bearing', 'Every property below is hand-selected and bookable with no extra fees.', props, '<p><a href="/guides">Browse travel guides</a> · <a href="/faq">FAQ</a></p>'));
       return htmlResp(html, 200, request);
     }
 
@@ -659,7 +665,7 @@ export async function handleSeo(request, env, ctx) {
       const res = await fetchAsset(env, request, '/');
       if (!res.ok) return null;
       let html = await res.text();
-      const desc = 'The Bearing is a curated collection of ' + props.length + ' rare hotels, private villas and small-ship cruises — every property visited, every stay arranged privately, no extra fees.';
+      const desc = 'The Bearing is a curated collection of ' + props.length + ' rare hotels, private villas and small-ship cruises — every property hand-selected, every stay arranged privately, no extra fees.';
       html = applyHead(html, { title: 'The Bearing — Rare Hotels, Private Villas & Boutique Cruises', desc: desc, url: SITE + '/', image: props[0] ? heroUrl(props[0]) : '', graph: [orgLd(), siteLd(), { '@type': 'WebPage', '@id': SITE + '/#webpage', url: SITE + '/', name: 'The Bearing', isPartOf: { '@id': SITE + '/#website' } }, itemListLd(SITE + '/', 'The Bearing collection', props)] });
       html = appendBody(html, indexBlock('The collection', desc, props, '<p><a href="/guides">Travel guides</a> · <a href="/faq">FAQ</a> · <a href="/how-we-choose">How we choose</a> · <a href="/journal">The Journal</a></p>'));
       return htmlResp(html, 200, request);

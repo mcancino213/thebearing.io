@@ -831,3 +831,11 @@ Known, not changed: unread counters are recomputed across all conversations on e
 ## v81b — journal.html: the static placeholder teasers (different photos) flashed before the live articles replaced them; they are now hidden until /api/journal answers (5 s failsafe).
 
 ## v81c — HOTFIX: run_worker_first with a pattern list stopped /api/* reaching the Worker (404 everywhere). Added "/api/*" to the list.
+
+## v81d — claims audit (no false claims)
+- Removed/reworded unverifiable claims site-wide: "every property visited in person", "fewer than 50 guests", "fewer than 250 properties", "chain hotels", "0% commission", "same price as direct" (now "No booking fees"), "4 specialists per property" (Lens exists on 2 properties only), tagline now "Every property hand-selected. Every stay arranged privately. No booking fees." Footers: 2026, "No booking fees".
+- Fixed conflicting numbers: homepage "214+ / 17+" → live counts from new `/api/site-stats` (seo.js); cruises "2 voyages" → live; search/vibe "214" and fake filter counts removed; Nour El Nil "6 nights" → "5 nights".
+- the-envoy.html rewritten: removed invented specialists, fake demo, "Najafa"/"Al Moudira"/"Amangiri" claims, scripted chat. Now describes what the Envoy really does.
+- /collections (fake collections, demo counts) now 301 → /guides; footer link → Guides.
+- Reserve Credits copy now says Nour El Nil bookings don't earn credits.
+- OPEN (need Miguel): Nour El Nil fleet size/capacity vs public sources (six/seven dahabiyas, 16-20 guests per boat vs site "ten", "24"); property ratings/review counts source; photo credits (Unsplash line removed); deposit % on Nour El Nil (10%) vs commission_pct.
