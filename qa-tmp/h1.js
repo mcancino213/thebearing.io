@@ -1,18 +1,29 @@
 window.QA = (function () {
   const F = 'https://measured-joey-15.clerk.accounts.dev';
-  const cred = { cust: JSON.parse(localStorage.getItem('tb_qa_cust')), part: JSON.parse(localStorage.getItem('tb_qa_part')) };
   const PROPS = JSON.parse(localStorage.getItem('tb_qa_props'));
   const cache = {};
   const Q = { results: [], cur: null, done: false, started: null, CUST: null, calls: 0, slow: [], created: { refs: [], convs: [] } };
   const sleep = ms => new Promise(r => setTimeout(r, ms));
 
+  function creds(role) { return JSON.parse(localStorage.getItem(role === 'cust' ? 'tb_qa_cust' : 'tb_qa_part')); }
+  async function mint(role) {
+    if (role === 'admin') return await Clerk.session.getToken({ skipCache: true });
+    const c = creds(role);
+    const r = await fetch(F + '/v1/client/sessions/' + c.sid + '/tokens?__clerk_db_jwt=' + c.dbj, { method: 'POST' }).then(r => r.json()).catch(() => ({}));
+    return r.jwt || null;
+  }
   async function tok(role) {
     if (!role) return null;
     const c = cache[role];
     if (c && Date.now() - c.t < 30000) return c.j;
-    let j;
-    if (role === 'admin') j = await Clerk.session.getToken({ skipCache: true });
-    else j = (await fetch(F + '/v1/client/sessions/' + cred[role].sid + '/tokens?__clerk_db_jwt=' + cred[role].dbj, { method: 'POST' }).then(r => r.json())).jwt;
+    let j = null;
+    for (let i = 0; i < 240; i++) {   // wait up to 20 min for a renewed session
+      j = await mint(role);
+      if (j) break;
+      Q.paused = role + ' session expired since ' + new Date().toISOString();
+      await sleep(5000);
+    }
+    Q.paused = null;
     if (!j) throw new Error('no token for ' + role);
     cache[role] = { j, t: Date.now() };
     return j;
@@ -37,7 +48,7 @@ window.QA = (function () {
     finally { clearTimeout(to); }
   }
   async function init() {
-    const c = await fetch(F + '/v1/client?__clerk_db_jwt=' + cred.cust.dbj).then(r => r.json());
+    const c = await fetch(F + '/v1/client?__clerk_db_jwt=' + creds('cust').dbj).then(r => r.json());
     const u = c.response.sessions[0].user;
     Q.CUST = { id: u.id, email: u.email_addresses[0].email_address };
     Q.PART = { id: 'user_3MvoRWMUGRewEh7tzQHgkKOLCsv' };
