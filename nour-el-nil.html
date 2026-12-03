@@ -1810,10 +1810,26 @@ function goStep(n) {
 }
 
 function val(id){ return (document.getElementById(id)||{}).value || ''; }
+// v80d: fill the enquiry form with the signed-in guest's own name and email.
+// (The form used to open blank, and the review step fell back to a
+// placeholder identity.) The enquiry always goes out under the account email.
+function tbClerkIdentity() {
+  try {
+    var u = window.Clerk && window.Clerk.user; if (!u) return { name: '', email: '' };
+    return { name: [u.firstName, u.lastName].filter(Boolean).join(' ') || '', email: (u.primaryEmailAddress && u.primaryEmailAddress.emailAddress) || '' };
+  } catch (e) { return { name: '', email: '' }; }
+}
+function tbPrefillEnquiry() {
+  var id = tbClerkIdentity();
+  var n = document.getElementById('inq-name'), e = document.getElementById('inq-email');
+  if (n && !n.value && id.name) n.value = id.name;
+  if (e && !e.value && id.email) e.value = id.email;
+}
+
 
 function populateReview(){
-  var name   = val('inq-name')   || 'Sarah Mitchell';
-  var email  = val('inq-email')  || 'sarah.mitchell@gmail.com';
+  var name   = val('inq-name')   || tbClerkIdentity().name;
+  var email  = val('inq-email')  || tbClerkIdentity().email;
   var checkin  = val('inq-checkin');
   var checkout = val('inq-checkout');
   var adultsInq = parseInt(val('inq-adults')||'2')||2;
