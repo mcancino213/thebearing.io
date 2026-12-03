@@ -782,3 +782,6 @@ Known, not changed: unread counters are recomputed across all conversations on e
 
 ## v80l (2026-12-03)
 - Villas hero image is now the Calivigny Island main photo (was assets/villas-hero.webp).
+
+## v80m (2026-12-03)
+- Focal points: listing cards (hotels/villas/cruises voyage cards, homepage cards, search cards) now honour photos.hero[i].cardPos (falls back to .position). Reviewed all 30 properties at 16:9 and phone crops; set cardPos on 13 (e.g. Chateau de Villette 55% 100%).

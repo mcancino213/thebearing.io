@@ -1577,7 +1577,7 @@ function tbsRender(rows, gridId){
     card.onmouseleave = function(){ card.style.boxShadow='none'; card.style.transform='none'; };
     if (hero){
       var im = document.createElement('img');
-      im.src = hero; im.alt = name; im.loading = 'lazy';
+      im.src = hero; im.alt = name; im.loading = 'lazy'; try { var _h = p.photos.hero, _x = _h[_h.length>2?1:0]; im.style.objectPosition = _x.cardPos || _x.position || 'center'; } catch(e){}
       im.style.cssText = 'width:100%;height:170px;object-fit:cover;display:block;';
       card.appendChild(im);
     }

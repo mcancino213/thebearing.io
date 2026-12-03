@@ -2301,6 +2301,7 @@ function submitQuickEnquiry() { closeQuickEnquiry(); } // v76q: fake 'Enquiry se
 (function(){
   var MIN_TO_SHOW = 2;
 
+  function heroPos(p){ try{ var h=p.photos.hero; var x=h[h.length>2?1:0]; return x.cardPos||x.position||'center'; }catch(e){ return 'center'; } }
   function heroUrl(p){
     try{ return (p.photos && p.photos.hero && p.photos.hero[p.photos.hero.length>2?1:0] && p.photos.hero[p.photos.hero.length>2?1:0].url) || ''; }catch(e){ return ''; }
   }
@@ -2349,7 +2350,7 @@ function submitQuickEnquiry() { closeQuickEnquiry(); } // v76q: fake 'Enquiry se
 
     var imgWrap = document.createElement('div'); imgWrap.className = 'cruise-img';
     var img = document.createElement('img');
-    img.src = heroUrl(p); img.alt = displayName(slug, p); img.loading = 'lazy';
+    img.src = heroUrl(p); img.alt = displayName(slug, p); img.loading = 'lazy'; img.style.objectPosition = heroPos(p);
     imgWrap.appendChild(img); card.appendChild(imgWrap);
 
     var grad = document.createElement('div'); grad.className = 'cruise-grad'; card.appendChild(grad);
@@ -2393,7 +2394,7 @@ function submitQuickEnquiry() { closeQuickEnquiry(); } // v76q: fake 'Enquiry se
     card.addEventListener('click', function(){ window.location = pageHref(slug); });
 
     var iw = document.createElement('div'); iw.className = 'prop-img-wrap';
-    var img = document.createElement('img'); img.src = hero; img.alt = name; img.loading = 'lazy';
+    var img = document.createElement('img'); img.src = hero; img.alt = name; img.loading = 'lazy'; img.style.objectPosition = heroPos(p);
     iw.appendChild(img);
     var ov = document.createElement('div'); ov.className = 'prop-overlay'; iw.appendChild(ov);
     var bottom = document.createElement('div'); bottom.className = 'prop-bottom';

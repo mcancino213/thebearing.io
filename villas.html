@@ -1270,6 +1270,7 @@ initVillaScale();
       var st = String(p.status||'').toLowerCase();
       if (st !== 'live' && st !== 'coming-soon') return;
       var img = (p.photos && p.photos.hero && p.photos.hero.length) ? (p.photos.hero[p.photos.hero.length>2?1:0].url || p.photos.hero[p.photos.hero.length>2?1:0]) : '';
+      var imgPos = (function(){try{var h=p.photos.hero;var x=h[h.length>2?1:0];return x.cardPos||x.position||'center';}catch(e){return 'center';}})(); // v80m: honour the saved focal point so the building stays in frame
       if (!img) return;
 
       var slug = res.slug;
@@ -1298,7 +1299,7 @@ initVillaScale();
       var card = document.createElement('div');
       card.innerHTML = '<div class="voyage-divider"></div>' +
         '<div class="voyage"' + (window.tbScaleAttrs ? window.tbScaleAttrs(p) : '') + ' onclick="window.location=\'' + href + '\'" style="cursor:pointer;">' +
-          '<div class="voyage-bg"><img src="' + esc(img) + '" alt="' + esc(p.name||slug) + '" loading="lazy"><div class="voyage-bg-scrim"></div></div>' +
+          '<div class="voyage-bg"><img src="' + esc(img) + '" alt="' + esc(p.name||slug) + '" loading="lazy" style="object-position:' + esc(imgPos) + ';"><div class="voyage-bg-scrim"></div></div>' +
           '<div class="voyage-content"><div class="voyage-left">' +
             '<div class="voyage-num">' + ('0' + voyageNum).slice(-2) + '</div>' +
             '<div class="voyage-meta-top"><span class="voyage-type">' + esc(p.type||'Villa') + '</span>' + statusPill +
