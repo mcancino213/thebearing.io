@@ -643,6 +643,10 @@ id = "aa0c885871474266966e50f0676dd019"
 - assets/version.js: build-version badge, bottom-left on EVERY page (admin/partner/customer). RULE: bump TB_VERSION in assets/version.js in the same commit as any site change.
 - v78m admin-bookings universal detail drawer; v78n search auto-Envoy + split sections + refine + uniform cards; v78o stripe decline button reset + intelligent Similar journeys.
 
+## v79t (2026-12-02) — mobile account menu and mobile chat
+- assets/account-sidebar.js: on phones (<768px) the account sidebar is an off-canvas drawer opened by the top-bar hamburger (which previously had no styling on account pages and was invisible). The drawer also lists the main site links. Applies to every page that loads account-sidebar.js (conversations, bookings, my-account, saved, settings, preferences).
+- conversations.html: phones show one pane at a time — the conversation list, then the thread full-screen with a back arrow. Wider bubbles, 16px input (no iOS zoom), safe-area padding, Envoy button hidden while a thread is open.
+
 ## v79s (2026-12-02) — simultaneous messages no longer lost
 - envoy.js: each posted message is also written to its own KV key (convmsg:<conv>:<msgId>, 2-day TTL). tbMergeJournal() folds any journal entries missing from the thread array back in whenever a thread is read or appended to. Replaces the v79r re-write retry, which ran into KV's one-write-per-second-per-key limit (one request returned 500).
 - Thread/index writes no longer throw on that limit.

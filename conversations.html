@@ -527,6 +527,31 @@ html, body { height: 100%; }
   .ch-layout .ch-context{display:none;}
 }
 
+
+/* ── v79t: phone layout — one pane at a time (list, then thread) ── */
+.ch-back-btn{display:none;}
+@media (max-width:767px){
+  .ch-layout,.ch-layout.context-hidden{grid-template-columns:1fr!important;}
+  .ch-layout .ch-context{display:none!important;}
+  .ch-layout .ch-thread{display:none;}
+  .ch-layout.thread-open .ch-sidebar{display:none;}
+  .ch-layout.thread-open .ch-thread{display:flex;}
+  .ch-sidebar{border-right:none;}
+  .ch-back-btn{display:flex;align-items:center;justify-content:center;width:36px;height:36px;margin-left:-4px;border:none;background:none;color:var(--ink);cursor:pointer;flex-shrink:0;border-radius:8px;}
+  .ch-back-btn:active{background:rgba(80,55,25,.08);}
+  .ch-thread-hdr{padding:10px 12px!important;gap:10px!important;}
+  .ch-thread-avatar{width:36px!important;height:36px!important;}
+  .ch-thread-info{min-width:0;}
+  .ch-thread-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .ch-thread-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .ch-msgs{padding-left:12px!important;padding-right:12px!important;}
+  .ch-msg{max-width:88%!important;}
+  .ch-msg-actions{display:none!important;}
+  .ch-input-wrap{padding:8px 10px calc(10px + env(safe-area-inset-bottom))!important;}
+  .ch-input{font-size:16px!important;}
+  .ch-input-hint{display:none!important;}
+  body:has(.ch-layout.thread-open) .ci-fab{display:none!important;}
+}
 /* ── LEFT: Conversation list ── */
 .ch-sidebar{
   border-right:1px solid var(--border-hi);
@@ -2045,6 +2070,7 @@ function chBuildConvItem(c) {
 
 function chOpen(id) {
   chActiveId = id;
+  var _lay = document.getElementById('ch-layout'); if (_lay) _lay.classList.add('thread-open'); // v79t: phones show the thread full-screen
   chRenderList();
   // v74m: capture unread count BEFORE marking read so the renderer can
   // insert an unread-divider at the right place. Reading conv.unreadGuest
@@ -2131,6 +2157,16 @@ function chRenderThread(conv, msgs) {
   sub.innerHTML = '<span>via The Bearing · private</span>';
   info.appendChild(name);
   info.appendChild(sub);
+
+  // v79t: back to the list (phones only; hidden on desktop by CSS)
+  var backBtn = document.createElement('button');
+  backBtn.type = 'button'; backBtn.className = 'ch-back-btn'; backBtn.setAttribute('aria-label', 'Back to conversations');
+  backBtn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>';
+  backBtn.addEventListener('click', function() {
+    var lay = document.getElementById('ch-layout'); if (lay) lay.classList.remove('thread-open');
+    chActiveId = null; chRenderList();
+  });
+  hdr.appendChild(backBtn);
 
   // v74p: Email notifications — icon-only bell button (was a verbose pill
   // saying "Email notifications [Off|switch|On]"). 32×32 button, bell SVG

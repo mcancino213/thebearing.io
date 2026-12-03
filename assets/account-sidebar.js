@@ -206,3 +206,66 @@
     init();
   }
 })();
+
+// ── v79t: mobile account menu ─────────────────────────────────────────
+// On phones the account sidebar was always open and covered the page.
+// It is now an off-canvas drawer opened by the hamburger in the top bar.
+// The drawer also carries the main site links, so one menu does both jobs.
+(function() {
+  if (window.__tbAcctMobile) return; window.__tbAcctMobile = true;
+  var css = ''
+    + '.tb-m-only{display:none;}'
+    + '@media(max-width:767px){'
+    +   '.nav{padding:0 14px!important;}'
+    +   '.nav-tagline{display:none!important;}'
+    +   '.nav-links-desktop{display:none!important;}'
+    +   '.nav-menu-btn{display:flex!important;flex-direction:column;justify-content:center;gap:5px;width:42px;height:42px;padding:0 9px;margin-left:8px;background:none;border:1px solid rgba(80,55,25,.16);border-radius:10px;cursor:pointer;flex-shrink:0;}'
+    +   '.nav-menu-btn span{display:block;height:2px;border-radius:2px;background:#1e1810;transition:transform .2s,opacity .2s;}'
+    +   'body.tb-acct-open .nav-menu-btn span:nth-child(1){transform:translateY(7px) rotate(45deg);}'
+    +   'body.tb-acct-open .nav-menu-btn span:nth-child(2){opacity:0;}'
+    +   'body.tb-acct-open .nav-menu-btn span:nth-child(3){transform:translateY(-7px) rotate(-45deg);}'
+    +   '.account-wrap .sidebar{position:fixed!important;top:var(--nav-h,66px)!important;left:0;bottom:0;height:auto!important;width:84vw;max-width:330px;z-index:350;transform:translateX(-104%);transition:transform .28s cubic-bezier(.32,.72,0,1);box-shadow:8px 0 40px rgba(30,24,16,.18);padding-bottom:calc(20px + env(safe-area-inset-bottom));}'
+    +   'body.tb-acct-open .account-wrap .sidebar{transform:none;}'
+    +   '.tb-acct-backdrop{position:fixed;left:0;right:0;bottom:0;top:var(--nav-h,66px);background:rgba(30,24,16,.38);z-index:340;opacity:0;pointer-events:none;transition:opacity .25s;}'
+    +   'body.tb-acct-open .tb-acct-backdrop{opacity:1;pointer-events:auto;}'
+    +   '.tb-m-only{display:block;}'
+    +   '.sidebar-item{padding:12px 10px!important;font-size:.92rem!important;}'
+    +   '.account-wrap .main{padding-left:16px;padding-right:16px;}'
+    + '}';
+  var st = document.createElement('style'); st.id = 'tb-acct-mobile-css'; st.textContent = css;
+  document.head.appendChild(st);
+
+  function isMobile() { return window.matchMedia('(max-width:767px)').matches; }
+  function setOpen(open) {
+    document.body.classList.toggle('tb-acct-open', !!open);
+    var b = document.getElementById('nav-menu-btn');
+    if (b) b.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  function init() {
+    var sidebar = document.querySelector('.account-wrap .sidebar');
+    var btn = document.getElementById('nav-menu-btn');
+    if (!sidebar || !btn) return;
+    if (!document.querySelector('.tb-acct-backdrop')) {
+      var bd = document.createElement('div'); bd.className = 'tb-acct-backdrop';
+      bd.addEventListener('click', function() { setOpen(false); });
+      document.body.appendChild(bd);
+    }
+    // One hamburger: on phones it opens the account drawer.
+    btn.removeAttribute('onclick');
+    btn.onclick = function(e) {
+      if (isMobile()) { e.preventDefault(); setOpen(!document.body.classList.contains('tb-acct-open')); }
+      else if (typeof window.toggleMenu === 'function') window.toggleMenu();
+    };
+    var nav = sidebar.querySelector('.sidebar-nav');
+    if (nav && !nav.querySelector('.tb-m-only')) {
+      var wrap = document.createElement('div'); wrap.className = 'tb-m-only';
+      var links = [['The Envoy', '/the-envoy.html'], ['Hotels', '/hotels.html'], ['Cruises', '/cruises.html'], ['Villas', '/villas.html'], ['Search', '/search.html'], ['Journal', '/journal.html'], ['How we choose', '/how-we-choose.html']];
+      var h = '<div class="sidebar-section-label">Explore</div>';
+      links.forEach(function(l) { h += '<a class="sidebar-item" href="' + l[0 + 1] + '">' + l[0] + '</a>'; });
+      wrap.innerHTML = h; nav.appendChild(wrap);
+    }
+    sidebar.addEventListener('click', function(e) { if (e.target.closest && e.target.closest('a.sidebar-item')) setOpen(false); });
+    window.addEventListener('resize', function() { if (!isMobile()) setOpen(false); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
