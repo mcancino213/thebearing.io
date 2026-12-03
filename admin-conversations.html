@@ -1316,6 +1316,29 @@ function fmt(d) {
   return new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric'});
 }
 
+// v79v: the inbox loads the newest 200 conversations; "Load older" fetches
+// the next 200 at a time so nothing is out of reach.
+var tbOlder = [], tbOlderPages = 0, tbConvTotal = 0;
+function tbWithOlder(fresh) {
+  var seen = {}; fresh.forEach(function(c){ seen[c.id] = 1; });
+  return fresh.concat(tbOlder.filter(function(c){ return !seen[c.id] && c.status !== 'archived'; }));
+}
+function tbOlderBtn() {
+  var el = document.getElementById('conv-list'); if (!el) return;
+  var old = document.getElementById('tb-load-older'); if (old) old.remove();
+  if (tbConvTotal <= 200 * (tbOlderPages + 1)) return;
+  var b = document.createElement('button');
+  b.id = 'tb-load-older'; b.type = 'button'; b.textContent = 'Load older conversations';
+  b.style.cssText = 'display:block;width:calc(100% - 24px);margin:12px;padding:10px;border:1px solid rgba(80,55,25,.18);background:#fff;border-radius:8px;font:inherit;font-size:.8rem;color:#5a4f43;cursor:pointer;';
+  b.onclick = function() {
+    b.disabled = true; b.textContent = 'Loading…';
+    fetch('/api/conversation?offset=' + (200 * (tbOlderPages + 1))).then(function(r){ return r.json(); }).then(function(d) {
+      tbOlderPages++; tbOlder = tbOlder.concat(d.conversations || []); tbConvTotal = d.total || tbConvTotal;
+      conversations = tbWithOlder(conversations); renderList();
+    }).catch(function(){ b.disabled = false; b.textContent = 'Load older conversations'; });
+  };
+  el.appendChild(b);
+}
 function loadList() {
   fetch('/api/conversation')
     .then(function(r) {
@@ -1323,7 +1346,8 @@ function loadList() {
       return r.json();
     })
     .then(function(data){
-      conversations = (data.conversations || []).filter(function(c){ return c.status !== 'archived'; });
+      tbConvTotal = data.total || 0;
+      conversations = tbWithOlder((data.conversations || []).filter(function(c){ return c.status !== 'archived'; }));
       var countEl = document.getElementById('conv-list-count');
       if (countEl) {
         var unread = conversations.filter(function(c){ return c.unreadAdmin > 0; }).length;
@@ -1361,7 +1385,8 @@ function loadList() {
     });
 }
 
-function renderList() {
+function renderList() { renderListInner(); tbOlderBtn(); }
+function renderListInner() {
   var el = document.getElementById('conv-list');
   if (!conversations.length) {
     el.innerHTML = '';
@@ -3068,7 +3093,8 @@ function updateUnreadIndicator() {
 setInterval(function() {
   if (document.hidden) return;
   fetch('/api/conversation').then(function(r){ return r.json(); }).then(function(data) {
-    conversations = (data.conversations || []).filter(function(c){ return c.status !== 'archived'; });
+    tbConvTotal = data.total || tbConvTotal;
+    conversations = tbWithOlder((data.conversations || []).filter(function(c){ return c.status !== 'archived'; }));
     if (!document.querySelector('#conv-list .conv-item.active')) renderList();
     updateUnreadIndicator();
     if (window.refreshAdminUnreadBadge) window.refreshAdminUnreadBadge();

@@ -147,7 +147,7 @@ async function verifyClerkJWT(token, env) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     CUSTOMER_ONLY_EMAILS = String((env && env.CUSTOMER_ONLY_EMAILS) || '')
       .split(',').map(function(e) { return e.toLowerCase().trim(); }).filter(Boolean); // v79g
@@ -2050,7 +2050,7 @@ export default {
         await dropFromList('__conversations_index', out.convs);
         for (const k of Object.keys(guestKeys)) await dropFromList(k, out.convs);
         for (const k of Object.keys(propKeys)) await dropFromList(k, out.convs);
-        try { await recomputeUnreadCounters(env); } catch (_) {}
+        try { tbBg(ctx, recomputeUnreadCounters(env)); /* v79v: off the response path */ } catch (_) {}
       }
       return jsonResponse({ ok: true, ...out });
     }
@@ -2548,7 +2548,7 @@ export default {
             await env.DOSSIERS.put('prop:' + slug + ':convs', JSON.stringify(pIdsC));
           }
           booking.conversationId = bookingConvId;
-          try { await recomputeUnreadCounters(env); } catch(_) {}
+          try { tbBg(ctx, recomputeUnreadCounters(env)); /* v79v: off the response path */ } catch(_) {}
         } catch (convErr) {
           console.error('[Booking] conversation create failed (non-fatal):', convErr && convErr.message);
           bookingConvId = '';
@@ -2934,7 +2934,7 @@ View in admin: https://thebearing.io/admin-bookings.html
       if (!env.DOSSIERS) return jsonResponse({ error: 'KV not bound' }, 500);
       const filterGuestId = url.searchParams.get('guestId');
       if (url.searchParams.get('force') === 'recompute') {
-        await recomputeUnreadCounters(env);
+        tbBg(ctx, recomputeUnreadCounters(env)); /* v79v: off the response path */
       }
       const counterRaw = await env.DOSSIERS.get('__unread_counters');
       const counter = counterRaw ? JSON.parse(counterRaw) : null;
@@ -3059,7 +3059,9 @@ View in admin: https://thebearing.io/admin-bookings.html
         if (!requesterAdmin) return adminDenied();
         const rawIndex = await env.DOSSIERS.get('__conversations_index');
         const ids = rawIndex ? JSON.parse(rawIndex) : [];
-        const convs = (await Promise.all(ids.slice(-200).map(async i => {
+        const _off = Math.max(0, parseInt(url.searchParams.get('offset') || '0', 10) || 0); // v79v: pages of 200, newest first
+        const _end = Math.max(0, ids.length - _off);
+        const convs = (await Promise.all(ids.slice(Math.max(0, _end - 200), _end).map(async i => {
           const r = await env.DOSSIERS.get('conversation:' + i);
           return r ? JSON.parse(r) : null;
         }))).filter(Boolean).reverse();
@@ -3092,7 +3094,7 @@ View in admin: https://thebearing.io/admin-bookings.html
             }
           } catch(_) {}
         }));
-        return jsonResponse({ conversations: convs });
+        return jsonResponse({ conversations: convs, total: ids.length, offset: _off });
       }
 
       // POST — create conversation or send message
@@ -3241,7 +3243,7 @@ View in admin: https://thebearing.io/admin-bookings.html
           }
 
           // Update aggregate counters
-          await recomputeUnreadCounters(env);
+          tbBg(ctx, recomputeUnreadCounters(env)); /* v79v: off the response path */
 
           // v73at: Three emails fire here:
           //   (1) NEW \u2014 guest enquiry confirmation. Fires regardless of
@@ -3411,7 +3413,13 @@ View in admin: https://thebearing.io/admin-bookings.html
           // disables the composer, but a direct API caller could otherwise
           // bypass that. Belt-and-suspenders.
           if (conv.status === 'archived') {
-            return jsonResponse({ error: 'conversation is archived (read-only)' }, 409);
+            // v79v: only cancelled enquiries are read-only. A thread that admin
+            // simply archived reopens when someone writes in it, so a guest is
+            // never left with a live enquiry they cannot message.
+            let _closed = /^enquiry_cancelled/.test(conv.archivedReason || '');
+            if (!_closed && conv.bookingRef) { try { const _b = await env.DOSSIERS.get('booking:' + conv.bookingRef); if (_b && JSON.parse(_b).status === 'cancelled') _closed = true; } catch (_) {} }
+            if (_closed) return jsonResponse({ error: 'conversation is archived (read-only)' }, 409);
+            conv.status = 'open'; delete conv.archivedAt; delete conv.archivedReason; conv.reopenedAt = new Date().toISOString();
           }
           { // v79r: the role comes from who is signed in, not from the request
             const _roles = await tbActorRoles(conv.propertySlug, conv.guestId, conv.guestEmail);
@@ -3581,6 +3589,20 @@ View in admin: https://thebearing.io/admin-bookings.html
           // but each journal entry is a separate key and is never lost; readers
           // merge any journal entries missing from the array (tbMergeJournal).
           try { await env.DOSSIERS.put('convmsg:' + id + ':' + msg.id, JSON.stringify(msg), { expirationTtl: 172800 }); } catch (_) {}
+          // v79v: a couple of seconds later, check our message survived and put
+          // it back if a simultaneous post overwrote it (delays are spaced past
+          // KV's one-write-per-second-per-key limit).
+          tbBg(ctx, (async function() {
+            for (let _t = 0; _t < 2; _t++) {
+              await new Promise(function(r) { setTimeout(r, 1300 + Math.floor(Math.random() * 2600)); });
+              const _raw = await env.DOSSIERS.get('conversation:' + id + ':messages');
+              let _arr = []; try { _arr = _raw ? JSON.parse(_raw) : []; } catch (_) {}
+              if (_arr.some(function(m) { return m.id === msg.id; })) continue;
+              _arr.push(msg);
+              _arr.sort(function(a, b) { return String(a.sentAt || '').localeCompare(String(b.sentAt || '')); });
+              try { await env.DOSSIERS.put('conversation:' + id + ':messages', JSON.stringify(_arr)); } catch (_) {}
+            }
+          })());
 
           const nowMs = Date.now();
           if (role === 'admin' || role === 'partner') {
@@ -3591,7 +3613,7 @@ View in admin: https://thebearing.io/admin-bookings.html
           }
 
           // Update aggregate counters
-          await recomputeUnreadCounters(env);
+          tbBg(ctx, recomputeUnreadCounters(env)); /* v79v: off the response path */
 
           // Email notification to the other party
           if (env.RESEND_API_KEY) {
@@ -3818,7 +3840,7 @@ View in admin: https://thebearing.io/admin-bookings.html
         if (markReadFor === 'guest') conv.unreadGuest = 0;
         if (status) conv.status = status;
         await env.DOSSIERS.put('conversation:' + id, JSON.stringify(conv));
-        await recomputeUnreadCounters(env);
+        tbBg(ctx, recomputeUnreadCounters(env)); /* v79v: off the response path */
         return jsonResponse({ ok: true });
       }
     }
@@ -4016,7 +4038,7 @@ View in admin: https://thebearing.io/admin-bookings.html
 
         // v74b: refresh sidebar counters so admin/partner nav badges reflect
         // the new loop message immediately.
-        try { await recomputeUnreadCounters(env); } catch(_) {}
+        try { tbBg(ctx, recomputeUnreadCounters(env)); /* v79v: off the response path */ } catch(_) {}
 
         return jsonResponse({ ok: true, loop, message: msg });
       }
@@ -4039,7 +4061,7 @@ View in admin: https://thebearing.io/admin-bookings.html
           loop.resolvedAt = new Date().toISOString();
           await env.DOSSIERS.put(loopKey, JSON.stringify(loop));
           // Recompute counters so sidebar drops the loop-attention indicator.
-          try { await recomputeUnreadCounters(env); } catch(_) {}
+          try { tbBg(ctx, recomputeUnreadCounters(env)); /* v79v: off the response path */ } catch(_) {}
           return jsonResponse({ ok: true, loop });
         }
 
@@ -4056,7 +4078,7 @@ View in admin: https://thebearing.io/admin-bookings.html
             loop.unreadPartner = 0;
           }
           await env.DOSSIERS.put(loopKey, JSON.stringify(loop));
-          try { await recomputeUnreadCounters(env); } catch(_) {}
+          try { tbBg(ctx, recomputeUnreadCounters(env)); /* v79v: off the response path */ } catch(_) {}
           return jsonResponse({ ok: true, loop });
         }
 
@@ -5118,7 +5140,7 @@ View in admin: https://thebearing.io/admin-bookings.html
 
       await env.DOSSIERS.put('conversation:' + convId, JSON.stringify(conv));
       await env.DOSSIERS.put('conversation:' + convId + ':messages', JSON.stringify(messages));
-      await recomputeUnreadCounters(env);
+      tbBg(ctx, recomputeUnreadCounters(env)); /* v79v: off the response path */
 
       // v73ao: log the resulting counter state for this guest so we can confirm
       // recompute actually wrote the increment. If the counter for this guest
@@ -5894,7 +5916,7 @@ View in admin: https://thebearing.io/admin-bookings.html
           await env.DOSSIERS.put('conversation:' + convId + ':messages', JSON.stringify(messages));
           // Bump unread counters
           if (typeof recomputeUnreadCounters === 'function') {
-            await recomputeUnreadCounters(env);
+            tbBg(ctx, recomputeUnreadCounters(env)); /* v79v: off the response path */
           }
           console.log('[Offer card] posted into conv ' + convId + ' for offer ' + offer.id);
         } catch (e) {
@@ -6548,7 +6570,7 @@ View in admin: https://thebearing.io/admin-bookings.html
           await env.DOSSIERS.put('conversation:' + convId, JSON.stringify(conv));
           await env.DOSSIERS.put('conversation:' + convId + ':messages', JSON.stringify(messages));
           if (typeof recomputeUnreadCounters === 'function') {
-            await recomputeUnreadCounters(env);
+            tbBg(ctx, recomputeUnreadCounters(env)); /* v79v: off the response path */
           }
         } catch (e) {
           console.error('[Amendment card] failed:', e && e.stack || e);
@@ -7229,7 +7251,7 @@ View in admin: https://thebearing.io/admin-bookings.html
                 conv.unreadAdmin = (conv.unreadAdmin || 0) + 1;
                 await env.DOSSIERS.put('conversation:' + convId, JSON.stringify(conv));
                 await env.DOSSIERS.put('conversation:' + convId + ':messages', JSON.stringify(messages));
-                try { await recomputeUnreadCounters(env); } catch(_) {}
+                try { tbBg(ctx, recomputeUnreadCounters(env)); /* v79v: off the response path */ } catch(_) {}
               }
             } catch (e) {
               console.error('[zero-deposit conv message] failed:', e && e.message);
@@ -7450,7 +7472,7 @@ View in admin: https://thebearing.io/admin-bookings.html
               conv.unreadAdmin = (conv.unreadAdmin || 0) + 1;
               await env.DOSSIERS.put('conversation:' + convId, JSON.stringify(conv));
               await env.DOSSIERS.put('conversation:' + convId + ':messages', JSON.stringify(messages));
-              try { await recomputeUnreadCounters(env); } catch(_) {}
+              try { tbBg(ctx, recomputeUnreadCounters(env)); /* v79v: off the response path */ } catch(_) {}
             }
           }
         } catch (e) {
@@ -7693,7 +7715,7 @@ View in admin: https://thebearing.io/admin-bookings.html
             conv.unreadAdmin = (conv.unreadAdmin || 0) + 1;
             await env.DOSSIERS.put('conversation:' + convId, JSON.stringify(conv));
             await env.DOSSIERS.put('conversation:' + convId + ':messages', JSON.stringify(messages));
-            try { await recomputeUnreadCounters(env); } catch(_) {}
+            try { tbBg(ctx, recomputeUnreadCounters(env)); /* v79v: off the response path */ } catch(_) {}
             console.log('[Sync payment] posted booking_confirmed system message to conversation ' + convId);
           }
         } catch (e) {
@@ -8266,7 +8288,7 @@ View in admin: https://thebearing.io/admin-bookings.html
                 // payment. Same pattern as other places that write conv.unread*
                 // (admin reply at line 2042, decline at line 3309, etc.) —
                 // each writer is responsible for triggering recompute.
-                try { await recomputeUnreadCounters(env); } catch(_) {}
+                try { tbBg(ctx, recomputeUnreadCounters(env)); /* v79v: off the response path */ } catch(_) {}
               }
             } catch (e) {
               console.error('[Stripe webhook] conversation message post failed:', e && e.message);
@@ -8769,6 +8791,11 @@ async function tbMergeJournal(env, convId, messages) {
     try { await env.DOSSIERS.put('conversation:' + convId + ':messages', JSON.stringify(messages)); } catch (_) {}
   } catch (e) { console.error('[journal] merge failed:', e && e.message); }
   return messages;
+}
+// v79v: run a promise after the response has been sent (falls back to nothing
+// special if no execution context is available — the promise still runs).
+function tbBg(ctx, promise) {
+  try { if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(Promise.resolve(promise).catch(function() {})); else Promise.resolve(promise).catch(function() {}); } catch (_) {}
 }
 async function tbGuestNotifyOn(env, convId) {
   if (!convId) return true;
@@ -9896,36 +9923,32 @@ async function recomputeUnreadCounters(env) {
     const guests = {};
     const props = {};
     const propsLoop = {}; // v74b: per-property partner-loop-unread (mirrors props)
-    for (const id of ids) {
-      const cRaw = await env.DOSSIERS.get('conversation:' + id);
-      if (!cRaw) continue;
-      const c = JSON.parse(cRaw);
-      if (c.status === 'archived') continue;
+    // v79v: read in parallel batches (was one conversation at a time).
+    const rows = [];
+    for (let i = 0; i < ids.length; i += 25) {
+      const part = await Promise.all(ids.slice(i, i + 25).map(async function(id) {
+        try {
+          const cRaw = await env.DOSSIERS.get('conversation:' + id);
+          if (!cRaw) return null;
+          const c = JSON.parse(cRaw);
+          if (c.status === 'archived') return null;
+          let loop = null;
+          try { const lr = await env.DOSSIERS.get('conversation:' + id + ':loop'); loop = lr ? JSON.parse(lr) : null; } catch (_) {}
+          return { c: c, loop: loop };
+        } catch (_) { return null; }
+      }));
+      part.forEach(function(x) { if (x) rows.push(x); });
+    }
+    for (const row of rows) {
+      const c = row.c;
       if ((c.unreadAdmin || 0) > 0) admin++;
-      if ((c.unreadGuest || 0) > 0 && c.guestId) {
-        guests[c.guestId] = (guests[c.guestId] || 0) + (c.unreadGuest || 0);
+      if ((c.unreadGuest || 0) > 0 && c.guestId) guests[c.guestId] = (guests[c.guestId] || 0) + (c.unreadGuest || 0);
+      if ((c.unreadAdmin || 0) > 0 && c.propertySlug) props[c.propertySlug] = (props[c.propertySlug] || 0) + 1;
+      const loop = row.loop;
+      if (loop && loop.active) {
+        if ((loop.unreadAdmin || 0) > 0) adminLoop++;
+        if ((loop.unreadPartner || 0) > 0 && c.propertySlug) propsLoop[c.propertySlug] = (propsLoop[c.propertySlug] || 0) + 1;
       }
-      // Partner unread piggybacks on unreadAdmin (same recipient pool currently)
-      if ((c.unreadAdmin || 0) > 0 && c.propertySlug) {
-        props[c.propertySlug] = (props[c.propertySlug] || 0) + 1;
-      }
-      // v74b: roll loop-unread into the sidebar count. Loop messages count
-      // as conversations-needing-attention so the partner/admin notice from
-      // anywhere in the app. We track these in separate fields so the client
-      // can style the badge differently (terracotta hint) when loop activity
-      // is included.
-      try {
-        const loopRaw = await env.DOSSIERS.get('conversation:' + id + ':loop');
-        if (loopRaw) {
-          const loop = JSON.parse(loopRaw);
-          if (loop.active) {
-            if ((loop.unreadAdmin || 0) > 0) adminLoop++;
-            if ((loop.unreadPartner || 0) > 0 && c.propertySlug) {
-              propsLoop[c.propertySlug] = (propsLoop[c.propertySlug] || 0) + 1;
-            }
-          }
-        }
-      } catch(_) { /* loop key missing or malformed — ignore */ }
     }
     await env.DOSSIERS.put('__unread_counters', JSON.stringify({
       admin, guests, props,

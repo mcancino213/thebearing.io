@@ -643,6 +643,13 @@ id = "aa0c885871474266966e50f0676dd019"
 - assets/version.js: build-version badge, bottom-left on EVERY page (admin/partner/customer). RULE: bump TB_VERSION in assets/version.js in the same commit as any site change.
 - v78m admin-bookings universal detail drawer; v78n search auto-Envoy + split sections + refine + uniform cards; v78o stripe decline button reset + intelligent Similar journeys.
 
+## v79v (2026-12-02) — remaining QA items
+- Sends are fast again: unread counters are recomputed after the response (ctx.waitUntil via tbBg) and read conversations in parallel batches of 25. fetch() now takes ctx.
+- Simultaneous messages: each post re-checks the thread 1.3–3.9 s later (twice) and restores its message if a concurrent post overwrote it; the per-message journal from v79s stays as the backstop.
+- A thread that admin archived reopens when the guest or property writes in it. Cancelled enquiries stay read-only.
+- Admin inbox: GET /api/conversation takes ?offset= and returns total; the inbox has a "Load older conversations" button (200 per page).
+- Removed archive-conv.html, unarchive-conv.html, list-convs.html (one-off pages with a hard-coded conversation id; they sent no session token).
+
 ## v79u (2026-12-02) — mobile polish
 - Account pages on phones: the closed Envoy drawer no longer casts a grey shadow down the right edge; version badge hidden on phones (it sat on top of the message box).
 
