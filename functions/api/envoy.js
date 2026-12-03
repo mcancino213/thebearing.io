@@ -9763,6 +9763,7 @@ function renderEmailShell(opts) {
     + '<tr><td align="center">'
     + '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="560" style="max-width:560px;width:100%;background:#faf7f1;border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgba(30,24,16,.04);">'
     + '<tr><td style="padding:36px 32px 8px;text-align:center;border-bottom:1px solid rgba(80,55,25,.08);">'
+    + '<img src="https://thebearing.io/assets/email-logo.png" width="48" height="48" alt="The Bearing" style="display:block;margin:0 auto 14px;border:0;border-radius:11px;">' // v79y: brand mark
     + '<div style="font-family:\'Cormorant Garamond\',Georgia,\'Times New Roman\',serif;font-size:1.7rem;font-weight:500;letter-spacing:.32em;color:#1e1810;text-transform:uppercase;">The Bearing</div>'
     + '<div style="font-family:Geist,system-ui,sans-serif;font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:#9a7230;margin-top:6px;">Curated travel</div>'
     + '</td></tr>'

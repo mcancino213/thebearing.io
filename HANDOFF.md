@@ -643,6 +643,10 @@ id = "aa0c885871474266966e50f0676dd019"
 - assets/version.js: build-version badge, bottom-left on EVERY page (admin/partner/customer). RULE: bump TB_VERSION in assets/version.js in the same commit as any site change.
 - v78m admin-bookings universal detail drawer; v78n search auto-Envoy + split sections + refine + uniform cards; v78o stripe decline button reset + intelligent Similar journeys.
 
+## v79y (2026-12-02) — brand mark in emails
+- renderEmailShell: the favicon mark (assets/email-logo.png, 144px, shown at 48px) sits above the wordmark in every branded email.
+- bimi.svg at the site root: the mark in SVG Tiny PS format, ready for a BIMI DNS record (default._bimi.thebearing.io TXT "v=BIMI1; l=https://thebearing.io/bimi.svg;"). The sender avatar in inboxes comes from the mail provider (BIMI / Gravatar / Google profile for bookings@thebearing.io), not from the email body.
+
 ## v79x (2026-12-02) — payment-intent hygiene (from payment QA)
 - One open PaymentIntent per offer/amendment: create-intent stores payment_intent_id on the record and re-uses it on retry (was a new intent every time, so a leftover attempt could be charged a second time). Already-paid returns code ALREADY_PAID.
 - The open intent is cancelled at Stripe when the offer is withdrawn, declined, superseded, the enquiry is cancelled, or an amendment is declined/superseded. Before, a payment in progress could still complete and confirm a withdrawn/declined/cancelled booking.
