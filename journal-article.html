@@ -1066,6 +1066,7 @@ body.ci-open{margin-right:clamp(320px,25vw,480px);}.ci-fab.drawer-open{right:cal
       document.getElementById('art-meta').textContent=meta;
       if(a.hero){ document.getElementById('art-hero').style.display='block'; document.getElementById('art-hero-img').src=a.hero; document.getElementById('art-hero-img').alt=a.title; }
       render(a.body, document.getElementById('art-body'));
+      try{var _f=document.getElementById('ssr-fallback');if(_f)_f.remove();}catch(_e){} // v81a
       if(a.property_slug){
         fetch('/api/property?slug='+encodeURIComponent(a.property_slug)).then(function(r){return r.json();}).then(function(pr){
           var p=pr&&pr.data; if(!p) return;

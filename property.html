@@ -1406,6 +1406,7 @@ async function loadProperty(){
     propData=d.data;
     try {
       renderProperty(d.data,slug);
+      try{var _f=document.getElementById('ssr-fallback');if(_f)_f.remove();}catch(_e){} // v81a: drop the server-rendered crawler copy once the real page is up
     } catch(renderErr) {
       clearTimeout(stuck);
       console.error('[Property] renderProperty failed for slug:', slug, renderErr);

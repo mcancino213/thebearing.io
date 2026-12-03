@@ -18,6 +18,7 @@
 // node:https. The default SDK HTTP client would fail to load on Pages Functions.
 // See https://github.com/stripe/stripe-node — the README has a Cloudflare section.
 import Stripe from 'stripe';
+import { handleSeo } from '../_lib/seo.js'; // v81a: SEO + AI-engine layer
 
 const CF_ACCOUNT_ID = 'd62dd7db798247bb6cc9ff18ff7ee84f';
 const CF_ACCOUNT_HASH = 'YyCqpmHo4EG6ShyDMCRcVQ';
@@ -162,6 +163,13 @@ export default {
           'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Admin-Email, X-Clerk-Session'
         }
       });
+    }
+
+    // v81a: SEO/AI layer — sitemap, llms.txt, robots, server-rendered head + crawlable content.
+    // Returns null for anything it doesn't own (and on any error), so pages are never broken by it.
+    if (request.method === 'GET' || request.method === 'HEAD') {
+      const seoRes = await handleSeo(request, env, ctx);
+      if (seoRes) return seoRes;
     }
 
     // ── Admin auth helper ─────────────────────────────────────────

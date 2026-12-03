@@ -816,3 +816,14 @@ Known, not changed: unread counters are recomputed across all conversations on e
 
 ## v80x — Envoy opens about the property you are on
 - property.html: first-open greeting + 4 suggestion chips are property-specific (vessel / villa / stay variants from propData.type + pricing_model); still invites anything else. Legacy nour-el-nil.html got the cruise version statically. Other pages keep the generic greeting.
+
+## v81a — SEO + AI-engine layer
+- NEW `functions/_lib/seo.js` (imported at the top of `envoy.js` fetch; GET/HEAD only; returns null on any error so pages never break). Generates from live KV records only (no invented facts):
+  - `/sitemap.xml` (static pages, every live property w/ hero image, guides, journal), `/robots.txt` (Cloudflare's managed block is prepended by the edge — see note), `/llms.txt`, `/llms-full.txt`.
+  - `/property?slug=` and `/journal-article?slug=`: server-rendered title, description (keeps `id="page-desc"` — property.html updates it client-side), canonical, OG/Twitter, JSON-LD @graph (Organization, WebSite, WebPage, Hotel/LodgingBusiness/TouristTrip, BreadcrumbList, FAQPage) + a crawlable text block `#ssr-fallback` that property.html / journal-article.html remove after the client render.
+  - `/`, `/hotels`, `/cruises`, `/villas`, `/journal`: head + JSON-LD ItemList + a permanent crawlable collection index (`#ssr-index`) at the bottom of the page.
+  - `/guides`, `/guides/<country|category|theme>`, `/guides/best-time-to-go`, `/guides/starting-rates`, `/faq`: generated into the new template `guide.html` (noindex as a raw file; the Worker sets real head).
+- `wrangler.toml`: `run_worker_first = [...]` so those paths reach the Worker before the static asset.
+- Static head tags (description, canonical, OG, Twitter, JSON-LD, robots) added to the 12 public static pages; `noindex,nofollow` added to 42 admin/partner/account pages. Marker `<!-- seo:v81a -->`.
+- NOTE: Cloudflare "Managed robots.txt" currently disallows GPTBot, ClaudeBot, Google-Extended, CCBot, etc. (training crawlers). Dashboard setting, not code.
+- NOTE: homepage/search still show hardcoded "214 + Curated Hotels / 17 + Boutique Cruises" while the live collection is 30 properties — content decision pending.
