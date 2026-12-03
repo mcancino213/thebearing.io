@@ -773,3 +773,6 @@ Known, not changed: unread counters are recomputed across all conversations on e
 
 ## v80i (2026-12-02)
 - Admin-only /api/founding-member/admin/reconcile: recomputes counter from actual records (fixed a stale reserved count left by a deleted test record).
+
+## v80j (2026-12-02)
+- Phone gutters: .module-inner now 16px both sides (right was 0, so "See all" touched the edge); .h-scroll rows get scroll-padding so the first card no longer snaps flush to the left edge.

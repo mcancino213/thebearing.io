@@ -409,4 +409,10 @@
   .book-bar-btn,.book-bar-enq-btn{width:auto!important;flex:0 0 auto!important;padding:10px 14px!important;gap:8px!important;font-size:.78rem!important;white-space:nowrap;}
   .book-bar-btn-icon{display:none!important;}
   html body .ci-drawer .ci-input,html body #ci-drawer .ci-input{font-size:16px!important;}
+  /* v80j: consistent 16px page gutters. Section headers had no right padding (See all touched the edge) and
+     snap rows snapped the first card flush to the screen edge. */
+  html body .module-inner{padding-left:16px!important;padding-right:16px!important;}
+  html body .h-scroll{padding-left:16px!important;padding-right:16px!important;scroll-padding-left:16px;scroll-padding-right:16px;}
+  html body .cabin-scroll,html body .similar-scroll{scroll-padding-left:16px;scroll-padding-right:16px;}
+  html body .see-all{white-space:nowrap;}
 }
