@@ -543,7 +543,7 @@ window.addEventListener('load', async function() {
       if (_el('st-name')) _el('st-name').textContent = user.fullName || [user.firstName, user.lastName].filter(Boolean).join(' ') || 'Add your name';
       if (_el('st-email')) _el('st-email').textContent = (user.primaryEmailAddress && user.primaryEmailAddress.emailAddress) || '';
       if (_el('st-pw')) _el('st-pw').textContent = user.passwordEnabled ? 'Password set' : 'Signed in with Google or an email link';
-      fetch('/api/founding-member/me?guestId=' + encodeURIComponent(user.id)).then(function(r){ return r.ok ? r.json() : null; }).then(function(fm){
+      window.Clerk.session.getToken().then(function(t){ return fetch('/api/founding-member/me?guestId=' + encodeURIComponent(user.id), { headers: { Authorization: 'Bearer ' + t } }); }).then(function(r){ return r.ok ? r.json() : null; }).then(function(fm){
         if (!_el('st-member') || !fm || !fm.number || (fm.status !== 'awarded' && fm.status !== 'pending')) return;
         _el('st-member').innerHTML = '\u2726 Founding Member \u00b7 #' + fm.number + (fm.status === 'pending' ? '<div style="font-size:.72rem;color:var(--stone);margin-top:2px;">Pending confirmation</div>' : '');
       }).catch(function(){});
