@@ -1658,6 +1658,13 @@ window.addEventListener('load', async function() {
       + '<div id="clerk-signin-overlay" style="width:100%;max-width:420px;"></div>'
       + '<a href="/" style="font-size:.8rem;color:#b05830;text-decoration:none;font-weight:500;margin-top:8px;">\u2190 Back to The Bearing</a>';
     document.body.appendChild(overlay);
+    // v79q: Google/Apple sign-in does a full-page round trip that lands on the
+    // homepage. Remember this page (with its ?id= / ?ref=) so the homepage
+    // sends the guest straight back here after signing in.
+    overlay.addEventListener('click', function() {
+      try { localStorage.setItem('tb_signin_intent', JSON.stringify({ target: location.pathname + location.search + location.hash, setAt: Date.now() })); } catch(e) {}
+    }, true);
+
 
     // v74i: preserve the current URL (including query params like ?id=X)
     // as the post-sign-in destination. Previously hardcoded to /my-account

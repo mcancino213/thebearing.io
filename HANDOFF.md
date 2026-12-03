@@ -643,6 +643,10 @@ id = "aa0c885871474266966e50f0676dd019"
 - assets/version.js: build-version badge, bottom-left on EVERY page (admin/partner/customer). RULE: bump TB_VERSION in assets/version.js in the same commit as any site change.
 - v78m admin-bookings universal detail drawer; v78n search auto-Envoy + split sections + refine + uniform cards; v78o stripe decline button reset + intelligent Similar journeys.
 
+## v79q (2026-12-02) — email links survive sign-in
+- Customer pages (conversations, bookings, my-account, saved, settings, preferences): clicking inside the sign-in overlay stores tb_signin_intent with the current URL, so an email link like conversations.html?id=X is restored after a Google/Apple round trip that lands on the homepage.
+- index.html: the intent bounce no longer needs __clerk_handshake in the URL; without it, it waits for Clerk to report a signed-in user (max 10 s) and then redirects. Intent still expires after 3 minutes.
+
 ## v79p (2026-12-02) — collision-safe refs, QA purge endpoint
 - envoy.js: tbUniqueRef() — booking (TB-) and offer (OFR-) reference numbers now retry until the KV key is free. Before, a new booking could silently overwrite an existing one (only 9,000 TB refs per year).
 - envoy.js: POST /api/admin/qa-purge {refs, convIds} (admin only, max 8 each per call) hard-deletes scenario-test bookings, their offers and conversations. Only records whose guest name starts "QA Test" are touched.

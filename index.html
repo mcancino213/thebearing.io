@@ -1067,7 +1067,10 @@
 // the handshake parameter and establish the session. Redirecting too fast
 // would lose the session. We give it 800ms.
 (function() {
-  if (!location.search || location.search.indexOf('__clerk_handshake') === -1) return;
+  // v79q: no longer requires the __clerk_handshake parameter — some sign-in
+  // round trips (Google on mobile) come back without it. Without the
+  // parameter we wait until Clerk reports a signed-in user before bouncing.
+  var hasHandshake = !!location.search && location.search.indexOf('__clerk_handshake') !== -1;
   var raw = null;
   try { raw = localStorage.getItem('tb_signin_intent'); } catch(e) {}
   if (!raw) return;
@@ -1080,11 +1083,20 @@
     try { localStorage.removeItem('tb_signin_intent'); } catch(e) {}
     return;
   }
-  // Consume the intent immediately so a reload doesn't redirect again.
-  try { localStorage.removeItem('tb_signin_intent'); } catch(e) {}
-  setTimeout(function() {
+  function tbBounce() {
+    // Consume the intent so a reload doesn't redirect again.
+    try { localStorage.removeItem('tb_signin_intent'); } catch(e) {}
     window.location.href = intent.target;
-  }, 800);
+  }
+  if (hasHandshake) { setTimeout(tbBounce, 800); return; }
+  var tries = 0;
+  var iv = setInterval(function() {
+    tries++;
+    if (window.Clerk && window.Clerk.loaded) {
+      clearInterval(iv);
+      if (window.Clerk.user) tbBounce();
+    } else if (tries > 40) { clearInterval(iv); }
+  }, 250);
 })();
 </script>
 
