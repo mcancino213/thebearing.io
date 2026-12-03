@@ -9112,7 +9112,10 @@ function creditsComputeBalances(ledger) {
     else if (e.status === 'expired') expiredCents += amt;
   }
   // available redeemable balance = sum of earned (positive minus negative)
-  const availableEarnedCents = earnedCents;
+  // v80q FIX: redemptions are 'used' entries (negative) and were never subtracted, so a redeemed balance still
+  // looked fully available. Available = earned + used (used is negative). Reversed redemptions drop out on their own.
+  const grossEarnedCents = earnedCents;
+  const availableEarnedCents = Math.max(0, earnedCents + usedCents);
   const redeemableMilestones = Math.floor(availableEarnedCents / CREDITS_GOAL_CENTS);
   let expiresAt = null;
   if (lastEarnedAt && availableEarnedCents > 0) {
@@ -9126,7 +9129,7 @@ function creditsComputeBalances(ledger) {
     pendingCents, earnedCents: availableEarnedCents, usedCents,
     voidedCents, expiredCents,
     redeemableMilestones, expiresAt, lastEarnedAt,
-    stepCents: CREDITS_STEP_CENTS, redeemableCents,
+    lifetimeEarnedCents: grossEarnedCents, stepCents: CREDITS_STEP_CENTS, redeemableCents,
     freeCruiseReady: availableEarnedCents >= CREDITS_GOAL_CENTS,
     toFreeCruiseCents: Math.max(0, CREDITS_GOAL_CENTS - availableEarnedCents)
   };
@@ -9349,18 +9352,8 @@ async function creditsReverseRedemption(env, memberId, originalBookingRef, entry
   if (redeem.reversedAt) return { ok: true, skipped: 'already_reversed' };
   redeem.status = 'reversed';
   redeem.reversedAt = new Date().toISOString();
-  // Add an equal positive earn entry so balance is restored.
-  state.ledger.push({
-    id: creditsNewId(),
-    type: 'adjust',
-    status: 'earned',
-    amount: -(Number(redeem.amount) || -CREDITS_GOAL_CENTS),
-    reason: (note ? note + ' — ' : '') + 'Redemption reversed' + (originalBookingRef ? ' — booking ' + originalBookingRef : ''),
-    sourceEvent: 'redemption_reversed',
-    sourceBookingRef: originalBookingRef,
-    createdAt: new Date().toISOString(),
-    promotedAt: new Date().toISOString(),
-  });
+  if (note) redeem.reverseNote = note;
+  // v80q: a reversed redemption simply stops counting as 'used', so the credits are back in the balance.
   await creditsSaveLedger(env, memberId, state.ledger);
   return { ok: true };
 }

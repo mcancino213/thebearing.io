@@ -453,6 +453,7 @@ window.addEventListener('load', async function() {
       if (e.usedOnBookingRef) meta.push('used on '+e.usedOnBookingRef);
       if (e.stayDate) meta.push('stay '+fmtDate(e.stayDate));
       if (e.reason) meta.push(e.reason);
+      if (e.reverseNote) meta.push('reversed: '+e.reverseNote);
       if (e.actor) meta.push('by '+e.actor);
       var rev = (e.type==='redeem' && e.status==='used') ? ' <button class="btn btn-sm btn-danger" data-rev="'+esc(e.id)+'" data-mem="'+esc(cur)+'" style="padding:2px 8px;font-size:11px;">Reverse</button>' : '';
       h += '<div style="padding:10px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;"><div style="flex:1;min-width:0;"><div style="font-size:13px;"><strong>'+esc(e.type)+'</strong> · <span style="color:'+col+'">'+esc(e.status)+'</span>'+(e.freeCruise?' <span class="pill p-accent">free cruise</span>':'')+rev+'</div><div style="font-size:11.5px;color:var(--text3);margin-top:2px;">'+esc(fmtDate(e.createdAt)+(meta.length?' · '+meta.join(' · '):''))+'</div></div><div style="font-family:JetBrains Mono,monospace;font-size:13px;font-weight:600;color:'+(e.amount>=0?'var(--emerald)':'var(--red)')+'">'+fmt(e.amount)+'</div></div>';

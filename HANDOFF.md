@@ -799,3 +799,6 @@ Known, not changed: unread counters are recomputed across all conversations on e
 ## v80q (2026-12-03) — Reserve Credits: $1,000 steps + admin page rebuild
 - Credits usable in whole $1,000 steps up to the earned balance; $4,000+ flagged as a free cruise. creditsRedeem(opts) generalised (automatic checkout flow still $4,000). New /api/credits/admin/reverse; admin/redeem takes amountCents, note, stayDate (ref OR note required); admin list returns redemptions[] + per-member redeemableCents/voided/expired.
 - admin-credits.html rebuilt: tiles, members tab (search + filters, progress bar), usage log tab (filters, reverse, CSV), member drawer (progress with $1k ticks, mark-used form, adjustments, ledger with reverse, CSV). Guest wording updated (about, collections, index, founding-member, my-account).
+
+## v80r (2026-12-03) — Reserve Credits balance fix
+- Bug found by testing v80q: redeemed credits were never subtracted from the earned balance (a redeemed $4,000 still looked available). earnedCents is now earned minus used (lifetimeEarnedCents added). Reversal just marks the redemption reversed (no extra +entry).
