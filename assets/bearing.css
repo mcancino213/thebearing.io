@@ -408,4 +408,5 @@
   .book-bar-perks span{overflow:hidden;text-overflow:ellipsis;}
   .book-bar-btn,.book-bar-enq-btn{width:auto!important;flex:0 0 auto!important;padding:10px 14px!important;gap:8px!important;font-size:.78rem!important;white-space:nowrap;}
   .book-bar-btn-icon{display:none!important;}
+  html body .ci-drawer .ci-input,html body #ci-drawer .ci-input{font-size:16px!important;}
 }

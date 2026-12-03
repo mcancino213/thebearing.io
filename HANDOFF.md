@@ -758,3 +758,8 @@ Known, not changed: unread counters are recomputed across all conversations on e
 - v80c: phone safety net in bearing.css (no sideways scroll, eyebrow wrap, FAB compact, hero input size).
 - v80d/e: enquiry form prefills name/email from the signed-in account and always submits under the account email; removed the "Sarah Mitchell" placeholder and the default cabin; inputs 16px on phones (no iOS zoom); date row fits; hamburger added to the Nour El Nil nav; price + "Enquire to book" now sit on ONE row on phones (book-bar).
 - qa-tmp/ is a temporary audit harness; remove after the sweep.
+
+## v80f (2026-12-02) — Envoy on Nour El Nil, chat input zoom
+- Nour El Nil page sent its stored chat history (including `_type`/`_cards` bookkeeping fields) to the model, so any 2nd question after a property-card answer failed with "lost my connection" (400 from the API). History is now reduced to role/content and context-switch markers are dropped.
+- Envoy chat input is 16px on phones (iOS no longer zooms).
+- Founding Member #2/#3 (QA test accounts) revoked.
