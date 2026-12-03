@@ -2737,7 +2737,7 @@ View in admin: https://thebearing.io/admin-bookings.html
                   heading: 'New booking request',
                   intro: '<strong>' + eGuestFull + '</strong> just submitted a booking at ' + ePropLabel + '.',
                   bodyHtml: adminBodyHtml,
-                  ctaUrl: 'https://thebearing.io/admin-bookings.html',
+                  ctaUrl: 'https://thebearing.io/admin-bookings.html?ref=' + encodeURIComponent(ref),
                   ctaLabel: 'Open in admin',
                   refLabel: ref
                 }
@@ -6443,7 +6443,7 @@ View in admin: https://thebearing.io/admin-bookings.html
                     heading: 'Offer declined',
                     intro: 'The booking is back to <code style="background:rgba(80,55,25,.08);padding:2px 6px;border-radius:4px;font-size:.85em;">enquiry</code> \u2014 partner can build a fresh offer.',
                     bodyHtml: declineDetailsHtml,
-                    ctaUrl: 'https://thebearing.io/admin-bookings.html',
+                    ctaUrl: 'https://thebearing.io/admin-bookings.html?ref=' + encodeURIComponent(bookingDecline.ref),
                     ctaLabel: 'Open in admin',
                     refLabel: bookingDecline.ref
                   }
@@ -8523,7 +8523,7 @@ async function sendBookingConfirmedEmails(env, booking, bookingRef, depositPaid)
                   heading: 'Booking confirmed',
                   intro: 'Deposit received and the booking is locked in.',
                   bodyHtml: adminDetailsHtml,
-                  ctaUrl: 'https://thebearing.io/admin-bookings',
+                  ctaUrl: 'https://thebearing.io/admin-bookings.html?ref=' + encodeURIComponent(bookingRef),
                   ctaLabel: 'Open in admin',
                   refLabel: bookingRef
                 }

@@ -457,6 +457,8 @@ async function loadBookings() {
     var data = await res.json();
     console.log('[Bookings] API response:', data);
     allBookings = data.bookings || [];
+    // v80o: deep link from emails (?ref=TB-…) opens that booking's detail once, on first load
+    if (!window.__deepRefDone) { window.__deepRefDone = true; try { var _dr = new URLSearchParams(location.search).get('ref'); if (_dr) { setTimeout(function(){ if (allBookings.some(function(x){ return x.ref === _dr; })) openBookingDetail(_dr); else toast(_dr + ' is no longer in the list (cancelled or removed).'); }, 400); } } catch(_) {} }
 
     // Stats
     var pending = allBookings.filter(function(b) { return b.status === 'pending'; }).length;

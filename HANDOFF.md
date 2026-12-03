@@ -789,3 +789,6 @@ Known, not changed: unread counters are recomputed across all conversations on e
 ## v80n (2026-12-03) — Envoy live lookup
 - envoy-drawer.js: the Envoy may now web-search (max 2) for area/season/event/current-practicality questions the dossier+sources do not cover; reply parser joins all text blocks; rule text CI_LOOKUP_RULE appended to every system prompt (never searches for Bearing prices/availability, never sends guests to booking platforms, official requirements = verify). property.html: cached sources capped to a ~24k char budget in the prompt. Legacy nour-el-nil.html keeps its own inline chat (unchanged).
 - Guide-section dossier backfill completed for secret-atlas-svalbard, gypsy-by-mekong-kingdoms, nour-el-nil-x, family-hotel-sonnwies, arijiju. Layer 5 source caching run for all properties (admin /api/source).
+
+## v80o (2026-12-03) — admin email deep links
+- Admin "Booking confirmed", "New booking" and "Offer declined" emails now link to admin-bookings.html?ref=<ref>; admin-bookings.html opens that booking detail on first load (toast if the ref is gone).
