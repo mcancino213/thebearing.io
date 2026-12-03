@@ -48,6 +48,7 @@
     // trust it for future loads in this tab.
     try { sessionStorage.removeItem(AUTH_FLAG); } catch(e) {}
     sessionStorage.setItem('tb_admin_denied_reason', reason || 'not_authorized');
+    try { localStorage.setItem('tb_admin_next', JSON.stringify({ target: location.pathname + location.search, setAt: Date.now() })); } catch(e) {} // v79r
     window.location.replace('/admin-login.html');
   }
 

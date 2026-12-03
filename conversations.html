@@ -2482,7 +2482,7 @@ function chRenderMessagesInto(wrap, conv, messages) {
       bubble.innerHTML =
         '<div class="ch-od-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17l-5-5 5-5"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg></div>' +
         '<div class="ch-od-body">' +
-          '<div class="ch-od-title">Offer declined</div>' +
+          '<div class="ch-od-title">' + chEsc(m.noticeTitle || 'Offer declined') + '</div>' +
           '<div class="ch-od-text">' + chEsc(odMainText) + '</div>' +
           (odReason ? '<div class="ch-od-reason">\u201C' + chEsc(odReason) + '\u201D</div>' : '') +
         '</div>';

@@ -62,6 +62,7 @@
     } catch(e) {}
     try { sessionStorage.setItem('tb_pp_denied_reason', reason || 'not_signed_in'); } catch(e) {}
     // Use replace() so the back button doesn't return to the gated page.
+    try { localStorage.setItem('tb_pp_next', JSON.stringify({ target: location.pathname + location.search, setAt: Date.now() })); } catch(e) {} // v79r
     window.location.replace('/pp-login');
   }
 

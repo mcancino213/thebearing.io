@@ -643,6 +643,20 @@ id = "aa0c885871474266966e50f0676dd019"
 - assets/version.js: build-version badge, bottom-left on EVERY page (admin/partner/customer). RULE: bump TB_VERSION in assets/version.js in the same commit as any site change.
 - v78m admin-bookings universal detail drawer; v78n search auto-Envoy + split sections + refine + uniform cards; v78o stripe decline button reset + intelligent Similar journeys.
 
+## v79r (2026-12-02) — fixes from the 100-scenario QA run
+Server (envoy.js) — identity now comes from the signed-in session, never from a role, slug or email in the request:
+- tbActorRoles(): messages, reactions, mark-read, notify-toggle (POST), mark-seen, offers (create/send/withdraw/edit), decline, cancel-enquiry, checkout intents, amendments and the admin–partner loop all check the session. Booking status PATCH/DELETE and saved replies are admin-only. Enquiry creation needs a signed-in user who owns the email.
+- Offers: refused on cancelled/confirmed bookings, wrong property, past expiry, totals <= 0 / > $10M / deposit under $0.50. A newly sent offer supersedes the live one and clears the pending change request. Withdraw returns the booking to enquiry, applies a pending change request and posts an "Offer withdrawn" notice. Guests can't read drafts.
+- Decline: refused on confirmed bookings; booking returns to the guest's requested dates; thread request panel kept in step.
+- Cancel posts an "Enquiry cancelled" notice. Admin manual confirm copies the agreed totals and marks the offer accepted. adminNotes never sent to non-admins.
+- Amendments: previous total falls back to the agreed offer; a new amendment supersedes the pending one; guest email respects the mute. Admin can start a loop.
+- Validation: enquiry dates/party size (tbCheckEnquiry), unknown property, empty/over-long messages, invalid status values.
+- Concurrency: message and index writes verify-and-retry (tbListEnsure) so simultaneous writes are far less likely to drop entries (KV has no transactions; not a hard guarantee). Message ids carry a random suffix. Read receipts (readAt) now set on mark-read. Admin inbox shows the latest 200 (was 50).
+Pages:
+- admin-gate.js / partner-gate.js remember the page you were headed to; admin-login / pp-login return you there (TB_NEXT) instead of always the dashboard.
+- The three chat views show a custom title on notice cards (noticeTitle).
+Known, not changed: unread counters are recomputed across all conversations on every message (3–5 s at ~100 conversations); archive-conv/unarchive-conv/list-convs utility pages send no session token.
+
 ## v79q (2026-12-02) — email links survive sign-in
 - Customer pages (conversations, bookings, my-account, saved, settings, preferences): clicking inside the sign-in overlay stores tb_signin_intent with the current URL, so an email link like conversations.html?id=X is restored after a Google/Apple round trip that lands on the homepage.
 - index.html: the intent bounce no longer needs __clerk_handshake in the URL; without it, it waits for Clerk to report a signed-in user (max 10 s) and then redirects. Intent still expires after 3 minutes.

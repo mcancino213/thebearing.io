@@ -1,5 +1,17 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head>
+<script>
+// v79r: after sign-in, go to the page the email link pointed at (set by the
+// gate script), not always the dashboard. Only same-portal paths, 15 min max.
+var TB_NEXT = (function() {
+  try {
+    var o = JSON.parse(localStorage.getItem('tb_admin_next') || 'null');
+    if (o && o.target && o.setAt && Date.now() - o.setAt < 15 * 60 * 1000 && /^\/admin-[\w-]+(\.html)?(\?[^#<>"']*)?$/.test(o.target)) return o.target;
+  } catch(e) {}
+  return '/admin-dashboard';
+})();
+</script>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Admin Login — The Bearing</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="alternate icon" href="/favicon.ico" sizes="any">
@@ -283,7 +295,7 @@ window.addEventListener('load', async function() {
     var m = document.getElementById('clerk-sign-in');
     if (!m) return;
     m.addEventListener('click', function() {
-      try { localStorage.setItem('tb_signin_intent', JSON.stringify({ target: '/admin-dashboard', setAt: Date.now() })); } catch(e) {}
+      try { localStorage.setItem('tb_signin_intent', JSON.stringify({ target: TB_NEXT, setAt: Date.now() })); } catch(e) {}
     }, true);
   })();
 
@@ -311,7 +323,7 @@ window.addEventListener('load', async function() {
   // If already signed in: verify admin and redirect to dashboard, OR show denial without mounting sign-in
   if (window.Clerk.user) {
     if (await serverIsAdmin()) {
-      window.location.href = '/admin-dashboard';
+      window.location.href = TB_NEXT;
       return;
     } else {
       // Signed in but not an admin — show message; offer "switch account"
@@ -339,9 +351,9 @@ window.addEventListener('load', async function() {
     // property OAuth actually honors; Fallback covers the no-other-target case;
     // afterSignInUrl kept for backward-compat with inline-form sign-ins. All
     // point at the clean URL (no .html) so the redirect isn't itself redirected.
-    afterSignInUrl: '/admin-dashboard',
-    signInForceRedirectUrl: '/admin-dashboard',
-    signInFallbackRedirectUrl: '/admin-dashboard',
+    afterSignInUrl: TB_NEXT,
+    signInForceRedirectUrl: TB_NEXT,
+    signInFallbackRedirectUrl: TB_NEXT,
     socialProvider: ['google', 'apple'],
     waitlistMode: false,
   });
@@ -349,7 +361,7 @@ window.addEventListener('load', async function() {
   window.Clerk.addListener(function(resources) {
     if (resources.user) {
       serverIsAdmin().then(function(ok) {
-        if (ok) { window.location.href = '/admin-dashboard'; }
+        if (ok) { window.location.href = TB_NEXT; }
         else { showDenialMessage('not_authorized'); }
       });
     }

@@ -282,6 +282,24 @@ export default {
     // partnerDenied() — uniform 403 response shape for partner gate failures.
     // Distinct error message helps the client know to redirect to /pp-login
     // vs other failure modes.
+    // v79r: who is the signed-in requester relative to a conversation/booking?
+    // Returns the roles they may act as. Never trusts a role, slug or email
+    // typed into the request body.
+    async function tbActorRoles(slug, guestId, guestEmail) {
+      const roles = [];
+      if (await isAdmin()) { roles.push('admin'); roles.push('partner'); }
+      const uid = await getRequesterUserId();
+      if (!uid) return roles;
+      if (slug && roles.indexOf('partner') === -1 && await isPartnerOf(slug, uid)) roles.push('partner');
+      const emails = await getRequesterEmails();
+      const ge = String(guestEmail || '').toLowerCase().trim();
+      if ((guestId && guestId === uid) || (ge && emails.indexOf(ge) !== -1)) roles.push('guest');
+      return roles;
+    }
+    function tbDenied() {
+      return jsonResponse({ error: 'not authorised', reason: 'sign_in_required' }, 403);
+    }
+
     function partnerDenied(reason) {
       return jsonResponse({ error: 'partner access required', reason: reason || 'unauthorized' }, 403);
     }
@@ -2053,6 +2071,7 @@ export default {
       if (!bookingRaw) return jsonResponse({ error: 'booking not found' }, 404);
       const booking = JSON.parse(bookingRaw);
 
+      if (role === 'partner' && !(await isAdmin()) && !(await isPartnerOf(booking.slug || booking.propertySlug || '', await getRequesterUserId()))) return partnerDenied('not_partner'); // v79r
       if (role === 'partner') booking.seenByPartner = true;
       if (role === 'admin')   booking.seenByAdmin = true;
       booking.updatedAt = new Date().toISOString();
@@ -2386,15 +2405,15 @@ export default {
           if (!requesterId) return partnerDenied('not_signed_in');
           // Guest of this booking? (match Clerk user id, or owned email)
           if (data.guestId && data.guestId === requesterId) {
-            return jsonResponse({ ref, data, exists: true });
+            delete data.adminNotes; return jsonResponse({ ref, data, exists: true });
           }
           const emails = await getRequesterEmails();
           if (data.email && emails.indexOf(data.email.toLowerCase().trim()) !== -1) {
-            return jsonResponse({ ref, data, exists: true });
+            delete data.adminNotes; return jsonResponse({ ref, data, exists: true });
           }
           // Partner of the booking's property?
           if (data.slug && await isPartnerOf(data.slug, requesterId)) {
-            return jsonResponse({ ref, data, exists: true });
+            delete data.adminNotes; return jsonResponse({ ref, data, exists: true });
           }
           return partnerDenied('not_authorized_for_booking');
         }
@@ -2441,6 +2460,7 @@ export default {
             return b.email && b.email.toLowerCase().trim() === needle;
           });
         }
+        if (!requesterAdmin) bookings.forEach(function(b) { if (b) delete b.adminNotes; });
         return jsonResponse({ bookings: bookings.reverse() });
       }
 
@@ -2457,6 +2477,9 @@ export default {
         if (!email || !firstname || !property) {
           return jsonResponse({ error: 'email, firstname and property required' }, 400);
         }
+        // v79r: must be signed in; basic field sanity.
+        if (!(await getRequesterUserId())) return tbDenied();
+        { const _e = tbCheckEnquiry({ arrival, departure, guests }); if (_e) return jsonResponse({ error: _e }, 400); }
 
         // Generate booking reference
         const year = new Date().getFullYear();
@@ -2710,7 +2733,7 @@ View in admin: https://thebearing.io/admin-bookings.html
           const isAdminCaller = await isAdmin();
           const bookingEmail = (booking.email || '').toLowerCase().trim();
           const reqEmail = (requesterEmail || '').toLowerCase().trim();
-          if (!isAdminCaller && (!reqEmail || reqEmail !== bookingEmail)) {
+          if (!isAdminCaller && (await tbActorRoles('', booking.guestId, booking.email)).indexOf('guest') === -1) { // v79r: session, not typed email
             return jsonResponse({ error: 'not authorised to cancel this booking' }, 403);
           }
           const cancellableStatuses = ['enquiry', 'pending', 'offer_sent'];
@@ -2766,6 +2789,13 @@ View in admin: https://thebearing.io/admin-bookings.html
                 conv.status = 'archived';
                 conv.archivedAt = booking.cancelledAt;
                 conv.archivedReason = 'enquiry_cancelled_by_' + booking.cancelledBy;
+                try { // v79r: tell both sides in the thread
+                  const _mr = await env.DOSSIERS.get('conversation:' + booking.conversationId + ':messages');
+                  const _ms = _mr ? JSON.parse(_mr) : [];
+                  _ms.push({ id: 'msg_' + Date.now() + '_canc', role: 'system', type: 'offer_declined', noticeTitle: 'Enquiry cancelled', text: 'This enquiry was cancelled by ' + (booking.cancelledBy === 'admin' ? 'The Bearing' : 'the guest') + '.', senderName: 'The Bearing', sentAt: booking.cancelledAt, readAt: null });
+                  await env.DOSSIERS.put('conversation:' + booking.conversationId + ':messages', JSON.stringify(_ms));
+                  conv.lastMessageAt = booking.cancelledAt; conv.lastMessagePreview = 'Enquiry cancelled';
+                } catch (_) {}
                 await env.DOSSIERS.put('conversation:' + booking.conversationId, JSON.stringify(conv));
               }
             } catch (e) {
@@ -2797,6 +2827,29 @@ View in admin: https://thebearing.io/admin-bookings.html
         }
 
         // Legacy generic PATCH path (admin-driven status changes etc.)
+        // v79r: manual status changes are admin-only and validated.
+        if (!(await isAdmin())) return adminDenied();
+        if (status && ['enquiry', 'pending', 'offer_sent', 'confirmed', 'cancelled'].indexOf(status) === -1) return jsonResponse({ error: 'invalid status: ' + status }, 400);
+        if (paymentStatus && ['none', 'deposit_due', 'deposit_paid', 'paid', 'refunded'].indexOf(paymentStatus) === -1) return jsonResponse({ error: 'invalid paymentStatus: ' + paymentStatus }, 400);
+        if (status === 'confirmed' && booking.status !== 'confirmed' && booking.active_offer_id) {
+          // Manual confirm: record what was agreed, same as a paid checkout does.
+          try {
+            const _or = await env.DOSSIERS.get('offer:' + booking.active_offer_id);
+            if (_or) {
+              const _o = JSON.parse(_or);
+              booking.confirmed_total_amount = _o.total_amount || 0;
+              booking.confirmed_deposit_amount = _o.deposit_amount || 0;
+              booking.confirmed_balance_due_date = _o.balance_due_date || '';
+              booking.confirmed_inclusions = Array.isArray(_o.inclusions) ? _o.inclusions : [];
+              booking.confirmed_exclusions = _o.exclusions || '';
+              booking.confirmed_cancellation_terms = _o.cancellation_terms || '';
+              booking.confirmed_partner_notes = _o.partner_notes || '';
+              booking.confirmed_offer_id = _o.id;
+              booking.confirmed_currency = _o.currency || 'USD';
+              if (_o.status === 'sent') { _o.status = 'accepted'; _o.responded_at = new Date().toISOString(); _o.accepted_via = 'admin_manual'; await env.DOSSIERS.put('offer:' + _o.id, JSON.stringify(_o)); }
+            }
+          } catch (e) { console.error('[Booking PATCH] manual-confirm copy failed:', e && e.message); }
+        }
         if (status) booking.status = status;
         if (paymentStatus) booking.paymentStatus = paymentStatus;
         if (notes !== undefined) booking.adminNotes = notes;
@@ -2812,6 +2865,7 @@ View in admin: https://thebearing.io/admin-bookings.html
         const raw = await env.DOSSIERS.get('booking:' + ref);
         if (!raw) return jsonResponse({ error: 'booking not found' }, 404);
         const booking = JSON.parse(raw);
+        if (!(await isAdmin())) return adminDenied(); // v79r
         booking.status = 'cancelled';
         booking.updatedAt = new Date().toISOString();
         await env.DOSSIERS.put('booking:' + ref, JSON.stringify(booking));
@@ -3005,7 +3059,7 @@ View in admin: https://thebearing.io/admin-bookings.html
         if (!requesterAdmin) return adminDenied();
         const rawIndex = await env.DOSSIERS.get('__conversations_index');
         const ids = rawIndex ? JSON.parse(rawIndex) : [];
-        const convs = (await Promise.all(ids.slice(-50).map(async i => {
+        const convs = (await Promise.all(ids.slice(-200).map(async i => {
           const r = await env.DOSSIERS.get('conversation:' + i);
           return r ? JSON.parse(r) : null;
         }))).filter(Boolean).reverse();
@@ -3054,6 +3108,19 @@ View in admin: https://thebearing.io/admin-bookings.html
 
           if (!propertySlug || !guestEmail) {
             return jsonResponse({ error: 'propertySlug and guestEmail required' }, 400);
+          }
+          { // v79r: signed-in guest creating for themselves (or admin); real property; sane fields
+            const _uid = await getRequesterUserId();
+            const _adm = await isAdmin();
+            if (!_uid) return tbDenied();
+            if (!_adm) {
+              const _ems = await getRequesterEmails();
+              if (_ems.indexOf(String(guestEmail).toLowerCase().trim()) === -1) return tbDenied();
+              if (guestId && guestId !== _uid) return tbDenied();
+            }
+            if (propertySlug !== 'nour-el-nil' && !(await env.DOSSIERS.get(propertySlug + ':property'))) return jsonResponse({ error: 'property not found: ' + propertySlug }, 404);
+            const _e = tbCheckEnquiry(enquiry); if (_e) return jsonResponse({ error: _e }, 400);
+            if (firstMessage != null && (typeof firstMessage !== 'string' || firstMessage.length > 10000)) return jsonResponse({ error: 'message too long' }, 400);
           }
 
           // ── No existing conversation found — create new ──
@@ -3182,6 +3249,12 @@ View in admin: https://thebearing.io/admin-bookings.html
           //       receipt the guest expects.
           //   (2) Admin alert (gated by conv.notifyAdmin).
           //   (3) Partner alert (gated by shouldSendPartnerEmail).
+          // v79r: make sure simultaneous enquiries didn't knock this one out of the lists
+          await tbListEnsure(env, '__conversations_index', id);
+          await tbListEnsure(env, 'guest:' + (guestId || guestEmail) + ':convs', id);
+          await tbListEnsure(env, 'prop:' + propertySlug + ':convs', id);
+          if (conv.bookingRef) await tbListEnsure(env, '__bookings_index', conv.bookingRef);
+
           if (env.RESEND_API_KEY && firstMessage) {
             try {
               const eGuestName = escapeEmailHtml(guestName || '');
@@ -3340,6 +3413,13 @@ View in admin: https://thebearing.io/admin-bookings.html
           if (conv.status === 'archived') {
             return jsonResponse({ error: 'conversation is archived (read-only)' }, 409);
           }
+          { // v79r: the role comes from who is signed in, not from the request
+            const _roles = await tbActorRoles(conv.propertySlug, conv.guestId, conv.guestEmail);
+            if (_roles.indexOf(role || 'guest') === -1) return tbDenied();
+            if (typeof text !== 'string' || !text.trim()) return jsonResponse({ error: 'id and text required' }, 400);
+            if (text.length > 10000) return jsonResponse({ error: 'message too long (max 10,000 characters)' }, 400);
+            if (updateEnquiry && typeof updateEnquiry === 'object' && role === 'guest') { const _e = tbCheckEnquiry(updateEnquiry); if (_e) return jsonResponse({ error: _e }, 400); }
+          }
 
           // v73u: hoisted flag — set inside the updateEnquiry block if a
           // pendingChangeRequest was stored. Used later to swap the email
@@ -3352,7 +3432,7 @@ View in admin: https://thebearing.io/admin-bookings.html
 
           const now = new Date().toISOString();
           const msg = {
-            id: 'msg_' + Date.now(),
+            id: 'msg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
             role: role || 'guest',
             text, senderName: senderName || role,
             sentAt: now, readAt: null
@@ -3496,6 +3576,17 @@ View in admin: https://thebearing.io/admin-bookings.html
           await env.DOSSIERS.put('conversation:' + id + ':messages', JSON.stringify(messages));
 
           // Record last-reply timestamps for presence tracking
+          // v79r: if a simultaneous message overwrote ours, put it back.
+          for (let _t = 0; _t < 3; _t++) {
+            await new Promise(function(r) { setTimeout(r, 100 + Math.floor(Math.random() * 250)); });
+            const _chk = await env.DOSSIERS.get('conversation:' + id + ':messages');
+            let _arr = []; try { _arr = _chk ? JSON.parse(_chk) : []; } catch (_) {}
+            if (_arr.some(function(m) { return m.id === msg.id; })) break;
+            _arr.push(msg);
+            _arr.sort(function(a, b) { return String(a.sentAt).localeCompare(String(b.sentAt)); });
+            await env.DOSSIERS.put('conversation:' + id + ':messages', JSON.stringify(_arr));
+          }
+
           const nowMs = Date.now();
           if (role === 'admin' || role === 'partner') {
             await env.DOSSIERS.put('lastreply:property:' + conv.propertySlug, String(nowMs), { expirationTtl: 2592000 });
@@ -3671,6 +3762,10 @@ View in admin: https://thebearing.io/admin-bookings.html
         if (body.action === 'reaction') {
           const { id, messageId, emoji, role, userId } = body;
           if (!id || !messageId || !emoji) return jsonResponse({ error: 'id, messageId, emoji required' }, 400);
+          { const _cr = await env.DOSSIERS.get('conversation:' + id); // v79r
+            if (!_cr) return jsonResponse({ error: 'not found' }, 404);
+            const _c = JSON.parse(_cr);
+            if (!(await tbActorRoles(_c.propertySlug, _c.guestId, _c.guestEmail)).length) return tbDenied(); }
           const msgsRaw = await env.DOSSIERS.get('conversation:' + id + ':messages');
           if (!msgsRaw) return jsonResponse({ error: 'not found' }, 404);
           const messages = JSON.parse(msgsRaw);
@@ -3703,6 +3798,27 @@ View in admin: https://thebearing.io/admin-bookings.html
         const convRaw = await env.DOSSIERS.get('conversation:' + id);
         if (!convRaw) return jsonResponse({ error: 'not found' }, 404);
         const conv = JSON.parse(convRaw);
+        { // v79r
+          const _pr = await tbActorRoles(conv.propertySlug, conv.guestId, conv.guestEmail);
+          if (!_pr.length) return tbDenied();
+          if (markReadFor === 'guest' && _pr.indexOf('guest') === -1 && _pr.indexOf('admin') === -1) return tbDenied();
+          if (markReadFor === 'admin' && _pr.indexOf('partner') === -1) return tbDenied();
+          if (status) {
+            if (_pr.indexOf('admin') === -1) return tbDenied();
+            if (['open', 'archived'].indexOf(status) === -1) return jsonResponse({ error: 'invalid status: ' + status }, 400);
+          }
+          if (markReadFor === 'admin' || markReadFor === 'guest') { // read receipts
+            try {
+              const _mr = await env.DOSSIERS.get('conversation:' + id + ':messages');
+              const _ms = _mr ? JSON.parse(_mr) : []; let _ch = false; const _n = new Date().toISOString();
+              _ms.forEach(function(m) {
+                const fromGuest = m.role === 'guest';
+                if (!m.readAt && ((markReadFor === 'admin' && fromGuest) || (markReadFor === 'guest' && !fromGuest))) { m.readAt = _n; _ch = true; }
+              });
+              if (_ch) await env.DOSSIERS.put('conversation:' + id + ':messages', JSON.stringify(_ms));
+            } catch (_) {}
+          }
+        }
         if (markReadFor === 'admin') conv.unreadAdmin = 0;
         if (markReadFor === 'guest') conv.unreadGuest = 0;
         if (status) conv.status = status;
@@ -3751,7 +3867,7 @@ View in admin: https://thebearing.io/admin-bookings.html
         const adminCheck = await isAdmin();
         if (adminCheck) return { ok: true, isAdminCaller: true, conv };
         // Partner check — slug claim must match the conv's property
-        if (slugClaim && slugClaim === conv.propertySlug) {
+        if (conv.propertySlug && await isPartnerOf(conv.propertySlug, await getRequesterUserId())) { // v79r: real partner, not a typed slug
           return { ok: true, isAdminCaller: false, conv };
         }
         return { error: 'not authorized', status: 403 };
@@ -3796,17 +3912,14 @@ View in admin: https://thebearing.io/admin-bookings.html
         if (isFirstMessage) {
           // Only partners can initiate. Admin posting into a loop that doesn't
           // exist would be confusing — admin should reply, not initiate.
-          if (role !== 'partner') {
-            return jsonResponse({ error: 'only partner can initiate a loop' }, 400);
-          }
           loop = {
             active: true,
             requestedAt: now,
             resolvedAt: null,
             partnerSlug: conv.propertySlug || '',
             lastMessageAt: now,
-            unreadAdmin: 1,
-            unreadPartner: 0,
+            unreadAdmin: role === 'partner' ? 1 : 0,
+            unreadPartner: role === 'admin' ? 1 : 0,
           };
         } else {
           // If loop was resolved, reactivate it on a new message
@@ -3964,6 +4077,7 @@ View in admin: https://thebearing.io/admin-bookings.html
     // POST   → upsert; body: { id?, label, text }
     // DELETE ?id=X → remove
     if (url.pathname === '/api/saved-replies') {
+      if (!(await isAdmin())) return adminDenied(); // v79r
       if (!env.DOSSIERS) return jsonResponse({ error: 'KV not bound' }, 500);
       const KEY = '__saved_replies';
 
@@ -4101,6 +4215,11 @@ View in admin: https://thebearing.io/admin-bookings.html
           : jsonResponse({ error: 'conversation not found' }, 404);
       }
       const conv = JSON.parse(convRaw);
+
+      if (!isGet) { // v79r
+        const _nr = await tbActorRoles(conv.propertySlug, conv.guestId, conv.guestEmail);
+        if (_nr.indexOf(role) === -1 && _nr.indexOf('admin') === -1) return tbDenied();
+      }
 
       const flagKey = role === 'admin' ? 'notifyAdmin'
                     : role === 'partner' ? 'notifyPartner'
@@ -5820,6 +5939,7 @@ View in admin: https://thebearing.io/admin-bookings.html
           if (!okO && uidO && data.propertySlug && await isPartnerOf(data.propertySlug, uidO)) okO = true;
           if (!okO && data.bookingId) okO = await bookingAllows(data.bookingId);
           if (!okO) return jsonResponse({ error: 'not authorised' }, 403);
+          if (data.status === 'draft' && !adminO && !(uidO && data.propertySlug && await isPartnerOf(data.propertySlug, uidO))) return jsonResponse({ error: 'not authorised' }, 403); // v79r: drafts are private to the property
           return jsonResponse({ id, data, exists: true });
         }
         const bookingId = url.searchParams.get('bookingId');
@@ -5833,7 +5953,9 @@ View in admin: https://thebearing.io/admin-bookings.html
           const raw = await env.DOSSIERS.get('offer:' + oid);
           return raw ? JSON.parse(raw) : null;
         }));
-        return jsonResponse({ bookingId, offers: offers.filter(Boolean) });
+        let _list = offers.filter(Boolean);
+        if (!adminO && _list.length && !(uidO && _list[0].propertySlug && await isPartnerOf(_list[0].propertySlug, uidO))) _list = _list.filter(function(o) { return o.status !== 'draft'; }); // v79r
+        return jsonResponse({ bookingId, offers: _list });
       }
 
       // ─ POST ─
@@ -5883,6 +6005,16 @@ View in admin: https://thebearing.io/admin-bookings.html
           return jsonResponse({ error: 'booking not found: ' + body.bookingId }, 404);
         }
         const booking = JSON.parse(bookingRaw);
+        { // v79r: only the property (or admin) writes offers; guard state and amounts
+          if (!(await isAdmin()) && !(await isPartnerOf(body.propertySlug, await getRequesterUserId()))) return partnerDenied('not_partner_of_' + body.propertySlug);
+          const _bslug = booking.slug || booking.propertySlug || '';
+          if (_bslug && _bslug !== body.propertySlug) return jsonResponse({ error: 'this booking belongs to a different property' }, 400);
+          if (booking.status === 'cancelled') return jsonResponse({ error: 'this enquiry was cancelled — offers can no longer be sent on it' }, 400);
+          if (booking.status === 'confirmed' || booking.paymentStatus === 'deposit_paid' || booking.paymentStatus === 'paid') return jsonResponse({ error: 'this booking is already confirmed — use Amend Booking to propose a change' }, 400);
+          if (total > 10000000) return jsonResponse({ error: 'total_amount is too large' }, 400);
+          if (Math.round(total * commissionPct) < 50) return jsonResponse({ error: 'total is too small — the deposit would be under $0.50' }, 400);
+          if (body.valid_until && !(new Date(body.valid_until).getTime() > Date.now())) return jsonResponse({ error: 'valid_until must be in the future' }, 400);
+        }
         if (!Array.isArray(booking.offers)) booking.offers = [];
 
         // Generate offer ID. Format mirrors booking ref for consistency.
@@ -5944,7 +6076,7 @@ View in admin: https://thebearing.io/admin-bookings.html
           created_at: now,
           sent_at: sendImmediately ? now : null,
           responded_at: null,
-          supersedes: body.supersedes || null,
+          supersedes: body.supersedes || (sendImmediately && booking.active_offer_id) || null, // v79r: a new sent offer always replaces the live one
           superseded_by: null,
         };
 
@@ -5974,6 +6106,7 @@ View in admin: https://thebearing.io/admin-bookings.html
         booking.offers = (booking.offers || []).concat([offerId]);
         if (sendImmediately) {
           booking.active_offer_id = offerId;
+          delete booking.pendingChangeRequest; // v79r: the new offer answers it
           booking.status = 'offer_sent';
           // v73ai: sync the offer's trip details onto the booking. This is
           // the canonical place to do it \u2014 once an offer is sent, those
@@ -6026,6 +6159,10 @@ View in admin: https://thebearing.io/admin-bookings.html
 
         const now = new Date().toISOString();
 
+        // v79r: send / withdraw / edit are for the property or admin only.
+        if (['send', 'withdraw', 'edit-draft'].indexOf(body.action) !== -1) {
+          if (!(await isAdmin()) && !(await isPartnerOf(offer.propertySlug, await getRequesterUserId()))) return partnerDenied('not_partner');
+        }
         if (body.action === 'send') {
           if (offer.status !== 'draft') {
             return jsonResponse({ error: 'can only send from draft, current: ' + offer.status }, 400);
@@ -6036,6 +6173,14 @@ View in admin: https://thebearing.io/admin-bookings.html
           const brRaw = await env.DOSSIERS.get('booking:' + offer.bookingId);
           if (brRaw) {
             const booking = JSON.parse(brRaw);
+            if (booking.status === 'cancelled') return jsonResponse({ error: 'this enquiry was cancelled — offers can no longer be sent on it' }, 400);
+            if (booking.status === 'confirmed') return jsonResponse({ error: 'this booking is already confirmed — use Amend Booking to propose a change' }, 400);
+            if (offer.valid_until && !(new Date(offer.valid_until).getTime() > Date.now())) return jsonResponse({ error: 'this draft has expired — set a new valid-until date first' }, 400);
+            if (booking.active_offer_id && booking.active_offer_id !== offer.id) { // v79r: replace the live offer
+              try { const _pr = await env.DOSSIERS.get('offer:' + booking.active_offer_id);
+                if (_pr) { const _p = JSON.parse(_pr); if (_p.status === 'sent') { _p.status = 'superseded'; _p.superseded_by = offer.id; await env.DOSSIERS.put('offer:' + _p.id, JSON.stringify(_p)); } } } catch (_) {}
+            }
+            delete booking.pendingChangeRequest;
             booking.active_offer_id = offer.id;
             booking.status = 'offer_sent';
             // v73ai: sync offer trip details onto booking (see same logic in
@@ -6056,6 +6201,7 @@ View in admin: https://thebearing.io/admin-bookings.html
           if (offer.status !== 'draft' && offer.status !== 'sent') {
             return jsonResponse({ error: 'can only withdraw from draft or sent' }, 400);
           }
+          const _wasSent = offer.status === 'sent';
           offer.status = 'withdrawn';
           offer.responded_at = now;
           // Clear booking.active_offer_id if it was this one
@@ -6064,7 +6210,16 @@ View in admin: https://thebearing.io/admin-bookings.html
             const booking = JSON.parse(brRaw);
             if (booking.active_offer_id === offer.id) {
               booking.active_offer_id = null;
-              booking.status = 'pending';
+              booking.status = 'enquiry'; // v79r (was 'pending')
+              const _pcr = booking.pendingChangeRequest;
+              if (_pcr) { // the guest's requested change becomes the open request
+                if (_pcr.arrival) booking.arrival = _pcr.arrival;
+                if (_pcr.departure) booking.departure = _pcr.departure;
+                if (_pcr.guests) booking.guests = _pcr.guests;
+                if (_pcr.cabin) booking.room = _pcr.cabin;
+                delete booking.pendingChangeRequest;
+              }
+              if (_wasSent) await tbPostNotice(env, booking.conversationId, 'Offer withdrawn', 'The property withdrew its offer. Your enquiry is still open and a new offer can follow.', true);
             }
             booking.updatedAt = now;
             await env.DOSSIERS.put('booking:' + offer.bookingId, JSON.stringify(booking));
@@ -6084,10 +6239,12 @@ View in admin: https://thebearing.io/admin-bookings.html
           const bookingDecline = JSON.parse(brRawDecline);
           const bookingEmailDecline = (bookingDecline.email || '').toLowerCase().trim();
           const isAdminCaller = await isAdmin();
-          if (!isAdminCaller && (!reqEmail || reqEmail !== bookingEmailDecline)) {
+          if (!isAdminCaller && (await tbActorRoles('', bookingDecline.guestId, bookingDecline.email)).indexOf('guest') === -1) { // v79r
             return jsonResponse({ error: 'not authorised to decline this offer' }, 403);
           }
 
+          if (bookingDecline.status === 'confirmed') return jsonResponse({ error: 'this booking is already confirmed' }, 400); // v79r
+          let _pcrApplied = null;
           offer.status = 'declined';
           offer.responded_at = now;
           offer.declined_reason = (body.reason || '').slice(0, 500);
@@ -6107,6 +6264,7 @@ View in admin: https://thebearing.io/admin-bookings.html
             // the new state is a normal enquiry, not a flagged one.
             const pcr = bookingDecline.pendingChangeRequest;
             if (pcr) {
+              _pcrApplied = pcr;
               if (pcr.arrival)   bookingDecline.arrival   = pcr.arrival;
               if (pcr.departure) bookingDecline.departure = pcr.departure;
               if (pcr.guests)    bookingDecline.guests    = pcr.guests;
@@ -6144,6 +6302,18 @@ View in admin: https://thebearing.io/admin-bookings.html
                   readAt: null,
                   offerId: offer.id,
                 };
+                try { // v79r: keep the booking and the thread's request panel in step
+                  convDecline.enquiry = convDecline.enquiry || {};
+                  if (_pcrApplied) {
+                    ['arrival', 'departure', 'guests', 'cabin', 'notes'].forEach(function(k) { if (_pcrApplied[k]) convDecline.enquiry[k] = _pcrApplied[k]; });
+                  } else if (bookingDecline.status === 'enquiry') {
+                    const q = convDecline.enquiry; let _ch = false;
+                    if (q.arrival && q.departure) { bookingDecline.arrival = q.arrival; bookingDecline.departure = q.departure; _ch = true; }
+                    if (q.guests) { bookingDecline.guests = q.guests; _ch = true; }
+                    if (q.cabin) { bookingDecline.room = q.cabin; _ch = true; }
+                    if (_ch) await env.DOSSIERS.put('booking:' + offer.bookingId, JSON.stringify(bookingDecline));
+                  }
+                } catch (_) {}
                 messagesDecline.push(declineMsg);
                 convDecline.lastMessageAt = now;
                 convDecline.lastMessagePreview = 'Offer declined by guest';
@@ -6247,6 +6417,8 @@ View in admin: https://thebearing.io/admin-bookings.html
           }
           // Recompute deposit if total or commission changed (commission can't
           // change post-create — it's frozen at the snapshotted rate).
+          offer.total_amount = Number(offer.total_amount); // v79r
+          if (!isFinite(offer.total_amount) || offer.total_amount <= 0 || offer.total_amount > 10000000) return jsonResponse({ error: 'total_amount must be a positive number' }, 400);
           if (typeof offer.total_amount === 'number' && typeof offer.commission_pct_at_time === 'number') {
             offer.deposit_amount = Math.round(offer.total_amount * offer.commission_pct_at_time) / 100;
           }
@@ -6415,7 +6587,7 @@ View in admin: https://thebearing.io/admin-bookings.html
         const isAdminCaller = await isAdmin();
         const bookingSlug = booking.slug || booking.propertySlug || '';
         const slugMatches = slugClaim && bookingSlug && (slugClaim === bookingSlug);
-        if (!isAdminCaller && !slugMatches) {
+        if (!isAdminCaller && !(bookingSlug && await isPartnerOf(bookingSlug, await getRequesterUserId()))) { // v79r
           return jsonResponse({ error: 'not authorized to amend this booking' }, 403);
         }
 
@@ -6431,13 +6603,15 @@ View in admin: https://thebearing.io/admin-bookings.html
         // v74g: confirmed bookings store totals as `confirmed_total_amount`
         // (Stripe webhook sets these). Fall through to `total_amount` for
         // backward compat with any legacy records.
+        let _prevOffer = null; // v79r: fall back to the agreed offer when totals weren't copied onto the booking
+        try { const _po = booking.confirmed_offer_id || booking.active_offer_id; if (_po) { const _r = await env.DOSSIERS.get('offer:' + _po); _prevOffer = _r ? JSON.parse(_r) : null; } } catch (_) {}
         const previous_state = {
           room: booking.room || '',
           arrival: booking.arrival || '',
           departure: booking.departure || '',
           guests: booking.guests || 0,
-          total_amount: booking.confirmed_total_amount || booking.total_amount || booking.totalAmount || 0,
-          deposit_amount: booking.depositPaidAmount || booking.confirmed_deposit_amount || booking.deposit_amount || booking.depositAmount || 0,
+          total_amount: booking.confirmed_total_amount || booking.total_amount || booking.totalAmount || (_prevOffer && _prevOffer.total_amount) || 0,
+          deposit_amount: booking.depositPaidAmount || booking.confirmed_deposit_amount || booking.deposit_amount || booking.depositAmount || (_prevOffer && _prevOffer.deposit_amount) || 0,
         };
 
         // Auto-detect amendment_kind based on what changed
@@ -6583,6 +6757,10 @@ View in admin: https://thebearing.io/admin-bookings.html
         // separate `pending_amendment_id` so the UI can show "amendment pending".
         if (!Array.isArray(booking.offers)) booking.offers = [];
         booking.offers.push(amendmentId);
+        if (booking.pending_amendment_id && booking.pending_amendment_id !== amendmentId) { // v79r: only one live amendment
+          try { const _ar = await env.DOSSIERS.get('offer:' + booking.pending_amendment_id);
+            if (_ar) { const _a = JSON.parse(_ar); if (_a.status === 'sent') { _a.status = 'superseded'; _a.superseded_by = amendmentId; await env.DOSSIERS.put('offer:' + _a.id, JSON.stringify(_a)); } } } catch (_) {}
+        }
         booking.pending_amendment_id = amendmentId;
         await env.DOSSIERS.put('booking:' + bookingRef, JSON.stringify(booking));
 
@@ -6635,7 +6813,7 @@ View in admin: https://thebearing.io/admin-bookings.html
                     + '<div style="font-size:.74rem;color:#7a6a58;margin-top:6px;font-style:normal;">\u2014 ' + propertyName + '</div>'
                     + '</div>'
                   : '');
-            await sendBrandedEmail({
+            if (await tbGuestNotifyOn(env, booking.conversationId)) await sendBrandedEmail({ // v79r: respects the guest's mute
               env, logTag: 'Amendment-Guest',
               to: [guestEmail],
               replyTo: replyToken,
@@ -6692,7 +6870,7 @@ View in admin: https://thebearing.io/admin-bookings.html
         const reqEmail = (requesterEmail || '').toLowerCase().trim();
         const bookEmail = (booking.email || '').toLowerCase().trim();
         const isAdminCaller = await isAdmin();
-        if (!isAdminCaller && (!reqEmail || reqEmail !== bookEmail)) {
+        if (!isAdminCaller && (await tbActorRoles('', booking.guestId, booking.email)).indexOf('guest') === -1) { // v79r
           return jsonResponse({ error: 'not authorized' }, 403);
         }
 
@@ -6927,6 +7105,7 @@ View in admin: https://thebearing.io/admin-bookings.html
       if (!bookingEmail || bookingEmail !== reqEmail) {
         return jsonResponse({ error: 'not authorised for this offer' }, 403);
       }
+      if (!(await isAdmin()) && (await tbActorRoles('', booking.guestId, booking.email)).indexOf('guest') === -1) return tbDenied(); // v79r
       if (booking.status === 'confirmed' || booking.paymentStatus === 'deposit_paid') {
         return jsonResponse({ error: 'booking is already confirmed' }, 400);
       }
@@ -7597,7 +7776,7 @@ View in admin: https://thebearing.io/admin-bookings.html
       const reqEmail = (requesterEmail || '').toLowerCase().trim();
       const bookEmail = (booking.email || '').toLowerCase().trim();
       const isAdminCaller = await isAdmin();
-      if (!isAdminCaller && (!reqEmail || reqEmail !== bookEmail)) {
+      if (!isAdminCaller && (await tbActorRoles('', booking.guestId, booking.email)).indexOf('guest') === -1) { // v79r
         return jsonResponse({ error: 'not authorized' }, 403);
       }
 
@@ -7694,6 +7873,7 @@ View in admin: https://thebearing.io/admin-bookings.html
       if (!bookingEmail || bookingEmail !== reqEmail) {
         return jsonResponse({ error: 'not authorised for this offer' }, 403);
       }
+      if (!(await isAdmin()) && (await tbActorRoles('', booking.guestId, booking.email)).indexOf('guest') === -1) return tbDenied(); // v79r
       if (booking.status === 'confirmed' || booking.paymentStatus === 'deposit_paid') {
         return jsonResponse({ error: 'booking is already confirmed' }, 400);
       }
@@ -8521,6 +8701,65 @@ async function runStaleConvReminders(env) {
       }));
     } catch(_) {}
   }
+}
+
+// v79r helpers ────────────────────────────────────────────────────────
+// Enquiry field sanity: dates must be YYYY-MM-DD (or blank), departure not
+// before arrival, arrival not in the past, numeric party size positive.
+function tbCheckEnquiry(e) {
+  if (!e || typeof e !== 'object') return null;
+  const iso = /^\d{4}-\d{2}-\d{2}$/;
+  for (const k of ['arrival', 'departure']) {
+    const v = e[k];
+    if (v != null && v !== '' && !(typeof v === 'string' && iso.test(v) && !isNaN(Date.parse(v)))) return k + ' must be a date (YYYY-MM-DD)';
+  }
+  if (e.arrival && e.departure && e.departure < e.arrival) return 'departure must not be before arrival';
+  const yesterday = new Date(Date.now() - 2 * 86400000).toISOString().slice(0, 10);
+  if (e.arrival && e.arrival < yesterday) return 'arrival is in the past';
+  if (e.guests != null && e.guests !== '') {
+    const g = String(e.guests);
+    if (g.length > 60 || /[<>]/.test(g)) return 'guests is not valid';
+    const n = parseFloat(g);
+    if (!isNaN(n) && (n <= 0 || n > 500)) return 'guests must be a positive number';
+  }
+  return null;
+}
+// KV has no transactions, so two writers appending to the same list at the
+// same moment can drop one entry. After writing, look again and re-add our
+// entry if a concurrent write removed it. Greatly narrows the window.
+async function tbListEnsure(env, key, val) {
+  if (!val) return;
+  for (let t = 0; t < 3; t++) {
+    await new Promise(function(r) { setTimeout(r, 100 + Math.floor(Math.random() * 250)); });
+    const raw = await env.DOSSIERS.get(key);
+    let arr = []; try { arr = raw ? JSON.parse(raw) : []; } catch (_) {}
+    if (!Array.isArray(arr)) return;
+    if (arr.indexOf(val) !== -1) return;
+    arr.push(val);
+    await env.DOSSIERS.put(key, JSON.stringify(arr));
+  }
+}
+// Post a short system notice into a conversation thread (renders with the
+// muted "declined" card; noticeTitle overrides the card title).
+async function tbPostNotice(env, convId, title, text, forGuest) {
+  if (!convId) return;
+  try {
+    const cr = await env.DOSSIERS.get('conversation:' + convId);
+    if (!cr) return;
+    const conv = JSON.parse(cr);
+    const mr = await env.DOSSIERS.get('conversation:' + convId + ':messages');
+    const msgs = mr ? JSON.parse(mr) : [];
+    const now = new Date().toISOString();
+    msgs.push({ id: 'msg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), role: 'system', type: 'offer_declined', noticeTitle: title, text: text, senderName: 'The Bearing', sentAt: now, readAt: null });
+    conv.lastMessageAt = now; conv.lastMessagePreview = title;
+    if (forGuest) conv.unreadGuest = (conv.unreadGuest || 0) + 1; else conv.unreadAdmin = (conv.unreadAdmin || 0) + 1;
+    await env.DOSSIERS.put('conversation:' + convId, JSON.stringify(conv));
+    await env.DOSSIERS.put('conversation:' + convId + ':messages', JSON.stringify(msgs));
+  } catch (e) { console.error('[notice] failed:', e && e.message); }
+}
+async function tbGuestNotifyOn(env, convId) {
+  if (!convId) return true;
+  try { const cr = await env.DOSSIERS.get('conversation:' + convId); return !cr || JSON.parse(cr).notifyGuest !== false; } catch (_) { return true; }
 }
 
 // v79p: reference numbers were picked at random with no collision check, so a

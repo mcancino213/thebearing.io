@@ -1,5 +1,17 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head>
+<script>
+// v79r: after sign-in, go to the page the email link pointed at (set by the
+// gate script), not always the dashboard. Only same-portal paths, 15 min max.
+var TB_NEXT = (function() {
+  try {
+    var o = JSON.parse(localStorage.getItem('tb_pp_next') || 'null');
+    if (o && o.target && o.setAt && Date.now() - o.setAt < 15 * 60 * 1000 && /^\/pp-[\w-]+(\.html)?(\?[^#<>"']*)?$/.test(o.target)) return o.target;
+  } catch(e) {}
+  return '/pp-dashboard';
+})();
+</script>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Partner Login — The Bearing</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="alternate icon" href="/favicon.ico" sizes="any">
@@ -243,7 +255,7 @@ window.addEventListener('load', async function() {
       var m = document.getElementById('clerk-sign-in');
       if (!m) return;
       m.addEventListener('click', function() {
-        try { localStorage.setItem('tb_signin_intent', JSON.stringify({ target: '/pp-dashboard', setAt: Date.now() })); } catch(e) {}
+        try { localStorage.setItem('tb_signin_intent', JSON.stringify({ target: TB_NEXT, setAt: Date.now() })); } catch(e) {}
       }, true);
     })();
 
@@ -298,7 +310,7 @@ window.addEventListener('load', async function() {
     }
     function tbPpRoute(user) {
       tbPpServerCheck(function(ok) {
-        if (ok) { tbPpCacheUser(user); window.location.href = '/pp-dashboard'; }
+        if (ok) { tbPpCacheUser(user); window.location.href = TB_NEXT; }
         else { tbPpShowNoAccess(); }
       });
     }
@@ -319,9 +331,9 @@ window.addEventListener('load', async function() {
       // instead of /pp-dashboard) was the visible symptom of the v75c
       // mountSignIn config being honored only for inline-form sign-ins,
       // not for the OAuth roundtrip flow.
-      afterSignInUrl: '/pp-dashboard',
-      signInForceRedirectUrl: '/pp-dashboard',
-      signInFallbackRedirectUrl: '/pp-dashboard',
+      afterSignInUrl: TB_NEXT,
+      signInForceRedirectUrl: TB_NEXT,
+      signInFallbackRedirectUrl: TB_NEXT,
       socialProvider: ['google', 'apple'],
       waitlistMode: false,
     });
