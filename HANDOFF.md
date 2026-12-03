@@ -829,3 +829,5 @@ Known, not changed: unread counters are recomputed across all conversations on e
 - NOTE: homepage/search still show hardcoded "214 + Curated Hotels / 17 + Boutique Cruises" while the live collection is 30 properties — content decision pending.
 
 ## v81b — journal.html: the static placeholder teasers (different photos) flashed before the live articles replaced them; they are now hidden until /api/journal answers (5 s failsafe).
+
+## v81c — HOTFIX: run_worker_first with a pattern list stopped /api/* reaching the Worker (404 everywhere). Added "/api/*" to the list.
