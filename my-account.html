@@ -402,12 +402,8 @@
 .sidebar-name:empty{min-height:1.1em;}
 .sidebar-email:empty{min-height:1em;}
 </style>
-</head>
-
-
-
-<body>
-<noscript><style>.account-wrap{opacity:1 !important;}/* v80s: account dashboard on phones */
+<style>
+/* v80s: account dashboard on phones */
 @media(max-width:767px){
   .stats-row{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;margin-bottom:20px!important;}
   .stat-card{padding:16px 14px!important;border-radius:14px!important;min-width:0;}
@@ -423,7 +419,13 @@
   .ma-env>div:nth-child(2){flex:1 1 180px!important;min-width:0;}
   .ma-env button{width:100%;}
 }
-</style></noscript>
+</style>
+</head>
+
+
+
+<body>
+<noscript><style>.account-wrap{opacity:1 !important;}</style></noscript>
 <script>
   // Failsafe: if Clerk hasn't revealed the page within 8s (network error,
   // invalid key, blocked CDN), show a minimal sign-in-required screen
