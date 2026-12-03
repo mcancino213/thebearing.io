@@ -2021,7 +2021,7 @@ export default {
         const raw = await env.DOSSIERS.get('booking:' + ref);
         if (!raw) { out.skipped.push({ ref, reason: 'not found' }); continue; }
         const b = JSON.parse(raw);
-        if (!isQaName((b.firstname || '') + ' ' + (b.lastname || ''))) { out.skipped.push({ ref, reason: 'not a QA record' }); continue; }
+        if (!isQaName((b.firstname || '') + ' ' + (b.lastname || '')) && !/\[QA-/.test(String(b.notes || '') + String((b.enquiry_snapshot && b.enquiry_snapshot.notes) || ''))) { out.skipped.push({ ref, reason: 'not a QA record' }); continue; }
         const idxRaw = await env.DOSSIERS.get('__offers_by_booking:' + ref);
         let oids = []; try { oids = idxRaw ? JSON.parse(idxRaw) : []; } catch (_) {}
         (b.offers || []).concat(b.amendments || []).forEach(function(o) { if (typeof o === 'string' && oids.indexOf(o) === -1) oids.push(o); });
@@ -2037,7 +2037,7 @@ export default {
         const raw = await env.DOSSIERS.get('conversation:' + cid);
         if (!raw) { out.skipped.push({ convId: cid, reason: 'not found' }); continue; }
         const c = JSON.parse(raw);
-        if (!isQaName(c.guestName)) { out.skipped.push({ convId: cid, reason: 'not a QA record' }); continue; }
+        if (!isQaName(c.guestName) && !/\[QA-/.test(String((c.enquiry && c.enquiry.notes) || ''))) { out.skipped.push({ convId: cid, reason: 'not a QA record' }); continue; }
         await env.DOSSIERS.delete('conversation:' + cid);
         await env.DOSSIERS.delete('conversation:' + cid + ':messages');
         await env.DOSSIERS.delete('conversation:' + cid + ':loop');
