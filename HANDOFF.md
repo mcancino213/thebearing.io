@@ -785,3 +785,7 @@ Known, not changed: unread counters are recomputed across all conversations on e
 
 ## v80m (2026-12-03)
 - Focal points: listing cards (hotels/villas/cruises voyage cards, homepage cards, search cards) now honour photos.hero[i].cardPos (falls back to .position). Reviewed all 30 properties at 16:9 and phone crops; set cardPos on 13 (e.g. Chateau de Villette 55% 100%).
+
+## v80n (2026-12-03) — Envoy live lookup
+- envoy-drawer.js: the Envoy may now web-search (max 2) for area/season/event/current-practicality questions the dossier+sources do not cover; reply parser joins all text blocks; rule text CI_LOOKUP_RULE appended to every system prompt (never searches for Bearing prices/availability, never sends guests to booking platforms, official requirements = verify). property.html: cached sources capped to a ~24k char budget in the prompt. Legacy nour-el-nil.html keeps its own inline chat (unchanged).
+- Guide-section dossier backfill completed for secret-atlas-svalbard, gypsy-by-mekong-kingdoms, nour-el-nil-x, family-hotel-sonnwies, arijiju. Layer 5 source caching run for all properties (admin /api/source).

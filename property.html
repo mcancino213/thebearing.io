@@ -3108,7 +3108,8 @@ function submitAccount(){
         contextBlocks += '=== SOURCE ' + (i+1) + ': ' + (src.label || 'Reference') + ' ===\n';
         contextBlocks += 'URL: ' + src.url + '\n';
         contextBlocks += 'Cached: ' + src.fetchedAt + '\n';
-        contextBlocks += 'Content:\n' + src.content + '\n';
+        // v80n: budget the sources so six cached pages can't flood the prompt (~24k chars total)
+        contextBlocks += 'Content:\n' + String(src.content || '').slice(0, Math.max(3000, Math.floor(24000 / sources.length))) + '\n';
         contextBlocks += '=== END SOURCE ' + (i+1) + ' ===\n\n';
       });
     }

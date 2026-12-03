@@ -149,6 +149,9 @@ function ciAddPropertyCards(props) {
   msgs.appendChild(row); msgs.scrollTop = msgs.scrollHeight;
 }
 
+// v80n: LIVE LOOKUP — the Envoy answers anything about a property and what surrounds it. Dossier and cached
+// sources come first; the web is the backstop for the area, the season, events and current practicalities.
+var CI_LOOKUP_RULE = "\n\nLIVE LOOKUP (applies to every answer):\n- Answer from the dossier, record facts and cached sources first.\n- If the question is about the surroundings, how to get there, what to do nearby, local culture, weather or season, events, opening hours or current entry rules, and the material above does not cover it, use web search (at most twice) and answer plainly. Say briefly that it comes from a current look-up and name the source in a few words.\n- Never use search for The Bearing's prices, availability or what a Bearing property includes: those come only from the record. Never send guests to outside booking platforms.\n- For visas, entry, health or other official requirements, give the guidance and tell the guest to verify current requirements with the official source.\n- If you still cannot find it, say so honestly and offer to put the question to the property through an enquiry. Never invent specifics.";
 async function ciSendMsg(text) {
   ciAddMsg(text, 'user');
   ciHistory.push({ role: 'user', content: text });
@@ -166,11 +169,12 @@ async function ciSendMsg(text) {
     var res = await fetch(CI_API, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: 'claude-sonnet-4-6', max_tokens: 600, system: CI_SYSTEM, messages: apiMessages })
+      body: JSON.stringify({ model: 'claude-sonnet-4-6', max_tokens: 900, system: CI_SYSTEM + CI_LOOKUP_RULE, tools: [{ type: 'web_search_20250305', name: 'web_search', max_uses: 2 }], messages: apiMessages })
     });
     var data = await res.json();
     if (data.error) { console.error('[Envoy] API error:', data.error); }
-    var reply = (data.content && data.content[0] && data.content[0].text) || 'I lost my connection briefly — please try again.';
+    // v80n: with live lookup the reply can hold search blocks before the text — join every text block
+    var reply = ((data.content || []).filter(function(b){ return b && b.type === 'text' && b.text; }).map(function(b){ return b.text; }).join('').trim()) || 'I lost my connection briefly — please try again.';
     t.remove();
     ciBusy = false;
     ciAddMsg(reply, 'ai');
