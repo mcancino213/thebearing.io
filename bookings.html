@@ -1250,8 +1250,8 @@ window.addEventListener('load', async function() {
     }, true);
 
       window.Clerk.mountSignIn(document.getElementById('clerk-signin-overlay'), {
-        afterSignInUrl: '/bookings',
-        afterSignUpUrl: '/bookings',
+        afterSignInUrl: location.pathname + location.search,
+        afterSignUpUrl: location.pathname + location.search,
       });
       window.Clerk.addListener(function(resources) {
         if (resources.user && document.getElementById('clerk-signin-overlay')) {
@@ -1790,12 +1790,24 @@ function tbFocusBookingFromUrl() {
         if (rows[j].getAttribute('data-ref') === ref) { target = rows[j]; break; }
       }
     }
+    if (!target) target = document.querySelector('[data-ref="' + ref.replace(/"/g, '') + '"]'); // v80a: offer cards etc.
     if (!target) return;
-    var top = target.getBoundingClientRect().top + window.pageYOffset - 96;
-    window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    // v80a: jump instantly and repeat a few times. On phones the photos and
+    // sections above finish loading after the first jump and push the
+    // booking back down; a smooth scroll also gets cut off mid-way on iOS.
+    var userMoved = false;
+    function onTouch() { userMoved = true; }
+    window.addEventListener('touchstart', onTouch, { passive: true, once: true });
+    window.addEventListener('wheel', onTouch, { passive: true, once: true });
+    function jump() {
+      if (userMoved) return;
+      var top = target.getBoundingClientRect().top + window.pageYOffset - 84;
+      window.scrollTo(0, Math.max(0, top));
+    }
+    jump(); [350, 900, 1800, 3000].forEach(function(ms) { setTimeout(jump, ms); });
     target.style.transition = 'box-shadow .4s';
     target.style.boxShadow = '0 0 0 2px #b05830';
-    setTimeout(function() { target.style.boxShadow = ''; }, 2200);
+    setTimeout(function() { target.style.boxShadow = ''; }, 4000);
   }, 250);
 }
 

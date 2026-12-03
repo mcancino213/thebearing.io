@@ -643,6 +643,9 @@ id = "aa0c885871474266966e50f0676dd019"
 - assets/version.js: build-version badge, bottom-left on EVERY page (admin/partner/customer). RULE: bump TB_VERSION in assets/version.js in the same commit as any site change.
 - v78m admin-bookings universal detail drawer; v78n search auto-Envoy + split sections + refine + uniform cards; v78o stripe decline button reset + intelligent Similar journeys.
 
+## v80a (2026-12-02) — booking jump made reliable on phones
+- bookings.html: ?ref= focus now jumps instantly and re-applies at 0.35/0.9/1.8/3 s (stops if the user touches the page), so late-loading content can't push the booking away; also matches offer cards by data-ref. Sign-in on this page returns to the same URL including ?ref=.
+
 ## v79z (2026-12-02) — booking links and mobile bookings
 - "View booking" in the confirmation email and on the confirmation card in the thread now carry ?ref=, so /bookings scrolls to that booking and expands it.
 - bookings.html: phone layout for enquiry and confirmed rows (status and buttons wrap under the text), single-column detail grids, tighter section padding.
