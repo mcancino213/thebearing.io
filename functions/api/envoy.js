@@ -2840,6 +2840,7 @@ View in admin: https://thebearing.io/admin-bookings.html
                 if (offer.status === 'sent' || offer.status === 'draft') {
                   offer.status = 'withdrawn';
                   offer.responded_at = booking.cancelledAt;
+                  await tbCancelIntent(env, offer); // v79x
                   offer.withdrawn_reason = 'enquiry_cancelled';
                   await env.DOSSIERS.put('offer:' + offer.id, JSON.stringify(offer));
                 }
@@ -6131,6 +6132,7 @@ View in admin: https://thebearing.io/admin-bookings.html
             const prev = JSON.parse(prevRaw);
             prev.status = 'superseded';
             prev.superseded_by = offerId;
+            await tbCancelIntent(env, prev); // v79x
             await env.DOSSIERS.put('offer:' + prev.id, JSON.stringify(prev));
           }
         }
@@ -6221,7 +6223,7 @@ View in admin: https://thebearing.io/admin-bookings.html
             if (offer.valid_until && !(new Date(offer.valid_until).getTime() > Date.now())) return jsonResponse({ error: 'this draft has expired — set a new valid-until date first' }, 400);
             if (booking.active_offer_id && booking.active_offer_id !== offer.id) { // v79r: replace the live offer
               try { const _pr = await env.DOSSIERS.get('offer:' + booking.active_offer_id);
-                if (_pr) { const _p = JSON.parse(_pr); if (_p.status === 'sent') { _p.status = 'superseded'; _p.superseded_by = offer.id; await env.DOSSIERS.put('offer:' + _p.id, JSON.stringify(_p)); } } } catch (_) {}
+                if (_pr) { const _p = JSON.parse(_pr); if (_p.status === 'sent') { _p.status = 'superseded'; _p.superseded_by = offer.id; await tbCancelIntent(env, _p); await env.DOSSIERS.put('offer:' + _p.id, JSON.stringify(_p)); } } } catch (_) {}
             }
             delete booking.pendingChangeRequest;
             booking.active_offer_id = offer.id;
@@ -6245,6 +6247,7 @@ View in admin: https://thebearing.io/admin-bookings.html
             return jsonResponse({ error: 'can only withdraw from draft or sent' }, 400);
           }
           const _wasSent = offer.status === 'sent';
+          await tbCancelIntent(env, offer); // v79x
           offer.status = 'withdrawn';
           offer.responded_at = now;
           // Clear booking.active_offer_id if it was this one
@@ -6288,6 +6291,7 @@ View in admin: https://thebearing.io/admin-bookings.html
 
           if (bookingDecline.status === 'confirmed') return jsonResponse({ error: 'this booking is already confirmed' }, 400); // v79r
           let _pcrApplied = null;
+          await tbCancelIntent(env, offer); // v79x
           offer.status = 'declined';
           offer.responded_at = now;
           offer.declined_reason = (body.reason || '').slice(0, 500);
@@ -6802,7 +6806,7 @@ View in admin: https://thebearing.io/admin-bookings.html
         booking.offers.push(amendmentId);
         if (booking.pending_amendment_id && booking.pending_amendment_id !== amendmentId) { // v79r: only one live amendment
           try { const _ar = await env.DOSSIERS.get('offer:' + booking.pending_amendment_id);
-            if (_ar) { const _a = JSON.parse(_ar); if (_a.status === 'sent') { _a.status = 'superseded'; _a.superseded_by = amendmentId; await env.DOSSIERS.put('offer:' + _a.id, JSON.stringify(_a)); } } } catch (_) {}
+            if (_ar) { const _a = JSON.parse(_ar); if (_a.status === 'sent') { _a.status = 'superseded'; _a.superseded_by = amendmentId; await tbCancelIntent(env, _a); await env.DOSSIERS.put('offer:' + _a.id, JSON.stringify(_a)); } } } catch (_) {}
         }
         booking.pending_amendment_id = amendmentId;
         await env.DOSSIERS.put('booking:' + bookingRef, JSON.stringify(booking));
@@ -6922,6 +6926,7 @@ View in admin: https://thebearing.io/admin-bookings.html
         if (action === 'decline') {
           amendment.status = 'declined';
           amendment.declinedAt = now;
+          await tbCancelIntent(env, amendment); // v79x
           await env.DOSSIERS.put('offer:' + offerId, JSON.stringify(amendment));
 
           // Clear pending flag on booking
@@ -7294,6 +7299,11 @@ View in admin: https://thebearing.io/admin-bookings.html
         }
       }
 
+      { // v79x: reuse the open payment attempt instead of creating another
+        const _re = await tbReuseIntent(env, offer, depositCents);
+        if (_re && (_re.status === 'succeeded' || _re.status === 'processing')) return jsonResponse({ error: 'this has already been paid', code: 'ALREADY_PAID', payment_intent_id: _re.id }, 400);
+        if (_re) return jsonResponse({ client_secret: _re.client_secret, publishable_key: env.STRIPE_PUBLISHABLE_KEY, payment_intent_id: _re.id, amount: depositCents, currency: (offer.currency || 'usd').toLowerCase(), reused: true });
+      }
       const productName = (offer.propertyName || 'TheBearing booking') + ' \u2014 deposit';
       let productDescription = '';
       if (offer.arrival && offer.departure) {
@@ -7325,6 +7335,7 @@ View in admin: https://thebearing.io/admin-bookings.html
           },
           statement_descriptor_suffix: 'BEARING',
         });
+        try { offer.payment_intent_id = intent.id; await env.DOSSIERS.put('offer:' + offer.id, JSON.stringify(offer)); } catch (_) {}
         console.log('[Checkout/intent] created PI ' + intent.id + ' for offer ' + offer.id + ' (' + depositCents + ' cents)');
         return jsonResponse({
           client_secret: intent.client_secret,
@@ -7833,6 +7844,11 @@ View in admin: https://thebearing.io/admin-bookings.html
         return jsonResponse({ error: 'delta below Stripe minimum charge (50 cents)' }, 400);
       }
 
+      { // v79x: reuse the open payment attempt instead of creating another
+        const _re = await tbReuseIntent(env, amendment, depositCents);
+        if (_re && (_re.status === 'succeeded' || _re.status === 'processing')) return jsonResponse({ error: 'this has already been paid', code: 'ALREADY_PAID', payment_intent_id: _re.id }, 400);
+        if (_re) return jsonResponse({ client_secret: _re.client_secret, publishable_key: env.STRIPE_PUBLISHABLE_KEY, payment_intent_id: _re.id, amount: depositCents, currency: (amendment.currency || 'usd').toLowerCase(), reused: true });
+      }
       const propertyName = booking.property || booking.propertyName || amendment.propertyName || 'TheBearing booking';
       const productName = propertyName + ' \u2014 deposit for booking change';
       let productDescription = '';
@@ -7864,6 +7880,7 @@ View in admin: https://thebearing.io/admin-bookings.html
           },
           statement_descriptor_suffix: 'BEARING',
         });
+        try { amendment.payment_intent_id = intent.id; await env.DOSSIERS.put('offer:' + amendment.id, JSON.stringify(amendment)); } catch (_) {}
         console.log('[Amendment/intent] created PI ' + intent.id + ' for amendment ' + amendment.id + ' (' + depositCents + ' cents)');
         return jsonResponse({
           client_secret: intent.client_secret,
@@ -7994,9 +8011,13 @@ View in admin: https://thebearing.io/admin-bookings.html
         // with the secret key — cheapest possible health-check call.
         const account = await stripe.accounts.retrieve();
         const isTest = (env.STRIPE_SECRET_KEY || '').startsWith('sk_test_');
+        let webhooks = null; // v79x: which events Stripe is set to send us
+        try { const wl = await stripe.webhookEndpoints.list({ limit: 20 }); webhooks = wl.data.map(function(w) { return { url: w.url, status: w.status, events: w.enabled_events }; }); } catch (e) { webhooks = { error: e && e.message }; }
         return jsonResponse({
           configured: true,
           ok: true,
+          webhooks: webhooks,
+          webhook_secret_set: !!env.STRIPE_WEBHOOK_SECRET,
           mode: isTest ? 'test' : 'live',
           account_id: account.id,
           country: account.country || null,
@@ -8820,6 +8841,29 @@ async function tbMergeJournal(env, convId, messages) {
 }
 // v79v: run a promise after the response has been sent (falls back to nothing
 // special if no execution context is available — the promise still runs).
+// v79x: payment-intent hygiene. One open PaymentIntent per offer/amendment
+// (re-used on retry), and it is cancelled at Stripe as soon as the offer is
+// withdrawn, declined, superseded or the enquiry cancelled — so a payment
+// can no longer land on something that is no longer on the table, and a
+// leftover attempt can never be charged a second time.
+async function tbReuseIntent(env, rec, cents) {
+  if (!rec || !rec.payment_intent_id) return null;
+  try {
+    const stripe = getStripe(env); if (!stripe) return null;
+    const pi = await stripe.paymentIntents.retrieve(rec.payment_intent_id);
+    if (pi.status === 'succeeded' || pi.status === 'processing') return pi;
+    if (['requires_payment_method', 'requires_confirmation', 'requires_action'].indexOf(pi.status) !== -1) {
+      if (pi.amount === cents) return pi;
+      try { await stripe.paymentIntents.cancel(pi.id); } catch (_) {}
+    }
+  } catch (_) {}
+  return null;
+}
+async function tbCancelIntent(env, rec) {
+  if (!rec || !rec.payment_intent_id) return;
+  try { const stripe = getStripe(env); if (stripe) await stripe.paymentIntents.cancel(rec.payment_intent_id); }
+  catch (e) { console.log('[intent cancel] ' + rec.payment_intent_id + ': ' + (e && e.message)); }
+}
 function tbBg(ctx, promise) {
   try { if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(Promise.resolve(promise).catch(function() {})); else Promise.resolve(promise).catch(function() {}); } catch (_) {}
 }

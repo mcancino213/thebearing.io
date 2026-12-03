@@ -643,6 +643,11 @@ id = "aa0c885871474266966e50f0676dd019"
 - assets/version.js: build-version badge, bottom-left on EVERY page (admin/partner/customer). RULE: bump TB_VERSION in assets/version.js in the same commit as any site change.
 - v78m admin-bookings universal detail drawer; v78n search auto-Envoy + split sections + refine + uniform cards; v78o stripe decline button reset + intelligent Similar journeys.
 
+## v79x (2026-12-02) — payment-intent hygiene (from payment QA)
+- One open PaymentIntent per offer/amendment: create-intent stores payment_intent_id on the record and re-uses it on retry (was a new intent every time, so a leftover attempt could be charged a second time). Already-paid returns code ALREADY_PAID.
+- The open intent is cancelled at Stripe when the offer is withdrawn, declined, superseded, the enquiry is cancelled, or an amendment is declined/superseded. Before, a payment in progress could still complete and confirm a withdrawn/declined/cancelled booking.
+- /api/stripe/health (admin) now lists the Stripe webhook endpoints and their events.
+
 ## v79w (2026-12-02) — test-mode payment hook
 - envoy.js: POST /api/admin/test-pay {paymentIntentId, card} (admin only) completes a PaymentIntent with a Stripe built-in test payment method (visa, mastercard, declined, insufficient, expired). Refuses unless STRIPE_SECRET_KEY starts with sk_test_. For QA of the post-payment pipeline; no card numbers involved.
 
