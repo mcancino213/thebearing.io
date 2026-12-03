@@ -1014,7 +1014,7 @@ body.ci-open{margin-right:clamp(320px,25vw,480px);}.ci-fab.drawer-open{right:cal
     <p style="font-size:.85rem;color:var(--stone);">Written by the people who've been — and a few who live there.</p>
   </div>
 
-  <div id="jour-static">
+  <div id="jour-static" style="visibility:hidden">
   <div class="jour-hero-card" onclick="toast('Article coming soon')">
     <img src="https://imagedelivery.net/YyCqpmHo4EG6ShyDMCRcVQ/84be3da4-a0ed-488b-72d2-1a6e9e59ae00/public" alt="Featured">
     <div class="jour-hero-grad"></div>
@@ -1417,8 +1417,8 @@ function submitAccount(){
 (function(){
   fetch('/api/journal').then(function(r){return r.json();}).then(function(res){
     var arts=(res&&res.articles)||[];
-    if(!arts.length) return;
     var stat=document.getElementById('jour-static');
+    if(!arts.length){ if(stat) stat.style.visibility='visible'; return; }
     if(!stat) return;
     var frag=document.createDocumentFragment();
     function esc(s){var d=document.createElement('div');d.textContent=String(s||'');return d.innerHTML;}
@@ -1449,7 +1449,8 @@ function submitAccount(){
     });
     if (arts.length>1) frag.appendChild(grid);
     stat.replaceWith(frag);
-  }).catch(function(){});
+  }).catch(function(){ var st=document.getElementById('jour-static'); if(st) st.style.visibility='visible'; });
+  setTimeout(function(){ var st=document.getElementById('jour-static'); if(st) st.style.visibility='visible'; }, 5000); // never leave the page blank
 })();
 </script>
 <script src="/assets/version.js" defer></script>

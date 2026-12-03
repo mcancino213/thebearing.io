@@ -827,3 +827,5 @@ Known, not changed: unread counters are recomputed across all conversations on e
 - Static head tags (description, canonical, OG, Twitter, JSON-LD, robots) added to the 12 public static pages; `noindex,nofollow` added to 42 admin/partner/account pages. Marker `<!-- seo:v81a -->`.
 - NOTE: Cloudflare "Managed robots.txt" currently disallows GPTBot, ClaudeBot, Google-Extended, CCBot, etc. (training crawlers). Dashboard setting, not code.
 - NOTE: homepage/search still show hardcoded "214 + Curated Hotels / 17 + Boutique Cruises" while the live collection is 30 properties — content decision pending.
+
+## v81b — journal.html: the static placeholder teasers (different photos) flashed before the live articles replaced them; they are now hidden until /api/journal answers (5 s failsafe).
