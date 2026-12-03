@@ -1693,7 +1693,7 @@ function renderProperty(p,slug){
   // Update review step property banner
   var reviewKicker = document.querySelector('#step-2 .inq-kicker');
   if(reviewKicker && propLabel) reviewKicker.textContent = propLabel;
-  if(r.rating){
+  if(r.rating && r.rating_source){ // v81f: only show ratings with a named source (Google / TripAdvisor)
     setText('prop-stars','★'.repeat(Math.max(1,Math.min(5,Math.round(parseFloat(r.rating)||0))))); // v79k: 4.99 shows five stars
     setText('prop-rating-val',r.rating);
     setText('prop-reviews-val','· '+(r.reviews||'')+' reviews'+((r.verified===true||r.verified==='true')?' · The Bearing Verified':''));
@@ -1895,7 +1895,7 @@ function renderProperty(p,slug){
   if(p.airport)rows.push(['Nearest airport',p.airport]);
   // v79k: practical notes (visa, currency, packing…) — p.know = [{label,text}]
   if(Array.isArray(p.know))p.know.forEach(function(k){ if(k&&k.label&&k.text)rows.push([k.label,k.text]); });
-  if(r.rating)rows.push(['Rating',r.rating+'★'+(r.reviews?' · '+r.reviews+' reviews':'')]);
+  if(r.rating && r.rating_source)rows.push(['Rating',r.rating+'★'+(r.reviews?' · '+r.reviews+' reviews':'')]);
   if(rows.length){
     document.getElementById('details-table').innerHTML=rows.map(function(rw){return '<div class="know-row"><div class="know-lbl">'+esc(rw[0])+'</div><div class="know-val">'+esc(rw[1])+'</div></div>';}).join('');
     show('details-section');

@@ -842,3 +842,8 @@ Known, not changed: unread counters are recomputed across all conversations on e
 
 ## v81e
 - the-envoy.html: removed dead demo script (stale Nour El Nil-only prompt, unused functions).
+
+## v81f
+- Nour El Nil checkout copy: 25% deposit required by Nour El Nil; first 10% paid to The Bearing, remaining 15% arranged with Nour El Nil. (10 boats, 20-24 guests/boat confirmed by Miguel.)
+- Ratings (property.html, nour-el-nil.html) now render only when `render.rating_source` is set (Google/TripAdvisor). Existing unsourced ratings are hidden until re-sourced.
+- TODO: ratings via Google Places API + TripAdvisor Content API (needs keys as Worker secrets); show with attribution; no aggregateRating JSON-LD.
