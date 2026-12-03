@@ -643,6 +643,10 @@ id = "aa0c885871474266966e50f0676dd019"
 - assets/version.js: build-version badge, bottom-left on EVERY page (admin/partner/customer). RULE: bump TB_VERSION in assets/version.js in the same commit as any site change.
 - v78m admin-bookings universal detail drawer; v78n search auto-Envoy + split sections + refine + uniform cards; v78o stripe decline button reset + intelligent Similar journeys.
 
+## v79z (2026-12-02) — booking links and mobile bookings
+- "View booking" in the confirmation email and on the confirmation card in the thread now carry ?ref=, so /bookings scrolls to that booking and expands it.
+- bookings.html: phone layout for enquiry and confirmed rows (status and buttons wrap under the text), single-column detail grids, tighter section padding.
+
 ## v79y (2026-12-02) — brand mark in emails
 - renderEmailShell: the favicon mark (assets/email-logo.png, 144px, shown at 48px) sits above the wordmark in every branded email.
 - bimi.svg at the site root: the mark in SVG Tiny PS format, ready for a BIMI DNS record (default._bimi.thebearing.io TXT "v=BIMI1; l=https://thebearing.io/bimi.svg;"). The sender avatar in inboxes comes from the mail provider (BIMI / Gravatar / Google profile for bookings@thebearing.io), not from the email body.

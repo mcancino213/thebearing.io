@@ -506,6 +506,28 @@
     cursor:pointer;transition:background .15s, border-color .15s;
   }
   .bk-cancel-btn:hover{background:rgba(160,30,30,.08);border-color:#a01e1e;}
+
+  /* v79z: phone layout — photo + text on the first line, status and buttons
+     on their own line underneath (they used to squeeze the text into a
+     one-word-wide column). */
+  @media(max-width:767px){
+    .main{padding:20px 12px 60px!important;}
+    .bk-section{padding:18px 14px 20px!important;border-radius:16px!important;margin-bottom:22px!important;}
+    .bk-section-title{font-size:1.4rem!important;}
+    .bk-row{flex-wrap:wrap;align-items:flex-start;padding:14px!important;gap:12px!important;}
+    .bk-row-thumb{width:56px!important;height:56px!important;}
+    .bk-row-body{flex:1 1 0;min-width:0;}
+    .bk-row-prop{font-size:.98rem;}
+    .bk-row-meta{font-size:.8rem;}
+    .bk-row-actions{flex:1 1 100%;flex-wrap:wrap;justify-content:flex-start;gap:8px;}
+    .bk-row-actions .bk-cancel-btn{padding:9px 14px;font-size:.8rem;}
+    .bk-conf-row > .bk-row-status{order:3;margin-left:68px;}
+    .bk-conf-row > .bk-conf-chev{order:4;margin-left:auto!important;align-self:center;}
+    .bk-conf-row > .bk-row-body{flex:1 1 calc(100% - 68px);}
+    .detail-grid{grid-template-columns:1fr!important;gap:16px!important;}
+    .bk-conf-detail [style*="repeat(3,1fr)"]{grid-template-columns:1fr!important;}
+    .booking-meta{grid-template-columns:1fr!important;}
+  }
 </style>
 <script src="/assets/envoy-prompt.js"></script>
 <style>

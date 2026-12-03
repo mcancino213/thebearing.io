@@ -2499,7 +2499,7 @@ function chRenderMessagesInto(wrap, conv, messages) {
         '<div class="ch-bc-body">' +
           '<div class="ch-bc-title">Booking confirmed</div>' +
           '<div class="ch-bc-text">' + chEsc(m.text || '').replace(/\n/g, '<br>') + '</div>' +
-          (m.bookingRef ? '<a href="/bookings.html" class="ch-bc-cta">View booking \u2192</a>' : '') +
+          (m.bookingRef ? '<a href="/bookings.html?ref=' + encodeURIComponent(m.bookingRef) + '" class="ch-bc-cta">View booking \u2192</a>' : '') +
         '</div>';
     } else if (m.type === 'offer_declined') {
       // v73at: muted/somber card posted when guest declines a partner offer.

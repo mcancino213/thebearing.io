@@ -8447,7 +8447,7 @@ async function sendBookingConfirmedEmails(env, booking, bookingRef, depositPaid)
                   heading: 'Your booking is confirmed',
                   intro: 'Hi ' + (eGuestName || 'there') + ', your deposit of <strong>$' + eDepositPaid + '</strong> has been received and your stay at <strong>' + ePropName + '</strong> is confirmed.',
                   bodyHtml: guestBookingDetails,
-                  ctaUrl: 'https://thebearing.io/bookings',
+                  ctaUrl: 'https://thebearing.io/bookings?ref=' + encodeURIComponent(bookingRef || ''), // v79z: land on this booking, expanded
                   ctaLabel: 'View booking',
                   footerNote: 'The property has been notified and will be in touch directly with check-in details and any remaining balance.',
                   refLabel: bookingRef

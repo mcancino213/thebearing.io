@@ -4,7 +4,7 @@
 // page (admin, partner, customer) as a tiny mono stamp; click to copy.
 (function () {
   'use strict';
-  window.TB_VERSION = 'v79y';
+  window.TB_VERSION = 'v79z';
   var BUILT = '2026-12-02';
 
   function inject() {
