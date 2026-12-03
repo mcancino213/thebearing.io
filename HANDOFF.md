@@ -753,3 +753,8 @@ Known, not changed: unread counters are recomputed across all conversations on e
 - /api/envoy: model forced to sonnet, max_tokens≤1500, body≤60KB, per-IP rate limit 40/10min (KV rl:envoy:*).
 - /api/inbound-email: svix signature verification when RESEND_INBOUND_WEBHOOK_SECRET set — MIGUEL: add that env var in Cloudflare (Resend inbound webhook signing secret).
 - /api/index (+DELETE), /api/itinerary POST: admin-only. /api/offer GET: admin|partner|booking-owner. /api/credits/me + /api/founding-member/me: self|admin. /api/partner-notif POST: partner|admin. /api/unread-count admin role: verified admins only.
+
+## v80c–v80e (2026-12-02) — mobile sweep
+- v80c: phone safety net in bearing.css (no sideways scroll, eyebrow wrap, FAB compact, hero input size).
+- v80d/e: enquiry form prefills name/email from the signed-in account and always submits under the account email; removed the "Sarah Mitchell" placeholder and the default cabin; inputs 16px on phones (no iOS zoom); date row fits; hamburger added to the Nour El Nil nav; price + "Enquire to book" now sit on ONE row on phones (book-bar).
+- qa-tmp/ is a temporary audit harness; remove after the sweep.

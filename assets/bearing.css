@@ -396,4 +396,16 @@
   .tb-hero-input{font-size:1.2rem!important;}
   .ci-fab-sub{display:none!important;}
   .ci-fab{padding:9px 14px 9px 11px!important;bottom:calc(16px + env(safe-area-inset-bottom))!important;right:14px!important;}
+  /* v80d: inputs 16px (no iOS zoom), date row fits, price + enquire button on ONE row */
+  input,select,textarea{font-size:16px!important;}
+  .f-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;}
+  .f-inp{min-width:0!important;max-width:100%!important;box-sizing:border-box!important;}
+  .voyage-distance{white-space:normal!important;}
+  .book-bar{flex-wrap:nowrap!important;gap:10px!important;padding:8px 14px!important;}
+  .book-bar>div:first-child{flex:1 1 auto;min-width:0;}
+  .book-bar>div:last-child{flex:0 0 auto;}
+  .book-bar-perks{white-space:nowrap;overflow:hidden;}
+  .book-bar-perks span{overflow:hidden;text-overflow:ellipsis;}
+  .book-bar-btn,.book-bar-enq-btn{width:auto!important;flex:0 0 auto!important;padding:10px 14px!important;gap:8px!important;font-size:.78rem!important;white-space:nowrap;}
+  .book-bar-btn-icon{display:none!important;}
 }

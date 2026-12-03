@@ -2319,6 +2319,7 @@ function submitEnquiryAndOpenChannel(triggerBtn) {
   // ── Collect & validate form ──
   var name     = val('inq-name').trim();
   var email    = val('inq-email').trim();
+  { var _id = tbClerkIdentity(); if (_id.email) email = _id.email; if (!name) name = _id.name; } // v80d: conversation belongs to the signed-in account
   var cabin    = val('inq-cabin') || '';
   var checkin  = val('inq-checkin');
   var checkout = val('inq-checkout');
