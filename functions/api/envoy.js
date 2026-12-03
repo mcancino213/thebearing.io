@@ -3002,7 +3002,7 @@ View in admin: https://thebearing.io/admin-bookings.html
             if (!isGuest && !isPartner) return partnerDenied('not_authorized_for_conv');
           }
           const msgsRaw = await env.DOSSIERS.get('conversation:' + id + ':messages');
-          const messages = msgsRaw ? JSON.parse(msgsRaw) : [];
+          const messages = await tbMergeJournal(env, id, msgsRaw ? JSON.parse(msgsRaw) : []); // v79s
           return jsonResponse({ conversation: conv, messages });
         }
 
@@ -3153,8 +3153,8 @@ View in admin: https://thebearing.io/admin-bookings.html
           }
 
           // Save conversation + messages
-          await env.DOSSIERS.put('conversation:' + id, JSON.stringify(conv));
-          await env.DOSSIERS.put('conversation:' + id + ':messages', JSON.stringify(messages));
+          try { await env.DOSSIERS.put('conversation:' + id, JSON.stringify(conv)); } catch (e) { console.error('[conv put]', e && e.message); }
+          try { await env.DOSSIERS.put('conversation:' + id + ':messages', JSON.stringify(messages)); } catch (e) { console.error('[msgs put]', e && e.message); }
 
           // Update indexes
           const allRaw = await env.DOSSIERS.get('__conversations_index');
@@ -3428,7 +3428,7 @@ View in admin: https://thebearing.io/admin-bookings.html
           let changeRequestSummary = null;
 
           const msgsRaw = await env.DOSSIERS.get('conversation:' + id + ':messages');
-          const messages = msgsRaw ? JSON.parse(msgsRaw) : [];
+          const messages = await tbMergeJournal(env, id, msgsRaw ? JSON.parse(msgsRaw) : []); // v79s
 
           const now = new Date().toISOString();
           const msg = {
@@ -3572,20 +3572,15 @@ View in admin: https://thebearing.io/admin-bookings.html
             }
           }
 
-          await env.DOSSIERS.put('conversation:' + id, JSON.stringify(conv));
-          await env.DOSSIERS.put('conversation:' + id + ':messages', JSON.stringify(messages));
+          try { await env.DOSSIERS.put('conversation:' + id, JSON.stringify(conv)); } catch (e) { console.error('[conv put]', e && e.message); }
+          try { await env.DOSSIERS.put('conversation:' + id + ':messages', JSON.stringify(messages)); } catch (e) { console.error('[msgs put]', e && e.message); }
 
           // Record last-reply timestamps for presence tracking
-          // v79r: if a simultaneous message overwrote ours, put it back.
-          for (let _t = 0; _t < 3; _t++) {
-            await new Promise(function(r) { setTimeout(r, 100 + Math.floor(Math.random() * 250)); });
-            const _chk = await env.DOSSIERS.get('conversation:' + id + ':messages');
-            let _arr = []; try { _arr = _chk ? JSON.parse(_chk) : []; } catch (_) {}
-            if (_arr.some(function(m) { return m.id === msg.id; })) break;
-            _arr.push(msg);
-            _arr.sort(function(a, b) { return String(a.sentAt).localeCompare(String(b.sentAt)); });
-            await env.DOSSIERS.put('conversation:' + id + ':messages', JSON.stringify(_arr));
-          }
+          // v79s: journal the message under its own key. Two people posting at
+          // the same moment can overwrite each other's copy of the thread array,
+          // but each journal entry is a separate key and is never lost; readers
+          // merge any journal entries missing from the array (tbMergeJournal).
+          try { await env.DOSSIERS.put('convmsg:' + id + ':' + msg.id, JSON.stringify(msg), { expirationTtl: 172800 }); } catch (_) {}
 
           const nowMs = Date.now();
           if (role === 'admin' || role === 'partner') {
@@ -8736,7 +8731,8 @@ async function tbListEnsure(env, key, val) {
     if (!Array.isArray(arr)) return;
     if (arr.indexOf(val) !== -1) return;
     arr.push(val);
-    await env.DOSSIERS.put(key, JSON.stringify(arr));
+    try { await env.DOSSIERS.put(key, JSON.stringify(arr)); } catch (_) { /* KV per-key write limit; next pass retries */ }
+    await new Promise(function(r) { setTimeout(r, 1100); });
   }
 }
 // Post a short system notice into a conversation thread (renders with the
@@ -8756,6 +8752,23 @@ async function tbPostNotice(env, convId, title, text, forGuest) {
     await env.DOSSIERS.put('conversation:' + convId, JSON.stringify(conv));
     await env.DOSSIERS.put('conversation:' + convId + ':messages', JSON.stringify(msgs));
   } catch (e) { console.error('[notice] failed:', e && e.message); }
+}
+// v79s: fold journalled messages (see message POST) back into a thread array.
+// Returns the merged array; writes it back when something was missing.
+async function tbMergeJournal(env, convId, messages) {
+  try {
+    const ls = await env.DOSSIERS.list({ prefix: 'convmsg:' + convId + ':', limit: 100 });
+    const have = {}; messages.forEach(function(m) { if (m && m.id) have[m.id] = 1; });
+    const missing = (ls.keys || []).filter(function(k) { return !have[k.name.slice(('convmsg:' + convId + ':').length)]; });
+    if (!missing.length) return messages;
+    for (const k of missing.slice(0, 20)) {
+      const raw = await env.DOSSIERS.get(k.name);
+      if (raw) { try { messages.push(JSON.parse(raw)); } catch (_) {} }
+    }
+    messages.sort(function(a, b) { return String(a.sentAt || '').localeCompare(String(b.sentAt || '')); });
+    try { await env.DOSSIERS.put('conversation:' + convId + ':messages', JSON.stringify(messages)); } catch (_) {}
+  } catch (e) { console.error('[journal] merge failed:', e && e.message); }
+  return messages;
 }
 async function tbGuestNotifyOn(env, convId) {
   if (!convId) return true;

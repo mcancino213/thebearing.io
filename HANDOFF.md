@@ -643,6 +643,10 @@ id = "aa0c885871474266966e50f0676dd019"
 - assets/version.js: build-version badge, bottom-left on EVERY page (admin/partner/customer). RULE: bump TB_VERSION in assets/version.js in the same commit as any site change.
 - v78m admin-bookings universal detail drawer; v78n search auto-Envoy + split sections + refine + uniform cards; v78o stripe decline button reset + intelligent Similar journeys.
 
+## v79s (2026-12-02) — simultaneous messages no longer lost
+- envoy.js: each posted message is also written to its own KV key (convmsg:<conv>:<msgId>, 2-day TTL). tbMergeJournal() folds any journal entries missing from the thread array back in whenever a thread is read or appended to. Replaces the v79r re-write retry, which ran into KV's one-write-per-second-per-key limit (one request returned 500).
+- Thread/index writes no longer throw on that limit.
+
 ## v79r (2026-12-02) — fixes from the 100-scenario QA run
 Server (envoy.js) — identity now comes from the signed-in session, never from a role, slug or email in the request:
 - tbActorRoles(): messages, reactions, mark-read, notify-toggle (POST), mark-seen, offers (create/send/withdraw/edit), decline, cancel-enquiry, checkout intents, amendments and the admin–partner loop all check the session. Booking status PATCH/DELETE and saved replies are admin-only. Enquiry creation needs a signed-in user who owns the email.
