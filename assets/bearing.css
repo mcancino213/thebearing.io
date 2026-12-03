@@ -374,3 +374,26 @@
 .tb-scale a.on::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--terra,#b05830);}
 .tb-scale a:focus-visible{outline:2px solid var(--terra,#b05830);outline-offset:-2px;}
 @media (max-width:900px){.tb-scale a{min-width:108px;padding:15px 8px 13px;}}
+
+/* v80c: base look for the top-bar menu button. Several pages (property,
+   search, The Envoy) had the button but no styling, so it showed as a dot. */
+.nav-menu-btn{width:38px;height:38px;border-radius:50%;border:none;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:var(--stone,#7a6a58);flex-shrink:0;padding:0;}
+.nav-menu-btn span{display:block;width:18px;height:1.5px;background:currentColor;border-radius:1px;transition:transform .25s,opacity .2s,width .2s;}
+.nav-menu-btn.open span:nth-child(1){transform:translateY(6.5px) rotate(45deg);}
+.nav-menu-btn.open span:nth-child(2){opacity:0;width:0;}
+.nav-menu-btn.open span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg);}
+@media(min-width:768px){.nav-menu-btn{display:none;}}
+
+/* ── v80c: phone safety net (from the mobile sweep) ─────────────────────
+   Nothing may push the page wider than the screen; horizontal card rows
+   bleed exactly to the screen edge; desktop nav links never show. */
+@media(max-width:767px){
+  html,body{max-width:100%;overflow-x:clip;}
+  .nav-links-desktop{display:none!important;}
+  .tb-eyebrow-row{flex-wrap:wrap;row-gap:6px;}
+  #hotels-count,#villas-count,#cruises-count{white-space:normal!important;}
+  .cabin-scroll,.similar-scroll{margin-left:-16px!important;margin-right:-16px!important;padding-left:16px!important;padding-right:16px!important;}
+  .tb-hero-input{font-size:1.2rem!important;}
+  .ci-fab-sub{display:none!important;}
+  .ci-fab{padding:9px 14px 9px 11px!important;bottom:calc(16px + env(safe-area-inset-bottom))!important;right:14px!important;}
+}
