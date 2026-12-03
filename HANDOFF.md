@@ -763,3 +763,7 @@ Known, not changed: unread counters are recomputed across all conversations on e
 - Nour El Nil page sent its stored chat history (including `_type`/`_cards` bookkeeping fields) to the model, so any 2nd question after a property-card answer failed with "lost my connection" (400 from the API). History is now reduced to role/content and context-switch markers are dropped.
 - Envoy chat input is 16px on phones (iOS no longer zooms).
 - Founding Member #2/#3 (QA test accounts) revoked.
+
+## v80g (2026-12-02) — mobile sweep complete
+- Removed the temporary qa-tmp/ audit harness. All QA enquiries/conversations/offers from the sweep purged.
+- Final mobile result (375px): 26 pages crawled (public, customer account, listings incl. Nour El Nil X) — no sideways scroll, no clipped text, no broken images. Enquiry, Envoy (incl. follow-ups) and conversation flows pass.
