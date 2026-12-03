@@ -1363,8 +1363,7 @@ export default {
           if (!conv.propertySlug) { skipped.push({ id: cid, reason: 'no-slug' }); continue; }
 
           const year = new Date(conv.createdAt || Date.now()).getFullYear();
-          const rand = Math.floor(1000 + Math.random() * 9000);
-          const ref = 'TB-' + year + '-' + rand;
+          const ref = await tbUniqueRef(env, 'TB-' + year + '-', 'booking:', 1000, 9000); // v79p
           const enq = conv.enquiry || {};
           const nameStr = (conv.guestName || conv.guestEmail || '').trim();
           const nameParts = nameStr.split(/\s+/);
@@ -1980,6 +1979,64 @@ export default {
     //   a UI bookkeeping signal, not a security boundary). Real partner
     //   auth is on the deferred-items list.
     // - Admin role requires admin auth (isAdmin check).
+    // ── /api/admin/qa-purge ── v79p ─────────────────────────────────
+    // Admin-only. Hard-deletes scenario-test records so QA runs don't leave
+    // junk in the portals. Only touches records carrying the QA marker
+    // (guest name "QA Test …"); anything else is skipped and reported.
+    // POST { refs:[bookingRef…], convIds:[convId…] } — keep batches small.
+    if (url.pathname === '/api/admin/qa-purge') {
+      if (request.method !== 'POST') return jsonResponse({ error: 'POST only' }, 405);
+      if (!(await isAdmin())) return adminDenied();
+      let body; try { body = await request.json(); } catch (e) { return jsonResponse({ error: 'invalid JSON' }, 400); }
+      const refs = Array.isArray(body.refs) ? body.refs.slice(0, 8) : [];
+      const convIds = Array.isArray(body.convIds) ? body.convIds.slice(0, 8) : [];
+      const out = { bookings: [], convs: [], offers: [], skipped: [] };
+      const isQaName = function(n) { return /^QA Test\b/.test(String(n || '')); };
+      const dropFromList = async function(key, vals) {
+        const raw = await env.DOSSIERS.get(key); if (!raw) return;
+        let arr; try { arr = JSON.parse(raw); } catch (_) { return; }
+        if (!Array.isArray(arr)) return;
+        const next = arr.filter(function(x) { return vals.indexOf(x) === -1; });
+        if (next.length !== arr.length) await env.DOSSIERS.put(key, JSON.stringify(next));
+      };
+      for (const ref of refs) {
+        const raw = await env.DOSSIERS.get('booking:' + ref);
+        if (!raw) { out.skipped.push({ ref, reason: 'not found' }); continue; }
+        const b = JSON.parse(raw);
+        if (!isQaName((b.firstname || '') + ' ' + (b.lastname || ''))) { out.skipped.push({ ref, reason: 'not a QA record' }); continue; }
+        const idxRaw = await env.DOSSIERS.get('__offers_by_booking:' + ref);
+        let oids = []; try { oids = idxRaw ? JSON.parse(idxRaw) : []; } catch (_) {}
+        (b.offers || []).concat(b.amendments || []).forEach(function(o) { if (typeof o === 'string' && oids.indexOf(o) === -1) oids.push(o); });
+        for (const oid of oids) { await env.DOSSIERS.delete('offer:' + oid); out.offers.push(oid); }
+        await env.DOSSIERS.delete('__offers_by_booking:' + ref);
+        await env.DOSSIERS.delete('booking:' + ref);
+        out.bookings.push(ref);
+        if (b.conversationId && convIds.indexOf(b.conversationId) === -1) convIds.push(b.conversationId);
+      }
+      if (out.bookings.length) await dropFromList('__bookings_index', out.bookings);
+      const guestKeys = {}; const propKeys = {};
+      for (const cid of convIds) {
+        const raw = await env.DOSSIERS.get('conversation:' + cid);
+        if (!raw) { out.skipped.push({ convId: cid, reason: 'not found' }); continue; }
+        const c = JSON.parse(raw);
+        if (!isQaName(c.guestName)) { out.skipped.push({ convId: cid, reason: 'not a QA record' }); continue; }
+        await env.DOSSIERS.delete('conversation:' + cid);
+        await env.DOSSIERS.delete('conversation:' + cid + ':messages');
+        await env.DOSSIERS.delete('conversation:' + cid + ':loop');
+        await env.DOSSIERS.delete('conversation:' + cid + ':loop:messages');
+        out.convs.push(cid);
+        guestKeys['guest:' + (c.guestId || c.guestEmail) + ':convs'] = 1;
+        if (c.propertySlug) propKeys['prop:' + c.propertySlug + ':convs'] = 1;
+      }
+      if (out.convs.length) {
+        await dropFromList('__conversations_index', out.convs);
+        for (const k of Object.keys(guestKeys)) await dropFromList(k, out.convs);
+        for (const k of Object.keys(propKeys)) await dropFromList(k, out.convs);
+        try { await recomputeUnreadCounters(env); } catch (_) {}
+      }
+      return jsonResponse({ ok: true, ...out });
+    }
+
     if (url.pathname === '/api/booking/mark-seen') {
       if (request.method !== 'POST') return jsonResponse({ error: 'POST only' }, 405);
       let body;
@@ -2403,8 +2460,7 @@ export default {
 
         // Generate booking reference
         const year = new Date().getFullYear();
-        const rand = Math.floor(1000 + Math.random() * 9000);
-        const ref = 'TB-' + year + '-' + rand;
+        const ref = await tbUniqueRef(env, 'TB-' + year + '-', 'booking:', 1000, 9000); // v79p
         const createdAt = new Date().toISOString();
 
         const booking = {
@@ -3058,8 +3114,7 @@ View in admin: https://thebearing.io/admin-bookings.html
           // v73i: log every step so we can diagnose if/why pp-bookings shows 0.
           try {
             const year = new Date().getFullYear();
-            const rand = Math.floor(1000 + Math.random() * 9000);
-            const ref = 'TB-' + year + '-' + rand;
+            const ref = await tbUniqueRef(env, 'TB-' + year + '-', 'booking:', 1000, 9000); // v79p
             const enq = enquiry || {};
             console.log('[Conv create] creating stub booking for conv ' + id + ' on slug ' + propertySlug + ' ref ' + ref);
             // Best-effort name split — guests usually paste "Miguel Cancino"
@@ -5832,8 +5887,7 @@ View in admin: https://thebearing.io/admin-bookings.html
 
         // Generate offer ID. Format mirrors booking ref for consistency.
         const year = new Date().getFullYear();
-        const rand = Math.floor(10000 + Math.random() * 90000);
-        const offerId = 'OFR-' + year + '-' + rand;
+        const offerId = await tbUniqueRef(env, 'OFR-' + year + '-', 'offer:', 10000, 90000); // v79p
         const now = new Date().toISOString();
 
         // Compute deposit. Keep 2-decimal precision to avoid float weirdness.
@@ -8467,6 +8521,23 @@ async function runStaleConvReminders(env) {
       }));
     } catch(_) {}
   }
+}
+
+// v79p: reference numbers were picked at random with no collision check, so a
+// new booking could silently overwrite an existing one (TB refs have only
+// 9,000 values a year). Retry until the KV key is free; widen the number
+// range if the normal one is crowded.
+async function tbUniqueRef(env, prefix, kvPrefix, base, span) {
+  for (let i = 0; i < 40; i++) {
+    const wide = i >= 20;
+    const n = wide ? Math.floor(base * 10 + Math.random() * span * 10)
+                   : Math.floor(base + Math.random() * span);
+    const ref = prefix + n;
+    try {
+      if (!env.DOSSIERS || !(await env.DOSSIERS.get(kvPrefix + ref))) return ref;
+    } catch (_) { return ref; }
+  }
+  return prefix + Date.now().toString().slice(-9);
 }
 
 function jsonResponse(obj, status = 200) {

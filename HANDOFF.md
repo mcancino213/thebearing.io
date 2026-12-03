@@ -643,6 +643,10 @@ id = "aa0c885871474266966e50f0676dd019"
 - assets/version.js: build-version badge, bottom-left on EVERY page (admin/partner/customer). RULE: bump TB_VERSION in assets/version.js in the same commit as any site change.
 - v78m admin-bookings universal detail drawer; v78n search auto-Envoy + split sections + refine + uniform cards; v78o stripe decline button reset + intelligent Similar journeys.
 
+## v79p (2026-12-02) — collision-safe refs, QA purge endpoint
+- envoy.js: tbUniqueRef() — booking (TB-) and offer (OFR-) reference numbers now retry until the KV key is free. Before, a new booking could silently overwrite an existing one (only 9,000 TB refs per year).
+- envoy.js: POST /api/admin/qa-purge {refs, convIds} (admin only, max 8 each per call) hard-deletes scenario-test bookings, their offers and conversations. Only records whose guest name starts "QA Test" are touched.
+
 ## v79o (2026-12-02) — favicon
 - New favicon (Miguel chose option 1): Instrument Serif "B" on ink with the clay dot. Files at repo root: favicon.svg (glyph outlined, no font dependency), favicon.ico (16/32/48), apple-touch-icon.png (180).
 - Icon link tags added after <title> in every HTML page. Decision: no separate logo; the wordmark stays the logo and the B is the short form.
