@@ -202,97 +202,130 @@ window.addEventListener('load', async function() {
 <div class="topbar">
   <div><div class="topbar-title">Reserve Credits</div><div class='topbar-sub' id="credits-summary-sub">Loading…</div></div>
   <div class="topbar-right">
+    <button class="btn btn-sm" id="btn-export-members">Export members CSV</button>
     <button class="btn btn-ghost btn-sm" id="btn-run-scan">Run promotion scan</button>
   </div>
 </div>
 <div class="page-body">
 
-<!-- Summary tiles -->
-<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;">
-  <div class="card" style="padding:18px;">
-    <div style="font-size:11px;color:var(--text3);font-weight:600;letter-spacing:.08em;text-transform:uppercase;">Members with credits</div>
-    <div id="stat-members" style="font-family:'Fraunces',serif;font-size:28px;color:var(--text);margin-top:6px;">—</div>
-  </div>
-  <div class="card" style="padding:18px;">
-    <div style="font-size:11px;color:var(--text3);font-weight:600;letter-spacing:.08em;text-transform:uppercase;">Total pending</div>
-    <div id="stat-pending" style="font-family:'Fraunces',serif;font-size:28px;color:var(--amber);margin-top:6px;">—</div>
-  </div>
-  <div class="card" style="padding:18px;">
-    <div style="font-size:11px;color:var(--text3);font-weight:600;letter-spacing:.08em;text-transform:uppercase;">Total earned (redeemable)</div>
-    <div id="stat-earned" style="font-family:'Fraunces',serif;font-size:28px;color:var(--emerald);margin-top:6px;">—</div>
-  </div>
-  <div class="card" style="padding:18px;">
-    <div style="font-size:11px;color:var(--text3);font-weight:600;letter-spacing:.08em;text-transform:uppercase;">Ready to redeem ($4K+)</div>
-    <div id="stat-eligible" style="font-family:'Fraunces',serif;font-size:28px;color:var(--accent);margin-top:6px;">—</div>
-  </div>
+<style>
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-bottom:22px;}
+.tile{padding:16px 18px;}
+.tile .l{font-size:11px;color:var(--text3);font-weight:600;letter-spacing:.08em;text-transform:uppercase;}
+.tile .v{font-family:'Fraunces',serif;font-size:26px;margin-top:6px;color:var(--text);}
+.tile .s{font-size:11.5px;color:var(--text3);margin-top:2px;}
+.tabs{display:flex;gap:4px;margin-bottom:14px;border-bottom:1px solid var(--border);}
+.tab{padding:9px 16px;font-size:14px;font-weight:500;color:var(--text2);background:none;border:none;border-bottom:2px solid transparent;margin-bottom:-1px;}
+.tab.on{color:var(--text);border-bottom-color:var(--accent);}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;align-items:center;}
+.chip{padding:5px 12px;border-radius:99px;border:1px solid var(--border);background:var(--surface);font-size:12.5px;color:var(--text2);}
+.chip.on{background:var(--accent-bg);border-color:var(--accent);color:var(--text);}
+.search{flex:1;min-width:200px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);}
+.tbl{width:100%;border-collapse:collapse;font-size:13px;}
+.tbl th{text-align:left;padding:10px 14px;font-weight:600;font-size:11px;letter-spacing:.05em;text-transform:uppercase;background:var(--bg);color:var(--text2);white-space:nowrap;}
+.tbl td{padding:11px 14px;border-top:1px solid var(--border);vertical-align:top;}
+.tbl tr.row{cursor:pointer;} .tbl tr.row:hover{background:#fafafa;}
+.r{text-align:right !important;font-variant-numeric:tabular-nums;}
+.bar{height:7px;border-radius:99px;background:#eceff3;position:relative;min-width:120px;overflow:hidden;}
+.bar>i{position:absolute;left:0;top:0;bottom:0;background:var(--emerald);border-radius:99px;}
+.bar>b{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,.9);}
+.bar.big{height:11px;}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:600;}
+.p-green{background:var(--emerald-bg);color:var(--emerald);} .p-amber{background:var(--amber-bg);color:var(--amber);}
+.p-gray{background:#f1f3f5;color:var(--text2);} .p-red{background:var(--red-bg);color:var(--red);} .p-accent{background:var(--accent-bg);color:#8a5420;}
+.mtiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px;}
+.mt{background:var(--bg);border-radius:8px;padding:10px 12px;} .mt .l{font-size:10.5px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;font-weight:600;} .mt .v{font-family:'Fraunces',serif;font-size:19px;margin-top:3px;}
+.box{border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:14px;}
+.box h4{font-size:13px;font-weight:600;margin-bottom:10px;}
+.fld{display:block;font-size:12px;color:var(--text2);} .fld input,.fld select{width:100%;padding:7px 10px;margin-top:4px;border:1px solid var(--border);border-radius:6px;background:#fff;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.msg{margin-top:8px;font-size:12.5px;}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;z-index:3000;opacity:0;transition:opacity .2s;pointer-events:none;}
+@media(max-width:900px){.tiles{grid-template-columns:repeat(2,1fr);} .mtiles{grid-template-columns:repeat(2,1fr);} .page-body{padding:20px 16px;}}
+</style>
+
+<div class="tiles">
+  <div class="card tile"><div class="l">Members with credits</div><div class="v" id="t-members">—</div></div>
+  <div class="card tile"><div class="l">Pending</div><div class="v" id="t-pending" style="color:var(--amber)">—</div><div class="s">until stay + 7 days</div></div>
+  <div class="card tile"><div class="l">Outstanding (earned)</div><div class="v" id="t-earned" style="color:var(--emerald)">—</div><div class="s">what Nour El Nil may be asked to honour</div></div>
+  <div class="card tile"><div class="l">Used to date</div><div class="v" id="t-used">—</div><div class="s" id="t-used-s"></div></div>
+  <div class="card tile"><div class="l">Free cruise ready ($4K+)</div><div class="v" id="t-ready" style="color:var(--accent)">—</div><div class="s" id="t-ready-s"></div></div>
 </div>
 
-<!-- Members table -->
-<div class="card" style="overflow:hidden;">
-  <div class="card-header" style="padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
-    <div class="card-title" style="font-size:14px;font-weight:600;">All members with credit activity</div>
-    <div style="font-size:12px;color:var(--text3);">Sorted by earned (high → low)</div>
+<div class="tabs"><button class="tab on" data-tab="members">Members</button><button class="tab" data-tab="log">Usage log</button></div>
+
+<div id="pane-members">
+  <div class="chips" id="member-chips">
+    <input class="search" id="member-q" placeholder="Search name, email or member id…">
+    <button class="chip on" data-f="all">All</button>
+    <button class="chip" data-f="ready">Free cruise ready</button>
+    <button class="chip" data-f="usable">Has credits to use</button>
+    <button class="chip" data-f="pending">Pending only</button>
+    <button class="chip" data-f="used">Has used credits</button>
+    <button class="chip" data-f="expiring">Expiring ≤ 90 days</button>
   </div>
-  <div id="members-table" style="padding:0;">
-    <div class="empty-state" style="padding:32px;text-align:center;color:var(--text3);">Loading…</div>
-  </div>
+  <div class="card"><div id="members-table"><div style="padding:32px;text-align:center;color:var(--text3);">Loading…</div></div></div>
 </div>
 
-<!-- Drill-down modal -->
-<div id="member-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:flex-start;justify-content:center;padding:60px 20px;overflow-y:auto;">
-  <div style="background:#fff;border-radius:14px;max-width:760px;width:100%;padding:24px;box-shadow:0 12px 48px rgba(0,0,0,.18);">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
-      <div>
-        <div id="mod-member-name" style="font-family:'Fraunces',serif;font-size:22px;color:var(--text);"></div>
-        <div id="mod-member-meta" style="font-size:13px;color:var(--text2);margin-top:2px;"></div>
-      </div>
-      <button id="mod-close" style="background:transparent;border:none;font-size:24px;color:var(--text3);cursor:pointer;">×</button>
+<div id="pane-log" style="display:none;">
+  <div class="chips" id="log-chips">
+    <input class="search" id="log-q" placeholder="Search member, reference or note…">
+    <button class="chip on" data-f="all">All</button>
+    <button class="chip" data-f="free">Free cruises</button>
+    <button class="chip" data-f="active">Active</button>
+    <button class="chip" data-f="reversed">Reversed</button>
+    <button class="btn btn-sm" id="btn-export-log">Export CSV</button>
+  </div>
+  <div class="card"><div id="log-table"><div style="padding:32px;text-align:center;color:var(--text3);">Loading…</div></div></div>
+</div>
+
+<!-- Member drawer -->
+<div id="member-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:flex-start;justify-content:center;padding:40px 16px;overflow-y:auto;">
+  <div style="background:#fff;border-radius:14px;max-width:820px;width:100%;padding:24px;box-shadow:0 12px 48px rgba(0,0,0,.18);">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px;gap:12px;">
+      <div><div id="mod-member-name" style="font-family:'Fraunces',serif;font-size:22px;"></div><div id="mod-member-meta" style="font-size:13px;color:var(--text2);margin-top:2px;"></div></div>
+      <button id="mod-close" style="background:transparent;border:none;font-size:26px;color:var(--text3);line-height:1;">×</button>
     </div>
-    <div id="mod-balances" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px;"></div>
+    <div class="mtiles" id="mod-balances"></div>
+    <div class="box" id="mod-progress"></div>
 
-    <!-- Adjust form -->
-    <details style="margin-bottom:16px;border:1px solid var(--border);border-radius:10px;padding:12px 14px;">
-      <summary style="cursor:pointer;font-weight:600;font-size:13px;color:var(--text);">Manual adjustment</summary>
-      <div style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-        <label style="font-size:12px;color:var(--text2);">Amount (USD, signed)
-          <input type="number" id="adj-amount" placeholder="e.g. 500 or -200" style="width:100%;padding:7px 10px;margin-top:4px;border:1px solid var(--border);border-radius:6px;">
-        </label>
-        <label style="font-size:12px;color:var(--text2);">Status
-          <select id="adj-status" style="width:100%;padding:7px 10px;margin-top:4px;border:1px solid var(--border);border-radius:6px;">
-            <option value="earned">earned (redeemable)</option>
-            <option value="pending">pending</option>
-          </select>
-        </label>
-        <label style="grid-column:1/-1;font-size:12px;color:var(--text2);">Reason (required)
-          <input type="text" id="adj-reason" placeholder="e.g. Founding member welcome grant" style="width:100%;padding:7px 10px;margin-top:4px;border:1px solid var(--border);border-radius:6px;">
-        </label>
+    <div class="box">
+      <h4>Mark credits used</h4>
+      <div id="use-none" style="display:none;font-size:13px;color:var(--text2);">No whole $1,000 available to use yet.</div>
+      <div id="use-form">
+        <div class="grid2">
+          <label class="fld">Amount to use<select id="use-amount"></select></label>
+          <label class="fld">Nour El Nil booking ref (if any)<input id="use-ref" placeholder="e.g. NEN-2027-014 or a TB ref"></label>
+          <label class="fld">Stay / sailing date<input id="use-date" type="date"></label>
+          <label class="fld">Note<input id="use-note" placeholder="e.g. free cabin, Oct 2027 sailing"></label>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;margin-top:12px;">
+          <button id="btn-use" class="btn btn-primary btn-sm">Mark used</button>
+          <span id="use-flag" class="pill p-accent" style="display:none;">Counts as a free cruise</span>
+        </div>
+        <div class="msg" id="use-msg"></div>
+        <div style="font-size:11.5px;color:var(--text3);margin-top:6px;">A booking ref or a note is required. This only records the usage here; Nour El Nil applies the discount to the actual booking.</div>
+      </div>
+    </div>
+
+    <details class="box">
+      <summary style="cursor:pointer;font-weight:600;font-size:13px;">Manual adjustment</summary>
+      <div class="grid2" style="margin-top:12px;">
+        <label class="fld">Amount (USD, signed)<input type="number" id="adj-amount" placeholder="e.g. 500 or -200"></label>
+        <label class="fld">Status<select id="adj-status"><option value="earned">earned (usable)</option><option value="pending">pending</option></select></label>
+        <label class="fld" style="grid-column:1/-1;">Reason (required)<input type="text" id="adj-reason" placeholder="e.g. Founding member welcome grant"></label>
       </div>
       <button id="btn-adjust" class="btn btn-primary btn-sm" style="margin-top:12px;">Add adjustment</button>
-      <div id="adj-status-msg" style="margin-top:8px;font-size:12px;"></div>
+      <div class="msg" id="adj-msg"></div>
     </details>
 
-    <!-- Manual redeem (offline) -->
-    <details style="margin-bottom:16px;border:1px solid var(--border);border-radius:10px;padding:12px 14px;">
-      <summary style="cursor:pointer;font-weight:600;font-size:13px;color:var(--text);">Mark redemption (offline)</summary>
-      <div style="margin-top:12px;">
-        <label style="font-size:12px;color:var(--text2);">Nour El Nil booking ref
-          <input type="text" id="red-ref" placeholder="e.g. TB-2026-1234" style="width:100%;padding:7px 10px;margin-top:4px;border:1px solid var(--border);border-radius:6px;">
-        </label>
-        <label style="font-size:12px;color:var(--text2);margin-top:8px;display:block;">Note (optional)
-          <input type="text" id="red-note" placeholder="e.g. comp by phone, applied to TB-..." style="width:100%;padding:7px 10px;margin-top:4px;border:1px solid var(--border);border-radius:6px;">
-        </label>
-      </div>
-      <button id="btn-redeem" class="btn btn-primary btn-sm" style="margin-top:12px;">Mark $4,000 redeemed</button>
-      <div id="red-status-msg" style="margin-top:8px;font-size:12px;"></div>
-    </details>
-
-    <!-- Ledger -->
     <div>
-      <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:8px;">Ledger</div>
-      <div id="mod-ledger" style="border:1px solid var(--border);border-radius:10px;max-height:300px;overflow-y:auto;"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;"><div style="font-size:13px;font-weight:600;">Ledger</div><button id="btn-export-ledger" class="btn btn-ghost btn-sm">Export CSV</button></div>
+      <div id="mod-ledger" style="border:1px solid var(--border);border-radius:10px;max-height:340px;overflow-y:auto;"></div>
     </div>
   </div>
 </div>
+<div id="toast"></div>
 
 </div>
 </div>
@@ -301,178 +334,207 @@ window.addEventListener('load', async function() {
 <script src="/assets/admin-sidebar-badge.js"></script>
 <script>
 (function() {
-  var GOAL_CENTS = 400000;
-  var currentMemberId = null;
-  function fmt(cents) {
-    var sign = cents < 0 ? '-' : '';
-    return sign + '$' + Math.abs(Math.round(cents / 100)).toLocaleString();
-  }
-  function fmtDate(iso) {
-    if (!iso) return '—';
-    try {
-      var d = new Date(iso);
-      return d.toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' });
-    } catch(_) { return iso; }
-  }
-
-  function loadList() {
-    return fetch('/api/credits/admin').then(function(r){return r.json();}).then(function(d) {
-      if (!d || !d.ok) {
-        document.getElementById('members-table').innerHTML = '<div class="empty-state" style="padding:32px;text-align:center;color:var(--red);">Failed to load: ' + (d && d.error || 'unknown error') + '</div>';
-        return;
-      }
-      var members = d.members || [];
-      // Summary tiles
-      var totalPending = 0, totalEarned = 0, eligibleCount = 0;
-      members.forEach(function(m) {
-        totalPending += m.pendingCents || 0;
-        totalEarned += m.earnedCents || 0;
-        if (m.earnedCents >= GOAL_CENTS) eligibleCount++;
-      });
-      document.getElementById('stat-members').textContent = members.length.toLocaleString();
-      document.getElementById('stat-pending').textContent = fmt(totalPending);
-      document.getElementById('stat-earned').textContent = fmt(totalEarned);
-      document.getElementById('stat-eligible').textContent = eligibleCount.toLocaleString();
-      document.getElementById('credits-summary-sub').textContent = members.length + ' member' + (members.length === 1 ? '' : 's') + ' with credit activity';
-
-      if (!members.length) {
-        document.getElementById('members-table').innerHTML = '<div class="empty-state" style="padding:32px;text-align:center;color:var(--text3);">No members have earned credits yet.</div>';
-        return;
-      }
-      var html = '<table style="width:100%;border-collapse:collapse;font-size:13px;">';
-      html += '<thead><tr style="background:var(--bg);color:var(--text2);">';
-      html += '<th style="text-align:left;padding:10px 14px;font-weight:600;font-size:11px;letter-spacing:.05em;text-transform:uppercase;">Member</th>';
-      html += '<th style="text-align:right;padding:10px 14px;font-weight:600;font-size:11px;letter-spacing:.05em;text-transform:uppercase;">Pending</th>';
-      html += '<th style="text-align:right;padding:10px 14px;font-weight:600;font-size:11px;letter-spacing:.05em;text-transform:uppercase;">Earned</th>';
-      html += '<th style="text-align:right;padding:10px 14px;font-weight:600;font-size:11px;letter-spacing:.05em;text-transform:uppercase;">Used</th>';
-      html += '<th style="text-align:right;padding:10px 14px;font-weight:600;font-size:11px;letter-spacing:.05em;text-transform:uppercase;">Status</th>';
-      html += '<th style="text-align:right;padding:10px 14px;font-weight:600;font-size:11px;letter-spacing:.05em;text-transform:uppercase;">Expires</th>';
-      html += '</tr></thead><tbody>';
-      members.forEach(function(m) {
-        var statusTag = '';
-        if (m.earnedCents >= GOAL_CENTS) {
-          statusTag = '<span class="tag" style="background:var(--emerald-bg);color:var(--emerald);border-color:transparent;">✦ Redeemable</span>';
-        } else {
-          var pct = Math.round((m.earnedCents / GOAL_CENTS) * 100);
-          statusTag = '<span class="tag">' + pct + '%</span>';
-        }
-        html += '<tr style="border-bottom:1px solid var(--border);cursor:pointer;" onclick="openMember(\''+m.memberId+'\')">';
-        html += '<td style="padding:12px 14px;"><div style="font-weight:500;">' + (m.displayName || m.memberId.substring(0,12) + '…') + '</div><div style="font-size:12px;color:var(--text3);">' + (m.displayEmail || '') + '</div></td>';
-        html += '<td style="padding:12px 14px;text-align:right;color:var(--amber);font-variant-numeric:tabular-nums;">' + fmt(m.pendingCents) + '</td>';
-        html += '<td style="padding:12px 14px;text-align:right;color:var(--emerald);font-weight:600;font-variant-numeric:tabular-nums;">' + fmt(m.earnedCents) + '</td>';
-        html += '<td style="padding:12px 14px;text-align:right;color:var(--text3);font-variant-numeric:tabular-nums;">' + fmt(m.usedCents || 0) + '</td>';
-        html += '<td style="padding:12px 14px;text-align:right;">' + statusTag + '</td>';
-        html += '<td style="padding:12px 14px;text-align:right;color:var(--text3);font-size:12px;">' + fmtDate(m.expiresAt) + '</td>';
-        html += '</tr>';
-      });
-      html += '</tbody></table>';
-      document.getElementById('members-table').innerHTML = html;
-    }).catch(function(e) {
-      document.getElementById('members-table').innerHTML = '<div class="empty-state" style="padding:32px;text-align:center;color:var(--red);">Load failed</div>';
-    });
+  var GOAL = 400000, STEP = 100000;
+  var members = [], redemptions = [], cur = null, curLedger = [];
+  var mFilter = 'all', lFilter = 'all';
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function fmt(c){ var n = Math.round(Math.abs(c||0)/100); return (c < 0 ? '-' : '') + '$' + n.toLocaleString(); }
+  function fmtDate(iso){ if(!iso) return '—'; try { return new Date(iso.length===10 ? iso+'T00:00' : iso).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}); } catch(_){ return iso; } }
+  function toast(t){ var e=$('toast'); e.textContent=t; e.style.opacity=1; clearTimeout(toast._t); toast._t=setTimeout(function(){ e.style.opacity=0; },2600); }
+  function actor(){ return (window.Clerk && window.Clerk.user && window.Clerk.user.primaryEmailAddress && window.Clerk.user.primaryEmailAddress.emailAddress) || 'admin'; }
+  function post(url, body){ return fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){ return r.json().catch(function(){ return {error:'bad response'}; }); }); }
+  function csv(rows){ return rows.map(function(r){ return r.map(function(v){ v = String(v==null?'':v); return /[",\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; }).join(','); }).join('\n'); }
+  function download(name, text){ var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type:'text/csv'})); a.download=name; document.body.appendChild(a); a.click(); a.remove(); }
+  function soon(iso, days){ return iso && (new Date(iso) - Date.now()) < days*86400000; }
+  function progressBar(earned, big){
+    var pct = Math.min(100, earned / GOAL * 100), ticks = '';
+    for (var i = 1; i < 4; i++) ticks += '<b style="left:'+(i*25)+'%"></b>';
+    return '<div class="bar'+(big?' big':'')+'"><i style="width:'+pct+'%"></i>'+ticks+'</div>';
   }
 
-  window.openMember = function(memberId) {
-    currentMemberId = memberId;
-    fetch('/api/credits/admin?memberId=' + encodeURIComponent(memberId)).then(function(r){return r.json();}).then(function(d) {
-      if (!d || !d.ok) return;
-      // Find display data from the cached list
-      fetch('/api/credits/admin').then(function(r){return r.json();}).then(function(list) {
-        var info = (list.members || []).find(function(m){return m.memberId === memberId;}) || {};
-        document.getElementById('mod-member-name').textContent = info.displayName || memberId;
-        document.getElementById('mod-member-meta').textContent = (info.displayEmail || '') + ' · ' + memberId;
-        var bal = '';
-        bal += '<div style="background:var(--bg);border-radius:8px;padding:10px;"><div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;font-weight:600;">Pending</div><div style="font-family:Fraunces,serif;font-size:20px;color:var(--amber);margin-top:2px;">'+fmt(d.pendingCents)+'</div></div>';
-        bal += '<div style="background:var(--bg);border-radius:8px;padding:10px;"><div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;font-weight:600;">Earned</div><div style="font-family:Fraunces,serif;font-size:20px;color:var(--emerald);margin-top:2px;">'+fmt(d.earnedCents)+'</div></div>';
-        bal += '<div style="background:var(--bg);border-radius:8px;padding:10px;"><div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;font-weight:600;">Used (lifetime)</div><div style="font-family:Fraunces,serif;font-size:20px;color:var(--text2);margin-top:2px;">'+fmt(d.usedCents)+'</div></div>';
-        document.getElementById('mod-balances').innerHTML = bal;
-        var ledgerHtml = '';
-        (d.ledger || []).forEach(function(e) {
-          var amt = fmt(e.amount);
-          var amtColor = e.amount >= 0 ? 'var(--emerald)' : 'var(--red)';
-          var statusColor = {
-            pending: 'var(--amber)', earned: 'var(--emerald)', used: 'var(--text2)',
-            voided: 'var(--text3)', expired: 'var(--text3)', reversed: 'var(--text3)'
-          }[e.status] || 'var(--text2)';
-          ledgerHtml += '<div style="padding:10px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;">';
-          ledgerHtml += '<div style="flex:1;min-width:0;">';
-          ledgerHtml += '<div style="font-size:13px;color:var(--text);"><strong>' + e.type + '</strong> · <span style="color:'+statusColor+';">' + e.status + '</span></div>';
-          var meta = [];
-          if (e.sourceBookingRef) meta.push('booking ' + e.sourceBookingRef);
-          if (e.usedOnBookingRef) meta.push('redeemed on ' + e.usedOnBookingRef);
-          if (e.reason) meta.push(e.reason);
-          if (e.actor) meta.push('by ' + e.actor);
-          ledgerHtml += '<div style="font-size:11px;color:var(--text3);margin-top:2px;">' + (meta.join(' · ') || fmtDate(e.createdAt)) + '</div>';
-          ledgerHtml += '</div>';
-          ledgerHtml += '<div style="font-family:JetBrains Mono,monospace;font-size:13px;color:'+amtColor+';font-weight:600;">' + amt + '</div>';
-          ledgerHtml += '</div>';
-        });
-        document.getElementById('mod-ledger').innerHTML = ledgerHtml || '<div style="padding:20px;text-align:center;color:var(--text3);font-size:13px;">Empty ledger</div>';
-        document.getElementById('member-modal').style.display = 'flex';
-      });
+  function loadList(){
+    return fetch('/api/credits/admin').then(function(r){return r.json();}).then(function(d){
+      if(!d || !d.ok){ $('members-table').innerHTML = '<div style="padding:32px;text-align:center;color:var(--red);">Failed to load: '+esc(d && d.error || 'unknown')+'</div>'; return; }
+      members = d.members || []; redemptions = d.redemptions || [];
+      var pend=0, earn=0, used=0, ready=0, usedN=0, readyAvail=0;
+      members.forEach(function(m){ pend+=m.pendingCents||0; earn+=m.earnedCents||0; used+=-(m.usedCents||0); if(m.freeCruiseReady) ready++; });
+      usedN = redemptions.filter(function(x){ return x.status==='used'; }).length;
+      $('t-members').textContent = members.length;
+      $('t-pending').textContent = fmt(pend);
+      $('t-earned').textContent = fmt(earn);
+      $('t-used').textContent = fmt(used);
+      $('t-used-s').textContent = usedN + ' redemption' + (usedN===1?'':'s');
+      $('t-ready').textContent = ready;
+      $('t-ready-s').textContent = ready ? 'member' + (ready===1?'':'s') + ' can claim a free cruise' : 'none yet';
+      $('credits-summary-sub').textContent = members.length + ' member' + (members.length===1?'':'s') + ' with credit activity';
+      renderMembers(); renderLog();
+    }).catch(function(){ $('members-table').innerHTML = '<div style="padding:32px;text-align:center;color:var(--red);">Load failed</div>'; });
+  }
+
+  function renderMembers(){
+    var q = $('member-q').value.trim().toLowerCase();
+    var list = members.filter(function(m){
+      if (q && (m.displayName+' '+m.displayEmail+' '+m.memberId).toLowerCase().indexOf(q) === -1) return false;
+      if (mFilter==='ready') return m.freeCruiseReady;
+      if (mFilter==='usable') return (m.redeemableCents||0) >= STEP;
+      if (mFilter==='pending') return (m.pendingCents||0) > 0 && !(m.earnedCents > 0);
+      if (mFilter==='used') return (m.usedCents||0) !== 0;
+      if (mFilter==='expiring') return m.earnedCents > 0 && soon(m.expiresAt, 90);
+      return true;
     });
-  };
-
-  document.getElementById('mod-close').addEventListener('click', function() {
-    document.getElementById('member-modal').style.display = 'none';
-    document.getElementById('adj-amount').value = '';
-    document.getElementById('adj-reason').value = '';
-    document.getElementById('adj-status-msg').textContent = '';
-    document.getElementById('red-ref').value = '';
-    document.getElementById('red-note').value = '';
-    document.getElementById('red-status-msg').textContent = '';
-  });
-
-  document.getElementById('btn-adjust').addEventListener('click', function() {
-    var amt = parseFloat(document.getElementById('adj-amount').value);
-    var reason = document.getElementById('adj-reason').value.trim();
-    var status = document.getElementById('adj-status').value;
-    var msg = document.getElementById('adj-status-msg');
-    if (!amt || isNaN(amt)) { msg.style.color = 'var(--red)'; msg.textContent = 'Amount required and must be non-zero.'; return; }
-    if (!reason) { msg.style.color = 'var(--red)'; msg.textContent = 'Reason required.'; return; }
-    var actor = (window.Clerk && window.Clerk.user && window.Clerk.user.primaryEmailAddress && window.Clerk.user.primaryEmailAddress.emailAddress) || 'admin';
-    msg.style.color = 'var(--text2)'; msg.textContent = 'Applying…';
-    fetch('/api/credits/admin/adjust', {
-      method: 'POST', headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({ memberId: currentMemberId, amountCents: Math.round(amt * 100), asStatus: status, reason: reason, actor: actor })
-    }).then(function(r){return r.json();}).then(function(d) {
-      if (!d || !d.ok) { msg.style.color = 'var(--red)'; msg.textContent = 'Failed: ' + (d && d.error || 'unknown'); return; }
-      msg.style.color = 'var(--emerald)'; msg.textContent = '✓ Adjustment applied';
-      setTimeout(function() { openMember(currentMemberId); loadList(); }, 600);
+    if (!list.length){ $('members-table').innerHTML = '<div style="padding:32px;text-align:center;color:var(--text3);">'+(members.length?'No members match this filter.':'No members have earned credits yet.')+'</div>'; return; }
+    var h = '<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Member</th><th style="min-width:170px">Progress to $4,000</th><th class="r">Pending</th><th class="r">Earned</th><th class="r">Can use now</th><th class="r">Used</th><th>Status</th><th>Expires</th></tr></thead><tbody>';
+    list.forEach(function(m){
+      var st = m.freeCruiseReady ? '<span class="pill p-green">✦ Free cruise ready</span>' : ((m.redeemableCents||0) >= STEP ? '<span class="pill p-accent">'+fmt(m.redeemableCents)+' usable</span>' : (m.earnedCents>0 ? '<span class="pill p-gray">Building</span>' : '<span class="pill p-amber">Pending</span>'));
+      var exp = m.earnedCents > 0 ? '<span style="'+(soon(m.expiresAt,90)?'color:var(--red);font-weight:600;':'')+'">'+fmtDate(m.expiresAt)+'</span>' : '—';
+      h += '<tr class="row" data-id="'+esc(m.memberId)+'"><td><div style="font-weight:500">'+esc(m.displayName || m.memberId.slice(0,14)+'…')+'</div><div style="font-size:12px;color:var(--text3)">'+esc(m.displayEmail||'')+'</div></td>'
+        + '<td>'+progressBar(m.earnedCents||0)+'<div style="font-size:11px;color:var(--text3);margin-top:3px">'+Math.round(Math.min(100,(m.earnedCents||0)/GOAL*100))+'%</div></td>'
+        + '<td class="r" style="color:var(--amber)">'+fmt(m.pendingCents)+'</td><td class="r" style="color:var(--emerald);font-weight:600">'+fmt(m.earnedCents)+'</td>'
+        + '<td class="r">'+fmt(m.redeemableCents||0)+'</td><td class="r" style="color:var(--text3)">'+fmt(-(m.usedCents||0))+'</td><td>'+st+'</td><td style="font-size:12px;color:var(--text3)">'+exp+'</td></tr>';
     });
-  });
+    $('members-table').innerHTML = h + '</tbody></table></div>';
+  }
 
-  document.getElementById('btn-redeem').addEventListener('click', function() {
-    var ref = document.getElementById('red-ref').value.trim();
-    var note = document.getElementById('red-note').value.trim();
-    var msg = document.getElementById('red-status-msg');
-    if (!ref) { msg.style.color = 'var(--red)'; msg.textContent = 'Booking ref required.'; return; }
-    var actor = (window.Clerk && window.Clerk.user && window.Clerk.user.primaryEmailAddress && window.Clerk.user.primaryEmailAddress.emailAddress) || 'admin';
-    msg.style.color = 'var(--text2)'; msg.textContent = 'Marking…';
-    fetch('/api/credits/admin/redeem', {
-      method: 'POST', headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({ memberId: currentMemberId, redemptionBookingRef: ref, actor: actor, note: note })
-    }).then(function(r){return r.json();}).then(function(d) {
-      if (!d || !d.ok) { msg.style.color = 'var(--red)'; msg.textContent = 'Failed: ' + (d && d.error || 'unknown'); return; }
-      msg.style.color = 'var(--emerald)'; msg.textContent = '✓ Redemption marked';
-      setTimeout(function() { openMember(currentMemberId); loadList(); }, 600);
+  function filteredLog(){
+    var q = $('log-q').value.trim().toLowerCase();
+    return redemptions.filter(function(x){
+      if (q && (x.displayName+' '+x.displayEmail+' '+x.ref+' '+x.note).toLowerCase().indexOf(q) === -1) return false;
+      if (lFilter==='free') return x.freeCruise && x.status==='used';
+      if (lFilter==='active') return x.status==='used';
+      if (lFilter==='reversed') return x.status==='reversed';
+      return true;
     });
-  });
+  }
+  function renderLog(){
+    var list = filteredLog();
+    if (!list.length){ $('log-table').innerHTML = '<div style="padding:32px;text-align:center;color:var(--text3);">No redemptions recorded yet.</div>'; return; }
+    var h = '<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Marked</th><th>Member</th><th class="r">Amount</th><th>Reference</th><th>Stay date</th><th>Note</th><th>By</th><th>Status</th><th></th></tr></thead><tbody>';
+    list.forEach(function(x){
+      var rev = x.status==='used' ? '<button class="btn btn-sm btn-danger" data-rev="'+esc(x.entryId)+'" data-mem="'+esc(x.memberId)+'">Reverse</button>' : '';
+      h += '<tr><td style="white-space:nowrap">'+fmtDate(x.usedAt)+'</td><td><div style="font-weight:500">'+esc(x.displayName||x.memberId.slice(0,14)+'…')+'</div><div style="font-size:12px;color:var(--text3)">'+esc(x.displayEmail||'')+'</div></td>'
+        + '<td class="r" style="font-weight:600">'+fmt(x.amountCents)+(x.freeCruise?' <span class="pill p-accent">free cruise</span>':'')+'</td><td>'+esc(x.ref||'—')+'</td><td style="white-space:nowrap">'+fmtDate(x.stayDate)+'</td><td style="max-width:220px">'+esc(x.note||'')+'</td><td style="font-size:12px;color:var(--text3)">'+esc(x.actor||'')+'</td>'
+        + '<td>'+(x.status==='used'?'<span class="pill p-green">Used</span>':'<span class="pill p-gray">Reversed '+fmtDate(x.reversedAt)+'</span>')+'</td><td>'+rev+'</td></tr>';
+    });
+    $('log-table').innerHTML = h + '</tbody></table></div>';
+  }
 
-  document.getElementById('btn-run-scan').addEventListener('click', function() {
-    var btn = this;
-    btn.disabled = true;
-    btn.textContent = 'Running…';
-    fetch('/api/credits/admin/run-promotion', { method: 'POST' }).then(function(r){return r.json();}).then(function(d) {
+  function openMember(id){
+    cur = id;
+    var info = members.find(function(m){ return m.memberId === id; }) || {};
+    fetch('/api/credits/admin?memberId='+encodeURIComponent(id)).then(function(r){return r.json();}).then(function(d){
+      if(!d || !d.ok){ toast('Could not load member'); return; }
+      curLedger = d.ledger || [];
+      $('mod-member-name').textContent = info.displayName || id;
+      $('mod-member-meta').textContent = (info.displayEmail ? info.displayEmail + ' · ' : '') + id;
+      var tiles = [['Pending',d.pendingCents,'var(--amber)'],['Earned',d.earnedCents,'var(--emerald)'],['Can use now',d.redeemableCents||0,'var(--accent)'],['Used to date',-(d.usedCents||0),'var(--text)']];
+      $('mod-balances').innerHTML = tiles.map(function(t){ return '<div class="mt"><div class="l">'+t[0]+'</div><div class="v" style="color:'+t[2]+'">'+fmt(t[1])+'</div></div>'; }).join('');
+      var left = d.toFreeCruiseCents || 0;
+      $('mod-progress').innerHTML = '<div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:8px;"><span><strong>'+fmt(d.earnedCents)+'</strong> of $4,000 — free cruise</span><span style="color:var(--text3)">'+(left? fmt(left)+' to go' : '✦ Free cruise ready')+'</span></div>'+progressBar(d.earnedCents||0,true)
+        + '<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-top:5px;"><span>$0</span><span>$1,000</span><span>$2,000</span><span>$3,000</span><span>$4,000</span></div>'
+        + (d.expiresAt && d.earnedCents>0 ? '<div style="font-size:12px;color:var(--text3);margin-top:8px;">Credits expire '+fmtDate(d.expiresAt)+' unless more are earned.</div>' : '')
+        + ((d.voidedCents||d.expiredCents) ? '<div style="font-size:12px;color:var(--text3);margin-top:4px;">Voided '+fmt(d.voidedCents)+' · Expired '+fmt(d.expiredCents)+'</div>' : '');
+      var max = Math.floor((d.redeemableCents||0)/STEP), sel = $('use-amount'), opts = '';
+      for (var i = 1; i <= max; i++) opts += '<option value="'+(i*STEP)+'">'+fmt(i*STEP)+(i*STEP>=GOAL?' — free cruise':'')+'</option>';
+      sel.innerHTML = opts; sel.value = String(Math.min(max,4)*STEP) || '';
+      $('use-form').style.display = max ? '' : 'none'; $('use-none').style.display = max ? 'none' : '';
+      updateFlag();
+      renderLedger();
+      $('member-modal').style.display = 'flex';
+    });
+  }
+  function updateFlag(){ var v = Number($('use-amount').value||0); $('use-flag').style.display = v >= GOAL ? '' : 'none'; }
+  function renderLedger(){
+    var h = '';
+    curLedger.forEach(function(e){
+      var col = {pending:'var(--amber)',earned:'var(--emerald)',used:'var(--text2)',voided:'var(--text3)',expired:'var(--text3)',reversed:'var(--text3)'}[e.status] || 'var(--text2)';
+      var meta = [];
+      if (e.sourceBookingRef) meta.push('booking '+e.sourceBookingRef);
+      if (e.usedOnBookingRef) meta.push('used on '+e.usedOnBookingRef);
+      if (e.stayDate) meta.push('stay '+fmtDate(e.stayDate));
+      if (e.reason) meta.push(e.reason);
+      if (e.actor) meta.push('by '+e.actor);
+      var rev = (e.type==='redeem' && e.status==='used') ? ' <button class="btn btn-sm btn-danger" data-rev="'+esc(e.id)+'" data-mem="'+esc(cur)+'" style="padding:2px 8px;font-size:11px;">Reverse</button>' : '';
+      h += '<div style="padding:10px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;"><div style="flex:1;min-width:0;"><div style="font-size:13px;"><strong>'+esc(e.type)+'</strong> · <span style="color:'+col+'">'+esc(e.status)+'</span>'+(e.freeCruise?' <span class="pill p-accent">free cruise</span>':'')+rev+'</div><div style="font-size:11.5px;color:var(--text3);margin-top:2px;">'+esc(fmtDate(e.createdAt)+(meta.length?' · '+meta.join(' · '):''))+'</div></div><div style="font-family:JetBrains Mono,monospace;font-size:13px;font-weight:600;color:'+(e.amount>=0?'var(--emerald)':'var(--red)')+'">'+fmt(e.amount)+'</div></div>';
+    });
+    $('mod-ledger').innerHTML = h || '<div style="padding:20px;text-align:center;color:var(--text3);font-size:13px;">Empty ledger</div>';
+  }
+  function closeModal(){ $('member-modal').style.display='none'; ['adj-amount','adj-reason','use-ref','use-note','use-date'].forEach(function(i){ $(i).value=''; }); ['adj-msg','use-msg'].forEach(function(i){ $(i).textContent=''; }); }
+
+  function reverse(entryId, memberId){
+    var note = window.prompt('Reverse this redemption and return the credits to the member? Add a reason:', '');
+    if (note === null) return;
+    post('/api/credits/admin/reverse', {memberId: memberId, entryId: entryId, note: note}).then(function(d){
+      if (!d || !d.ok){ toast('Failed: '+(d && d.error || 'unknown')); return; }
+      toast('Reversed — credits returned'); loadList().then(function(){ if ($('member-modal').style.display==='flex' && cur===memberId) openMember(memberId); });
+    });
+  }
+
+  // wiring
+  document.addEventListener('click', function(ev){
+    var t = ev.target.closest && ev.target.closest('[data-rev]');
+    if (t){ ev.stopPropagation(); reverse(t.getAttribute('data-rev'), t.getAttribute('data-mem')); return; }
+    var row = ev.target.closest && ev.target.closest('tr.row');
+    if (row){ openMember(row.getAttribute('data-id')); return; }
+    var tab = ev.target.closest && ev.target.closest('.tab');
+    if (tab){ document.querySelectorAll('.tab').forEach(function(b){ b.classList.toggle('on', b===tab); }); var k = tab.getAttribute('data-tab'); $('pane-members').style.display = k==='members'?'':'none'; $('pane-log').style.display = k==='log'?'':'none'; return; }
+    var chip = ev.target.closest && ev.target.closest('.chip');
+    if (chip){ var box = chip.parentNode; box.querySelectorAll('.chip').forEach(function(c){ c.classList.toggle('on', c===chip); }); if (box.id==='member-chips'){ mFilter = chip.getAttribute('data-f'); renderMembers(); } else { lFilter = chip.getAttribute('data-f'); renderLog(); } }
+  });
+  $('member-q').addEventListener('input', renderMembers);
+  $('log-q').addEventListener('input', renderLog);
+  $('use-amount').addEventListener('change', updateFlag);
+  $('mod-close').addEventListener('click', closeModal);
+  $('member-modal').addEventListener('click', function(e){ if (e.target === this) closeModal(); });
+
+  $('btn-use').addEventListener('click', function(){
+    var amount = Number($('use-amount').value), ref = $('use-ref').value.trim(), note = $('use-note').value.trim(), date = $('use-date').value, msg = $('use-msg');
+    if (!amount){ msg.style.color='var(--red)'; msg.textContent='Choose an amount.'; return; }
+    if (!ref && !note){ msg.style.color='var(--red)'; msg.textContent='Add a booking reference or a note.'; return; }
+    if (!window.confirm('Mark '+fmt(amount)+' as used'+(amount>=GOAL?' (free cruise)':'')+'?')) return;
+    var btn = this; btn.disabled = true; msg.style.color='var(--text2)'; msg.textContent='Saving…';
+    post('/api/credits/admin/redeem', {memberId: cur, amountCents: amount, redemptionBookingRef: ref, note: note, stayDate: date, actor: actor()}).then(function(d){
       btn.disabled = false;
-      btn.textContent = 'Run promotion scan';
-      if (d && d.ok) {
-        alert('Scan complete:\n' + d.scanned + ' members scanned\n' + d.promoted + ' entries promoted to earned\n' + d.expired + ' entries expired\n' + d.errors + ' errors');
-        loadList();
-      } else {
-        alert('Scan failed: ' + (d && d.error || 'unknown'));
-      }
+      if (!d || !d.ok){ msg.style.color='var(--red)'; msg.textContent='Failed: '+(d && d.error || 'unknown'); return; }
+      toast(fmt(amount)+' marked used'); ['use-ref','use-note','use-date'].forEach(function(i){ $(i).value=''; }); msg.textContent='';
+      loadList().then(function(){ openMember(cur); });
     });
+  });
+
+  $('btn-adjust').addEventListener('click', function(){
+    var amt = parseFloat($('adj-amount').value), reason = $('adj-reason').value.trim(), status = $('adj-status').value, msg = $('adj-msg');
+    if (!amt || isNaN(amt)){ msg.style.color='var(--red)'; msg.textContent='Amount required and must be non-zero.'; return; }
+    if (!reason){ msg.style.color='var(--red)'; msg.textContent='Reason required.'; return; }
+    msg.style.color='var(--text2)'; msg.textContent='Applying…';
+    post('/api/credits/admin/adjust', {memberId: cur, amountCents: Math.round(amt*100), asStatus: status, reason: reason, actor: actor()}).then(function(d){
+      if (!d || !d.ok){ msg.style.color='var(--red)'; msg.textContent='Failed: '+(d && d.error || 'unknown'); return; }
+      toast('Adjustment applied'); $('adj-amount').value=''; $('adj-reason').value=''; msg.textContent='';
+      loadList().then(function(){ openMember(cur); });
+    });
+  });
+
+  $('btn-run-scan').addEventListener('click', function(){
+    var btn = this; btn.disabled = true; btn.textContent = 'Running…';
+    post('/api/credits/admin/run-promotion', {}).then(function(d){
+      btn.disabled = false; btn.textContent = 'Run promotion scan';
+      if (d && d.ok){ toast('Scan: '+d.scanned+' members · '+d.promoted+' promoted · '+d.expired+' expired · '+d.errors+' errors'); loadList(); } else toast('Scan failed: '+(d && d.error || 'unknown'));
+    });
+  });
+
+  $('btn-export-members').addEventListener('click', function(){
+    var rows = [['Name','Email','Member ID','Pending','Earned','Can use now','Used','Voided','Expired','Free cruise ready','Expires']];
+    members.forEach(function(m){ rows.push([m.displayName,m.displayEmail,m.memberId,(m.pendingCents||0)/100,(m.earnedCents||0)/100,(m.redeemableCents||0)/100,-(m.usedCents||0)/100,(m.voidedCents||0)/100,(m.expiredCents||0)/100,m.freeCruiseReady?'yes':'no',m.expiresAt||'']); });
+    download('reserve-credits-members.csv', csv(rows));
+  });
+  $('btn-export-log').addEventListener('click', function(){
+    var rows = [['Marked','Member','Email','Amount','Reference','Stay date','Note','By','Free cruise','Status']];
+    filteredLog().forEach(function(x){ rows.push([x.usedAt,x.displayName,x.displayEmail,x.amountCents/100,x.ref,x.stayDate,x.note,x.actor,x.freeCruise?'yes':'no',x.status]); });
+    download('reserve-credits-usage.csv', csv(rows));
+  });
+  $('btn-export-ledger').addEventListener('click', function(){
+    var rows = [['Created','Type','Status','Amount','Booking','Used on','Stay date','Reason','By']];
+    curLedger.forEach(function(e){ rows.push([e.createdAt,e.type,e.status,e.amount/100,e.sourceBookingRef||'',e.usedOnBookingRef||'',e.stayDate||'',e.reason||'',e.actor||'']); });
+    download('reserve-credits-ledger-'+cur+'.csv', csv(rows));
   });
 
   loadList();

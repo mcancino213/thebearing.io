@@ -1045,7 +1045,7 @@ window.addEventListener('load', async function() {
             tileSub.textContent = '✨ Free cabin unlocked!';
           } else {
             var remaining = goalCents - earned;
-            tileSub.textContent = fmtUSD(remaining) + ' to free cabin';
+            tileSub.textContent = (d.redeemableCents || 0) >= 100000 ? fmtUSD(d.redeemableCents) + ' ready to use' : fmtUSD(remaining) + ' to free cabin';
           }
         }
         // Progress card
@@ -1064,10 +1064,13 @@ window.addEventListener('load', async function() {
         }
         if (rcStatus) {
           if (earned >= goalCents) {
-            rcStatus.innerHTML = '<strong style="color:var(--gold);">Your free Nour El Nil cabin is unlocked.</strong> Book your trip and apply $4,000 in credits at checkout.';
+            rcStatus.innerHTML = '<strong style="color:var(--gold);">Your free Nour El Nil cabin is unlocked.</strong> Message us when you are ready to choose your dates and we will apply it.';
+          } else if ((d.redeemableCents || 0) >= 100000) {
+            var remaining = goalCents - earned;
+            rcStatus.innerHTML = '<strong style="color:var(--gold);">' + fmtUSD(d.redeemableCents) + ' is ready to use</strong> toward a Nour El Nil booking, in $1,000 steps. Message us and we will apply it. ' + fmtUSD(remaining) + ' more earns your complimentary cabin.';
           } else {
             var remaining = goalCents - earned;
-            rcStatus.textContent = fmtUSD(remaining) + ' more to earn your complimentary Nour El Nil cabin. Every Bearing booking (except Nour El Nil itself) earns 10% back.';
+            rcStatus.textContent = fmtUSD(remaining) + ' more to earn your complimentary Nour El Nil cabin, and you can use credits toward Nour El Nil in $1,000 steps along the way. Every Bearing booking (except Nour El Nil itself) earns 10% back.';
           }
         }
       })

@@ -2179,6 +2179,7 @@ export default {
         const rawIdx = await env.DOSSIERS.get('__members_index');
         const ids = rawIdx ? JSON.parse(rawIdx) : [];
         const members = [];
+        const redemptions = [];
         for (const id of ids) {
           const state = await creditsLoadLedger(env, id);
           if (!state.ledger.length) continue; // skip members with no credit activity
@@ -2200,15 +2201,30 @@ export default {
             pendingCents: balances.pendingCents,
             earnedCents: balances.earnedCents,
             usedCents: balances.usedCents,
+            voidedCents: balances.voidedCents,
+            expiredCents: balances.expiredCents,
+            redeemableCents: balances.redeemableCents,
+            freeCruiseReady: balances.freeCruiseReady,
             redeemableMilestones: balances.redeemableMilestones,
             expiresAt: balances.expiresAt,
             lastEarnedAt: balances.lastEarnedAt,
             ledgerEntries: state.ledger.length,
           });
+          // v80q: every redemption, across members, for the usage log
+          for (const e of state.ledger) {
+            if (e.type !== 'redeem') continue;
+            redemptions.push({
+              entryId: e.id, memberId: id, displayName, displayEmail,
+              amountCents: -(Number(e.amount) || 0), status: e.status,
+              usedAt: e.usedAt || e.createdAt, ref: e.usedOnBookingRef || '', note: e.reason || '',
+              stayDate: e.stayDate || '', actor: e.actor || '', freeCruise: !!e.freeCruise, reversedAt: e.reversedAt || null,
+            });
+          }
         }
         // Sort by earnedCents desc
         members.sort(function(a, b) { return b.earnedCents - a.earnedCents; });
-        return jsonResponse({ ok: true, goalCents: CREDITS_GOAL_CENTS, members });
+        redemptions.sort(function(a, b) { return String(b.usedAt || '').localeCompare(String(a.usedAt || '')); });
+        return jsonResponse({ ok: true, goalCents: CREDITS_GOAL_CENTS, stepCents: CREDITS_STEP_CENTS, members, redemptions: redemptions.slice(0, 1000) });
       } catch (e) {
         console.error('[credits/admin list] failed:', e);
         return jsonResponse({ error: String(e && e.message || e) }, 500);
@@ -2247,28 +2263,35 @@ export default {
     }
 
     if (url.pathname === '/api/credits/admin/redeem') {
-      // Admin manually marks a redemption (offline use, comp, etc.).
-      // The booking-flow redemption is hooked separately at offer-accept time.
+      // Admin marks credits as USED (offline use, comp, free cruise honoured by Nour El Nil).
+      // v80q: any whole-$1,000 amount up to the earned balance; $4,000+ is flagged as a free cruise.
       if (!env.DOSSIERS) return jsonResponse({ error: 'KV not bound' }, 500);
       if (!(await isAdmin(request, env))) return adminDenied();
       if (request.method !== 'POST') return jsonResponse({ error: 'method not allowed' }, 405);
       try {
         const body = await request.json();
-        const { memberId, redemptionBookingRef, actor, note } = body;
+        const { memberId, redemptionBookingRef, actor, note, stayDate } = body;
         if (!memberId) return jsonResponse({ error: 'memberId required' }, 400);
-        if (!redemptionBookingRef) return jsonResponse({ error: 'redemptionBookingRef required' }, 400);
-        const res = await creditsRedeem(env, memberId, redemptionBookingRef);
+        if (!String(redemptionBookingRef || '').trim() && !String(note || '').trim()) return jsonResponse({ error: 'a booking reference or a note is required' }, 400);
+        const amountCents = body.amountCents == null ? CREDITS_GOAL_CENTS : Number(body.amountCents);
+        const res = await creditsRedeem(env, memberId, String(redemptionBookingRef || '').trim(), { admin: true, amountCents, note, stayDate, actor });
         if (!res.ok) return jsonResponse({ error: res.error || 'redemption failed', detail: res }, 400);
-        // Optionally record the actor + note on the redeem entry
-        if (actor || note) {
-          const state = await creditsLoadLedger(env, memberId);
-          const entry = state.ledger.find(function(e) { return e.id === res.entryId; });
-          if (entry) {
-            if (actor) entry.actor = actor;
-            if (note) entry.reason = note;
-            await creditsSaveLedger(env, memberId, state.ledger);
-          }
-        }
+        return jsonResponse({ ok: true, ...res });
+      } catch (e) {
+        return jsonResponse({ error: String(e && e.message || e) }, 500);
+      }
+    }
+
+    if (url.pathname === '/api/credits/admin/reverse') {
+      // v80q: undo a redemption (guest cancelled the trip, marked by mistake). Returns the credits to the balance.
+      if (!env.DOSSIERS) return jsonResponse({ error: 'KV not bound' }, 500);
+      if (!(await isAdmin(request, env))) return adminDenied();
+      if (request.method !== 'POST') return jsonResponse({ error: 'method not allowed' }, 405);
+      try {
+        const body = await request.json();
+        if (!body.memberId || !body.entryId) return jsonResponse({ error: 'memberId and entryId required' }, 400);
+        const res = await creditsReverseRedemption(env, body.memberId, '', body.entryId, String(body.note || '').slice(0, 200));
+        if (!res.ok) return jsonResponse({ error: res.error || 'could not reverse', detail: res }, 400);
         return jsonResponse({ ok: true, ...res });
       } catch (e) {
         return jsonResponse({ error: String(e && e.message || e) }, 500);
@@ -9030,6 +9053,7 @@ function jsonResponse(obj, status = 200) {
 //     toward extending the clock (prevents booking-and-cancel cycling).
 
 const CREDITS_GOAL_CENTS = 400000;          // $4,000 redemption threshold
+const CREDITS_STEP_CENTS = 100000;          // v80q: credits can be used in $1,000 steps; $4,000 (goal) = a free cruise
 const CREDITS_RATE = 0.10;                  // 10% of trip total
 const CREDITS_GRACE_DAYS = 7;               // after checkout before promote
 const CREDITS_EXPIRY_MONTHS = 24;           // from last earned entry
@@ -9096,10 +9120,15 @@ function creditsComputeBalances(ledger) {
     d.setMonth(d.getMonth() + CREDITS_EXPIRY_MONTHS);
     expiresAt = d.toISOString();
   }
+  // v80q: $1,000-step redemption — how much can be used right now, and progress to the free cruise
+  const redeemableCents = Math.floor(availableEarnedCents / CREDITS_STEP_CENTS) * CREDITS_STEP_CENTS;
   return {
     pendingCents, earnedCents: availableEarnedCents, usedCents,
     voidedCents, expiredCents,
-    redeemableMilestones, expiresAt, lastEarnedAt
+    redeemableMilestones, expiresAt, lastEarnedAt,
+    stepCents: CREDITS_STEP_CENTS, redeemableCents,
+    freeCruiseReady: availableEarnedCents >= CREDITS_GOAL_CENTS,
+    toFreeCruiseCents: Math.max(0, CREDITS_GOAL_CENTS - availableEarnedCents)
   };
 }
 
@@ -9260,46 +9289,60 @@ async function creditsVoidOnCancellation(env, booking) {
 // Apply a $4,000 redemption against a booking. All-or-nothing at the milestone.
 // Caller must have already verified the booking is Nour El Nil and the guest
 // approved the redemption at offer acceptance.
-async function creditsRedeem(env, memberId, redemptionBookingRef) {
+async function creditsRedeem(env, memberId, redemptionBookingRef, opts) {
+  // v80q: opts = { amountCents (multiple of $1,000; default the $4,000 goal), admin:true (manual/offline mark),
+  //                note, stayDate, actor }. The automatic checkout flow still calls this with no opts = $4,000.
+  opts = opts || {};
   if (!memberId) return { ok: false, error: 'no_member' };
-  if (!redemptionBookingRef) return { ok: false, error: 'no_booking_ref' };
+  if (!redemptionBookingRef && !opts.admin) return { ok: false, error: 'no_booking_ref' };
+  const amountCents = opts.amountCents == null ? CREDITS_GOAL_CENTS : Math.round(Number(opts.amountCents));
+  if (!Number.isFinite(amountCents) || amountCents < CREDITS_STEP_CENTS || amountCents % CREDITS_STEP_CENTS !== 0) {
+    return { ok: false, error: 'amount_must_be_whole_thousands' };
+  }
 
   const state = await creditsLoadLedger(env, memberId);
   const balances = creditsComputeBalances(state.ledger);
-  if (balances.earnedCents < CREDITS_GOAL_CENTS) {
+  if (balances.earnedCents < amountCents) {
     return { ok: false, error: 'insufficient_balance', earnedCents: balances.earnedCents };
   }
 
-  // Idempotency: if a redeem entry already exists for this booking, skip.
-  const existing = state.ledger.find(e =>
-    e.type === 'redeem' && e.usedOnBookingRef === redemptionBookingRef
-  );
-  if (existing) return { ok: true, skipped: 'already_redeemed', entryId: existing.id };
+  // Idempotency (automatic flow): if a redeem entry already exists for this booking, skip.
+  if (redemptionBookingRef && !opts.admin) {
+    const existing = state.ledger.find(e =>
+      e.type === 'redeem' && e.usedOnBookingRef === redemptionBookingRef && e.status !== 'reversed'
+    );
+    if (existing) return { ok: true, skipped: 'already_redeemed', entryId: existing.id };
+  }
 
+  const now = new Date().toISOString();
   const entry = {
     id: creditsNewId(),
     type: 'redeem',
     status: 'used',
-    amount: -CREDITS_GOAL_CENTS,
-    usedOnBookingRef: redemptionBookingRef,
-    usedAt: new Date().toISOString(),
-    createdAt: new Date().toISOString(),
+    amount: -amountCents,
+    usedOnBookingRef: redemptionBookingRef || '',
+    usedAt: now,
+    createdAt: now,
   };
+  if (opts.note) entry.reason = String(opts.note).slice(0, 300);
+  if (opts.stayDate) entry.stayDate = String(opts.stayDate).slice(0, 40);
+  if (opts.actor) entry.actor = String(opts.actor).slice(0, 120);
+  if (amountCents >= CREDITS_GOAL_CENTS) entry.freeCruise = true;
   state.ledger.push(entry);
   await creditsSaveLedger(env, memberId, state.ledger);
-  return { ok: true, entryId: entry.id, amountCents: CREDITS_GOAL_CENTS };
+  return { ok: true, entryId: entry.id, amountCents };
 }
 
 // Reverse a redemption (e.g. Nour El Nil booking cancelled before stay).
 // Returns credits to earned status by creating a positive "earn" entry tied
 // to the original redemption.
-async function creditsReverseRedemption(env, memberId, originalBookingRef) {
-  if (!memberId || !originalBookingRef) return { ok: false };
+async function creditsReverseRedemption(env, memberId, originalBookingRef, entryId, note) {
+  if (!memberId || (!originalBookingRef && !entryId)) return { ok: false };
   const state = await creditsLoadLedger(env, memberId);
   const redeem = state.ledger.find(e =>
     e.type === 'redeem' &&
     e.status === 'used' &&
-    e.usedOnBookingRef === originalBookingRef
+    (entryId ? e.id === entryId : e.usedOnBookingRef === originalBookingRef)
   );
   if (!redeem) return { ok: false, error: 'no_redemption_found' };
   // Idempotency: don't reverse twice
@@ -9311,8 +9354,8 @@ async function creditsReverseRedemption(env, memberId, originalBookingRef) {
     id: creditsNewId(),
     type: 'adjust',
     status: 'earned',
-    amount: CREDITS_GOAL_CENTS,
-    reason: 'Redemption reversed — booking ' + originalBookingRef + ' was cancelled',
+    amount: -(Number(redeem.amount) || -CREDITS_GOAL_CENTS),
+    reason: (note ? note + ' — ' : '') + 'Redemption reversed' + (originalBookingRef ? ' — booking ' + originalBookingRef : ''),
     sourceEvent: 'redemption_reversed',
     sourceBookingRef: originalBookingRef,
     createdAt: new Date().toISOString(),

@@ -795,3 +795,7 @@ Known, not changed: unread counters are recomputed across all conversations on e
 
 ## v80p (2026-12-03) — Reserve Credits: no earning on Nour El Nil X
 - Bookings on nour-el-nil-x no longer earn Reserve Credits (CREDITS_NO_EARN_SLUGS covers both Nour El Nil listings). In-checkout redemption unchanged (only legacy nour-el-nil); free trips are honoured by Nour El Nil itself and marked via admin credits redeem.
+
+## v80q (2026-12-03) — Reserve Credits: $1,000 steps + admin page rebuild
+- Credits usable in whole $1,000 steps up to the earned balance; $4,000+ flagged as a free cruise. creditsRedeem(opts) generalised (automatic checkout flow still $4,000). New /api/credits/admin/reverse; admin/redeem takes amountCents, note, stayDate (ref OR note required); admin list returns redemptions[] + per-member redeemableCents/voided/expired.
+- admin-credits.html rebuilt: tiles, members tab (search + filters, progress bar), usage log tab (filters, reverse, CSV), member drawer (progress with $1k ticks, mark-used form, adjustments, ledger with reverse, CSV). Guest wording updated (about, collections, index, founding-member, my-account).
