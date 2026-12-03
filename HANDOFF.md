@@ -811,3 +811,5 @@ Known, not changed: unread counters are recomputed across all conversations on e
 ## v80u — settings.html showed hardcoded placeholder data to every member (name "Miguel Sawiris", fake Founding Member #0042 renewing $99/yr, Visa 4242, "password changed 3 months ago"). Now real: name/email/password state from Clerk (Edit/Change open the Clerk profile), Founding Member status from /api/founding-member/me, payment-method card replaced by a note that card details are entered at checkout and not stored.
 
 ## v80v — settings: founding-member lookup sends the Clerk token (was 403).
+
+## v80w — settings: membership lookup uses the X-Clerk-Session header the API reads.
