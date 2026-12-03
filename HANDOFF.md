@@ -807,3 +807,5 @@ Known, not changed: unread counters are recomputed across all conversations on e
 - my-account.html: stat tiles 2x2, Upcoming stays + Reserve Credits cards stack, stays row no longer cuts text, Envoy banner wraps. Placeholder tiles replaced with real data (member since from Clerk createdAt, trips booked/next stay from confirmed bookings, saved count from wishlist, rank from founding-member/me).
 
 ## v80t — fix: my-account phone CSS was inside a noscript block; moved to head.
+
+## v80u — settings.html showed hardcoded placeholder data to every member (name "Miguel Sawiris", fake Founding Member #0042 renewing $99/yr, Visa 4242, "password changed 3 months ago"). Now real: name/email/password state from Clerk (Edit/Change open the Clerk profile), Founding Member status from /api/founding-member/me, payment-method card replaced by a note that card details are entered at checkout and not stored.

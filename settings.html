@@ -395,23 +395,23 @@
     <div style="padding:14px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
       <div>
         <div style="font-size:.6rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--stone);margin-bottom:3px;">Name</div>
-        <div style="font-size:.88rem;color:var(--ink);font-weight:500;">Miguel Sawiris</div>
+        <div id="st-name" style="font-size:.88rem;color:var(--ink);font-weight:500;overflow-wrap:anywhere;">—</div>
       </div>
-      <button style="padding:6px 14px;background:none;border:1px solid var(--border-hi);border-radius:100px;font-family:'Geist',sans-serif;font-size:.75rem;color:var(--bark);cursor:pointer;">Edit</button>
+      <button onclick="stOpenProfile()" style="padding:6px 14px;background:none;border:1px solid var(--border-hi);border-radius:100px;font-family:'Geist',sans-serif;font-size:.75rem;color:var(--bark);cursor:pointer;">Edit</button>
     </div>
     <div style="padding:14px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
       <div>
         <div style="font-size:.6rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--stone);margin-bottom:3px;">Email</div>
-        <div style="font-size:.88rem;color:var(--ink);font-weight:400;"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="c1aca8a6b4a4ad81b5b3a0b7a4ada2aeb7a4efa8ae">[email&#160;protected]</a></div>
+        <div id="st-email" style="font-size:.88rem;color:var(--ink);font-weight:400;overflow-wrap:anywhere;">—</div>
       </div>
-      <button style="padding:6px 14px;background:none;border:1px solid var(--border-hi);border-radius:100px;font-family:'Geist',sans-serif;font-size:.75rem;color:var(--bark);cursor:pointer;">Edit</button>
+      <button onclick="stOpenProfile()" style="padding:6px 14px;background:none;border:1px solid var(--border-hi);border-radius:100px;font-family:'Geist',sans-serif;font-size:.75rem;color:var(--bark);cursor:pointer;">Edit</button>
     </div>
     <div style="padding:14px 20px;display:flex;justify-content:space-between;align-items:center;">
       <div>
         <div style="font-size:.6rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--stone);margin-bottom:3px;">Password</div>
-        <div style="font-size:.88rem;color:var(--ink);font-weight:400;">Last changed 3 months ago</div>
+        <div id="st-pw" style="font-size:.88rem;color:var(--ink);font-weight:400;">Managed by your sign-in</div>
       </div>
-      <button style="padding:6px 14px;background:none;border:1px solid var(--border-hi);border-radius:100px;font-family:'Geist',sans-serif;font-size:.75rem;color:var(--bark);cursor:pointer;">Change</button>
+      <button onclick="stOpenProfile()" style="padding:6px 14px;background:none;border:1px solid var(--border-hi);border-radius:100px;font-family:'Geist',sans-serif;font-size:.75rem;color:var(--bark);cursor:pointer;">Change</button>
     </div>  </div>
 
     <div style="background:#fff;border:1px solid var(--border-hi);border-radius:var(--r-xl);overflow:hidden;">
@@ -421,19 +421,13 @@
     <div style="padding:14px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
       <div>
         <div style="font-size:.6rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--stone);margin-bottom:3px;">Membership</div>
-        <div style="font-size:.88rem;color:var(--ink);font-weight:400;">✦ Founding Member · #0042<div style='font-size:.72rem;color:var(--stone);margin-top:2px;'>Renews March 2026 · $99/year</div></div>
+        <div id="st-member" style="font-size:.88rem;color:var(--ink);font-weight:400;">Member</div>
       </div>
-      <button style="padding:6px 14px;background:none;border:1px solid var(--border-hi);border-radius:100px;font-family:'Geist',sans-serif;font-size:.75rem;color:var(--bark);cursor:pointer;">Manage</button>
+      
     </div>
-    <div style="padding:14px 20px;display:flex;justify-content:space-between;align-items:center;">
-      <div>
-        <div style="font-size:.6rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--stone);margin-bottom:3px;">Payment method</div>
-        <div style="display:flex;align-items:center;gap:10px;margin-top:4px;">
-          <div style="width:38px;height:24px;border-radius:4px;background:var(--ink);display:flex;align-items:center;justify-content:center;font-size:.6rem;color:#fff;font-weight:700;">VISA</div>
-          <div style="font-size:.88rem;color:var(--ink);">•••• •••• •••• 4242 · exp 03/28</div>
-        </div>
-      </div>
-      <button style="padding:6px 14px;background:none;border:1px solid var(--border-hi);border-radius:100px;font-family:'Geist',sans-serif;font-size:.75rem;color:var(--bark);cursor:pointer;">Update</button>
+    <div style="padding:14px 20px;">
+      <div style="font-size:.6rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--stone);margin-bottom:3px;">Payment method</div>
+      <div style="font-size:.84rem;color:var(--bark);line-height:1.55;">Card details are entered securely at checkout when you pay a deposit. The Bearing does not store them.</div>
     </div>  </div>
 
     <div style="background:#fff;border:1px solid var(--border-hi);border-radius:var(--r-xl);overflow:hidden;">
@@ -535,6 +529,7 @@ window.__bearingAuthTimeout = setTimeout(function(){
   }
 }, 8000);
 
+function stOpenProfile(){ try { window.Clerk.openUserProfile(); } catch(e) {} }
 window.addEventListener('load', async function() {
   try {
     await window.Clerk.load();
@@ -542,6 +537,17 @@ window.addEventListener('load', async function() {
     var user = window.Clerk.user;
     if (user) {
       var __aw = document.querySelector('.account-wrap'); if (__aw) __aw.style.opacity = '1';
+    // v80u: real account details (this page used to show placeholder data for every member)
+    try {
+      var _el = function(id){ return document.getElementById(id); };
+      if (_el('st-name')) _el('st-name').textContent = user.fullName || [user.firstName, user.lastName].filter(Boolean).join(' ') || 'Add your name';
+      if (_el('st-email')) _el('st-email').textContent = (user.primaryEmailAddress && user.primaryEmailAddress.emailAddress) || '';
+      if (_el('st-pw')) _el('st-pw').textContent = user.passwordEnabled ? 'Password set' : 'Signed in with Google or an email link';
+      fetch('/api/founding-member/me?guestId=' + encodeURIComponent(user.id)).then(function(r){ return r.ok ? r.json() : null; }).then(function(fm){
+        if (!_el('st-member') || !fm || !fm.number || (fm.status !== 'awarded' && fm.status !== 'pending')) return;
+        _el('st-member').innerHTML = '\u2726 Founding Member \u00b7 #' + fm.number + (fm.status === 'pending' ? '<div style="font-size:.72rem;color:var(--stone);margin-top:2px;">Pending confirmation</div>' : '');
+      }).catch(function(){});
+    } catch(e) {}
     } else {
       // Not signed in — show Compass sign-in overlay (same pattern as my-account / bookings)
       var __aw = document.querySelector('.account-wrap'); if (__aw) __aw.style.opacity = '1';
