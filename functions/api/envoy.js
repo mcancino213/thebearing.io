@@ -2378,6 +2378,32 @@ export default {
       return jsonResponse({ ok: true, members: out });
     }
 
+    // v80i: admin-only counter reconcile — recomputes reserved/awarded counts and free numbers from the actual member records.
+    if (url.pathname === '/api/founding-member/admin/reconcile') {
+      if (!env.DOSSIERS) return jsonResponse({ error: 'KV not bound' }, 500);
+      if (!(await isAdmin(request, env))) return adminDenied();
+      if (request.method !== 'POST') return jsonResponse({ error: 'method not allowed' }, 405);
+      let reserved = 0, awarded = 0; const held = {}; let cursor;
+      do {
+        const ls = await env.DOSSIERS.list({ prefix: 'member:', cursor, limit: 200 });
+        for (const k of ls.keys) {
+          try {
+            const m = JSON.parse(await env.DOSSIERS.get(k.name) || 'null');
+            const fm = m && m.foundingMember;
+            if (fm && fm.status !== 'voided') { if (fm.status === 'awarded') awarded++; else reserved++; held[fm.number] = 1; }
+          } catch (_) {}
+        }
+        cursor = ls.list_complete ? undefined : ls.cursor;
+      } while (cursor);
+      const counter = await fmLoadCounter(env);
+      const before = { reservedCount: counter.reservedCount, awardedCount: counter.awardedCount, nextNumber: counter.nextNumber, voidedNumbers: (counter.voidedNumbers || []).slice() };
+      const free = [];
+      for (let n = 1; n < (counter.nextNumber || 1); n++) if (!held[n]) free.push(n);
+      counter.reservedCount = reserved; counter.awardedCount = awarded; counter.voidedNumbers = free;
+      await fmSaveCounter(env, counter);
+      return jsonResponse({ ok: true, before, after: { reservedCount: reserved, awardedCount: awarded, nextNumber: counter.nextNumber, voidedNumbers: free } });
+    }
+
     if (url.pathname === '/api/founding-member/admin/revoke') {
       if (!env.DOSSIERS) return jsonResponse({ error: 'KV not bound' }, 500);
       if (!(await isAdmin(request, env))) return adminDenied();
