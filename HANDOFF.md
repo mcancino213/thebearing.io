@@ -852,3 +852,8 @@ Known, not changed: unread counters are recomputed across all conversations on e
 - Public GET /api/property now strips commission_pct, commission_rate, __editorSnapshot, notes, partner_emails, partnerUserIds unless the caller is an admin or a listed partner of that property (verified X-Clerk-Session). Previously every visitor could read them.
 - Checkout shows only the dollar deposit due now ("Booking deposit due now"); no percentages. Reverted the 25%/10%/15% copy.
 - Generic "we earn a commission from the property" statement kept (no figures).
+
+## v81h — travel guides (researched)
+- New `functions/_lib/articles.js` (6 articles: Fogo, Svalbard, Galápagos, Lamu, Sumba, Virgin Gorda) rendered at /travel and /travel/<slug> via seo.js (Article JSON-LD, sitemap, llms.txt, llms-full.txt). wrangler run_worker_first has /travel and /travel/*.
+- Facts from tourism boards/operators/major guides; fees and schedules change — each article says to confirm. Galápagos park fee: $200 per Lonely Planet (Aug 2024 raise); older sources say $100.
+- TODO: remaining destinations (Egypt/Nile, Italy x4, Kenya Laikipia, Tanzania, Botswana/Namibia Chobe, Mekong, Peru Amazon, Raja Ampat/Komodo, Scotland x2, England, France, Iceland, Mongolia, Morocco, Panama, Jamaica, Anguilla, Grenada).

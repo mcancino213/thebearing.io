@@ -1,3 +1,4 @@
+import { ARTICLES } from './articles.js';
 // TheBearing.io — SEO + AI-engine layer (v81a).
 //
 // Handles, ahead of the main Worker router:
@@ -479,6 +480,27 @@ function articleGraph(a, props) {
   return [orgLd(), siteLd(), art, crumbLd([['Home', SITE + '/'], ['Journal', SITE + '/journal'], [S(a.title), url]])];
 }
 
+
+// ── travel articles (when to go / how to get there) ─────────────────────────
+function articleHtml(a, props) {
+  const body = a.body.map(function (b) { return typeof b === 'string' ? '<p>' + esc(b) + '</p>' : '<h2>' + esc(b.h) + '</h2>'; }).join('');
+  const rel = a.props.map(function (sl) { return props.find(function (p) { return p.slug === sl; }); }).filter(Boolean);
+  const relHtml = rel.length ? '<h2>The stay</h2>' + guideCards(rel) : '';
+  return body + relHtml + '<p><a href="/travel">More travel guides</a> · <a href="/guides">Browse by destination</a></p>';
+}
+function renderTravel(props, slug) {
+  if (!slug) {
+    const body = '<ul>' + ARTICLES.map(function (a) { return '<li style="margin-bottom:1em"><a href="/travel/' + esc(a.slug) + '"><strong>' + esc(a.title) + '</strong></a><br>' + esc(a.dek) + '</li>'; }).join('') + '</ul>';
+    const url = SITE + '/travel';
+    return { title: 'Travel Guides: When to Go and How to Get There | The Bearing', desc: 'Practical guides to reaching and timing some of the world\u2019s most remote stays: Fogo Island, Svalbard, the Galápagos, Lamu, Sumba and Virgin Gorda.', url: url, body: guideShell('When to go and how to get there', 'Plain, practical guides to the harder-to-reach places on The Bearing.', body), graph: [orgLd(), siteLd(), crumbLd([['Home', SITE + '/'], ['Travel guides', url]])] };
+  }
+  const a = ARTICLES.find(function (x) { return x.slug === slug; });
+  if (!a) return null;
+  const url = SITE + '/travel/' + a.slug;
+  const art = { '@type': 'Article', '@id': url + '#article', headline: a.title, description: a.dek, datePublished: a.updated, dateModified: a.updated, author: { '@type': 'Organization', name: ORG_NAME }, publisher: { '@id': SITE + '/#org' }, mainEntityOfPage: url, about: { '@type': 'Place', name: a.place } };
+  return { title: a.title + ' | The Bearing', desc: clip(a.dek + ' ' + a.body.filter(function (b) { return typeof b === 'string'; })[0], 158), url: url, body: guideShell(a.title, a.dek, articleHtml(a, props)), graph: [orgLd(), siteLd(), art, crumbLd([['Home', SITE + '/'], ['Travel guides', SITE + '/travel'], [a.title, url]])] };
+}
+
 // ── sitemap / llms / robots ─────────────────────────────────────────────────
 const STATIC_PAGES = [
   ['/', 1.0, 'daily'], ['/hotels', 0.9, 'weekly'], ['/cruises', 0.9, 'weekly'], ['/villas', 0.9, 'weekly'], ['/search', 0.6, 'monthly'],
@@ -496,6 +518,8 @@ async function sitemapXml(env) {
   m.cats.forEach(function (c) { add(SITE + '/guides/' + c.slug, 0.6, 'weekly'); });
   m.themes.forEach(function (t) { add(SITE + '/guides/' + t.slug, 0.6, 'weekly'); });
   SPECIAL.forEach(function (x) { add(SITE + '/guides/' + x.slug, 0.7, 'weekly'); });
+  add(SITE + '/travel', 0.7, 'weekly');
+  ARTICLES.forEach(function (a) { add(SITE + '/travel/' + a.slug, 0.7, 'monthly', a.updated); });
   arts.forEach(function (a) { add(SITE + '/journal-article?slug=' + encodeURIComponent(a.slug), 0.6, 'monthly', isoDate(a.date), S(a.hero)); });
   return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' + u.join('\n') + '\n</urlset>\n';
 }
@@ -524,6 +548,7 @@ async function llmsTxt(env) {
   m.countries.forEach(function (c) { L.push('- [Luxury stays in ' + c.name + '](' + SITE + '/guides/' + c.slug + '): ' + c.props.map(propName).join(', ')); });
   m.cats.concat(m.themes).forEach(function (c) { L.push('- [' + c.title + '](' + SITE + '/guides/' + c.slug + '): ' + c.props.length + ' properties'); });
   SPECIAL.forEach(function (x) { L.push('- [' + x.title + '](' + SITE + '/guides/' + x.slug + ')'); });
+  ARTICLES.forEach(function (a) { L.push('- [' + a.title + '](' + SITE + '/travel/' + a.slug + '): ' + a.dek); });
   if (arts.length) {
     L.push(''); L.push('## The Journal'); L.push('');
     arts.forEach(function (a) { L.push('- [' + S(a.title) + '](' + SITE + '/journal-article?slug=' + encodeURIComponent(a.slug) + '): ' + clip(S(a.excerpt) || S(a.body), 160)); });
@@ -559,6 +584,7 @@ async function llmsFull(env) {
     propFaq(p).forEach(function (qa) { L.push('- Q: ' + qa[0]); L.push('  A: ' + qa[1]); });
     L.push('');
   });
+  ARTICLES.forEach(function (a) { L.push('## Travel guide: ' + a.title); L.push(''); L.push('URL: ' + SITE + '/travel/' + a.slug); L.push(''); L.push(a.body.map(function (b) { return typeof b === 'string' ? b : '### ' + b.h; }).join('\n\n')); L.push(''); });
   arts.forEach(function (a) { L.push('## Journal: ' + S(a.title)); L.push(''); L.push('URL: ' + SITE + '/journal-article?slug=' + encodeURIComponent(a.slug)); L.push(''); L.push(bodyParas(a.body).join('\n\n')); L.push(''); });
   L.push('## FAQ'); L.push('');
   siteFaq(m.props.length).forEach(function (qa) { L.push('- Q: ' + qa[0]); L.push('  A: ' + qa[1]); });
@@ -601,8 +627,9 @@ export async function handleSeo(request, env, ctx) {
     if (path === '/llms-full.txt') return textResp(await llmsFull(env), 'text/plain; charset=utf-8', request);
 
     // guides + faq are fully generated pages inside the shared template (guide.html)
-    if (path === '/guides' || path.indexOf('/guides/') === 0 || path === '/faq') {
-      const g = path === '/faq' ? await renderFaq(env) : await renderGuide(env, path === '/guides' ? '' : path.slice(8));
+    if (path === '/travel' || path.indexOf('/travel/') === 0 || path === '/guides' || path.indexOf('/guides/') === 0 || path === '/faq') {
+      const isT = path === '/travel' || path.indexOf('/travel/') === 0;
+      const g = isT ? renderTravel(await loadProps(env), path === '/travel' ? '' : path.slice(8)) : (path === '/faq' ? await renderFaq(env) : await renderGuide(env, path === '/guides' ? '' : path.slice(8)));
       if (!g) return null;
       const tpl = await fetchAsset(env, request, '/guide');
       if (!tpl.ok) return null;
@@ -653,7 +680,7 @@ export async function handleSeo(request, env, ctx) {
       if (!res.ok) return null;
       let html = await res.text();
       const u = SITE + CAT[key].path;
-      const desc = 'Every ' + CAT[key].noun + ' on The Bearing, hand-selected and hand-selected by our team: ' + props.map(propName).join(', ') + '.';
+      const desc = 'Every ' + CAT[key].noun + ' on The Bearing, hand-selected: ' + props.map(propName).join(', ') + '.';
       const title = (key === 'cruises' ? 'Luxury Boutique Cruises & Small Ships' : key === 'hotels' ? 'Rare Hotels, Lodges & Country Estates' : 'Private Villas & Exclusive-Use Estates') + ' | The Bearing';
       html = applyHead(html, { title: title, desc: clip(desc, 158), url: u, image: props[0] ? heroUrl(props[0]) : '', graph: [orgLd(), siteLd(), { '@type': 'CollectionPage', '@id': u + '#webpage', url: u, name: CAT[key].label + ' — The Bearing', isPartOf: { '@id': SITE + '/#website' } }, itemListLd(u, CAT[key].label, props), crumbLd([['Home', SITE + '/'], [CAT[key].label, u]])] });
       html = appendBody(html, indexBlock('All ' + CAT[key].label.toLowerCase() + ' on The Bearing', 'Every property below is hand-selected and bookable with no extra fees.', props, '<p><a href="/guides">Browse travel guides</a> · <a href="/faq">FAQ</a></p>'));
