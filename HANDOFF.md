@@ -847,3 +847,8 @@ Known, not changed: unread counters are recomputed across all conversations on e
 - Nour El Nil checkout copy: 25% deposit required by Nour El Nil; first 10% paid to The Bearing, remaining 15% arranged with Nour El Nil. (10 boats, 20-24 guests/boat confirmed by Miguel.)
 - Ratings (property.html, nour-el-nil.html) now render only when `render.rating_source` is set (Google/TripAdvisor). Existing unsourced ratings are hidden until re-sourced.
 - TODO: ratings via Google Places API + TripAdvisor Content API (needs keys as Worker secrets); show with attribution; no aggregateRating JSON-LD.
+
+## v81g — commercial terms hidden
+- Public GET /api/property now strips commission_pct, commission_rate, __editorSnapshot, notes, partner_emails, partnerUserIds unless the caller is an admin or a listed partner of that property (verified X-Clerk-Session). Previously every visitor could read them.
+- Checkout shows only the dollar deposit due now ("Booking deposit due now"); no percentages. Reverted the 25%/10%/15% copy.
+- Generic "we earn a commission from the property" statement kept (no figures).

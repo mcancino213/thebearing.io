@@ -1164,6 +1164,18 @@ export default {
             data.partnerUserIds = [];
           }
         }
+        // v81g: commercial terms are never public. Callers who are not an admin or a listed partner of this property get the record without commission/partner/admin-only fields.
+        // Signed-in partners/admins (pp-*, admin-*, conversations) send a token.
+        let _privileged = false;
+        if (data && typeof data === 'object' && request.headers.get('X-Clerk-Session')) {
+          try {
+            _privileged = await isAdmin();
+            if (!_privileged) { const _uid = await getRequesterUserId(); _privileged = !!(_uid && Array.isArray(data.partnerUserIds) && data.partnerUserIds.indexOf(_uid) !== -1); }
+          } catch (e) { _privileged = false; }
+        }
+        if (data && typeof data === 'object' && !_privileged) {
+          ['commission_pct', 'commission_rate', '__editorSnapshot', 'notes', 'partner_emails', 'partnerUserIds'].forEach(function (k) { delete data[k]; });
+        }
         return jsonResponse({ slug, data, exists: data !== null });
       }
 
