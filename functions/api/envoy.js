@@ -2360,6 +2360,24 @@ export default {
       }
     }
 
+    // v80h: admin-only list of every member record that holds Founding Member status.
+    if (url.pathname === '/api/founding-member/admin/list') {
+      if (!env.DOSSIERS) return jsonResponse({ error: 'KV not bound' }, 500);
+      if (!(await isAdmin(request, env))) return adminDenied();
+      const out = []; let cursor;
+      do {
+        const ls = await env.DOSSIERS.list({ prefix: 'member:', cursor, limit: 200 });
+        for (const k of ls.keys) {
+          try {
+            const m = JSON.parse(await env.DOSSIERS.get(k.name) || 'null');
+            if (m && m.foundingMember && m.foundingMember.status !== 'voided') out.push({ memberId: k.name.slice(7), email: m.email || null, name: m.name || null, fm: m.foundingMember });
+          } catch (_) {}
+        }
+        cursor = ls.list_complete ? undefined : ls.cursor;
+      } while (cursor);
+      return jsonResponse({ ok: true, members: out });
+    }
+
     if (url.pathname === '/api/founding-member/admin/revoke') {
       if (!env.DOSSIERS) return jsonResponse({ error: 'KV not bound' }, 500);
       if (!(await isAdmin(request, env))) return adminDenied();

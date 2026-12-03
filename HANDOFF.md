@@ -767,3 +767,6 @@ Known, not changed: unread counters are recomputed across all conversations on e
 ## v80g (2026-12-02) — mobile sweep complete
 - Removed the temporary qa-tmp/ audit harness. All QA enquiries/conversations/offers from the sweep purged.
 - Final mobile result (375px): 26 pages crawled (public, customer account, listings incl. Nour El Nil X) — no sideways scroll, no clipped text, no broken images. Enquiry, Envoy (incl. follow-ups) and conversation flows pass.
+
+## v80h (2026-12-02)
+- Admin-only /api/founding-member/admin/list (lists active Founding Member records).
