@@ -802,3 +802,6 @@ Known, not changed: unread counters are recomputed across all conversations on e
 
 ## v80r (2026-12-03) — Reserve Credits balance fix
 - Bug found by testing v80q: redeemed credits were never subtracted from the earned balance (a redeemed $4,000 still looked available). earnedCents is now earned minus used (lifetimeEarnedCents added). Reversal just marks the redemption reversed (no extra +entry).
+
+## v80s (2026-12-03) — My Bearing dashboard on phones
+- my-account.html: stat tiles 2x2, Upcoming stays + Reserve Credits cards stack, stays row no longer cuts text, Envoy banner wraps. Placeholder tiles replaced with real data (member since from Clerk createdAt, trips booked/next stay from confirmed bookings, saved count from wishlist, rank from founding-member/me).
