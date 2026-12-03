@@ -776,3 +776,6 @@ Known, not changed: unread counters are recomputed across all conversations on e
 
 ## v80j (2026-12-02)
 - Phone gutters: .module-inner now 16px both sides (right was 0, so "See all" touched the edge); .h-scroll rows get scroll-padding so the first card no longer snaps flush to the left edge.
+
+## v80k (2026-12-02)
+- Phone: tb-scale tab bar gets 6px side inset so its first label no longer sits against the edge.

@@ -415,4 +415,5 @@
   html body .h-scroll{padding-left:16px!important;padding-right:16px!important;scroll-padding-left:16px;scroll-padding-right:16px;}
   html body .cabin-scroll,html body .similar-scroll{scroll-padding-left:16px;scroll-padding-right:16px;}
   html body .see-all{white-space:nowrap;}
+  html body .tb-scale{padding-left:6px;padding-right:6px;scroll-padding-left:6px;}
 }
