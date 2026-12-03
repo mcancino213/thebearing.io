@@ -839,3 +839,6 @@ Known, not changed: unread counters are recomputed across all conversations on e
 - /collections (fake collections, demo counts) now 301 → /guides; footer link → Guides.
 - Reserve Credits copy now says Nour El Nil bookings don't earn credits.
 - OPEN (need Miguel): Nour El Nil fleet size/capacity vs public sources (six/seven dahabiyas, 16-20 guests per boat vs site "ten", "24"); property ratings/review counts source; photo credits (Unsplash line removed); deposit % on Nour El Nil (10%) vs commission_pct.
+
+## v81e
+- the-envoy.html: removed dead demo script (stale Nour El Nil-only prompt, unused functions).
