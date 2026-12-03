@@ -1764,13 +1764,22 @@ function renderConfirmedList(list) {
 // and briefly highlighted. The ref param is stripped after use.
 function tbFocusBookingFromUrl() {
   var qs = new URLSearchParams(window.location.search);
-  var ref = qs.get('ref');
+  var ref = qs.get('ref') || window.__tbFocusRef;
   if (!ref) return;
+  window.__tbFocusRef = ref; // v80b: survives a re-render of the list
   qs.delete('ref');
   var ns = qs.toString();
   window.history.replaceState({}, '', window.location.pathname + (ns ? '?' + ns : '') + window.location.hash);
-  setTimeout(function() {
-    var target = null;
+  if (window.__tbFocusRunning) return;
+  window.__tbFocusRunning = true;
+  var userMoved = false, marked = false;
+  function onTouch() { userMoved = true; }
+  window.addEventListener('touchstart', onTouch, { passive: true, once: true });
+  window.addEventListener('wheel', onTouch, { passive: true, once: true });
+  // v80b: look the booking up afresh on every pass. The list is drawn more
+  // than once while the page loads, which replaced the row we had expanded
+  // with a new, collapsed one.
+  function find() {
     var wraps = document.querySelectorAll('.bk-conf-wrap');
     for (var i = 0; i < wraps.length; i++) {
       if (wraps[i].getAttribute('data-ref') === ref) {
@@ -1780,35 +1789,27 @@ function tbFocusBookingFromUrl() {
           var det = document.getElementById('bk-conf-detail-' + m[1]);
           if (det && det.style.display === 'none') toggleConfDetail(Number(m[1]));
         }
-        target = row || wraps[i];
-        break;
+        return row || wraps[i];
       }
     }
-    if (!target) {
-      var rows = document.querySelectorAll('.bk-row[data-ref]');
-      for (var j = 0; j < rows.length; j++) {
-        if (rows[j].getAttribute('data-ref') === ref) { target = rows[j]; break; }
-      }
-    }
-    if (!target) target = document.querySelector('[data-ref="' + ref.replace(/"/g, '') + '"]'); // v80a: offer cards etc.
+    return document.querySelector('.bk-row[data-ref="' + ref.replace(/"/g, '') + '"]') || document.querySelector('[data-ref="' + ref.replace(/"/g, '') + '"]');
+  }
+  function pass() {
+    var target = find();
     if (!target) return;
-    // v80a: jump instantly and repeat a few times. On phones the photos and
-    // sections above finish loading after the first jump and push the
-    // booking back down; a smooth scroll also gets cut off mid-way on iOS.
-    var userMoved = false;
-    function onTouch() { userMoved = true; }
-    window.addEventListener('touchstart', onTouch, { passive: true, once: true });
-    window.addEventListener('wheel', onTouch, { passive: true, once: true });
-    function jump() {
-      if (userMoved) return;
+    if (!userMoved) {
       var top = target.getBoundingClientRect().top + window.pageYOffset - 84;
       window.scrollTo(0, Math.max(0, top));
     }
-    jump(); [350, 900, 1800, 3000].forEach(function(ms) { setTimeout(jump, ms); });
-    target.style.transition = 'box-shadow .4s';
-    target.style.boxShadow = '0 0 0 2px #b05830';
-    setTimeout(function() { target.style.boxShadow = ''; }, 4000);
-  }, 250);
+    if (!marked || !target.style.boxShadow) {
+      marked = true;
+      target.style.transition = 'box-shadow .4s';
+      target.style.boxShadow = '0 0 0 2px #b05830';
+      setTimeout(function() { target.style.boxShadow = ''; }, 4000);
+    }
+  }
+  [250, 600, 1100, 1900, 3000, 4500].forEach(function(ms) { setTimeout(pass, ms); });
+  setTimeout(function() { window.__tbFocusRunning = false; window.__tbFocusRef = null; }, 5000);
 }
 
 // v73aa: render the expandable detail block under a confirmed booking row.
