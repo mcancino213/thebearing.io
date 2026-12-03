@@ -2055,6 +2055,32 @@ export default {
       return jsonResponse({ ok: true, ...out });
     }
 
+    // ── /api/admin/test-pay ── v79w ─────────────────────────────────
+    // Admin-only QA hook. Completes a PaymentIntent with one of Stripe's
+    // built-in TEST payment methods so the whole post-payment pipeline
+    // (webhook, confirmation, emails, amendments) can be exercised without
+    // anyone typing a card. Hard-refuses unless the Stripe secret key is a
+    // test key, so it can never move real money.
+    // POST { paymentIntentId, card: 'visa'|'mastercard'|'declined'|'insufficient'|'expired' }
+    if (url.pathname === '/api/admin/test-pay') {
+      if (request.method !== 'POST') return jsonResponse({ error: 'POST only' }, 405);
+      if (!(await isAdmin())) return adminDenied();
+      const _key = String((env && env.STRIPE_SECRET_KEY) || '');
+      if (_key.indexOf('sk_test_') !== 0) return jsonResponse({ error: 'test-pay only works with Stripe test keys' }, 403);
+      const stripe = getStripe(env);
+      if (!stripe) return jsonResponse({ error: 'Stripe not configured' }, 503);
+      let body; try { body = await request.json(); } catch (e) { return jsonResponse({ error: 'invalid JSON' }, 400); }
+      const cards = { visa: 'pm_card_visa', mastercard: 'pm_card_mastercard', declined: 'pm_card_visa_chargeDeclined', insufficient: 'pm_card_visa_chargeDeclinedInsufficientFunds', expired: 'pm_card_chargeDeclinedExpiredCard' };
+      const pm = cards[body.card || 'visa'];
+      if (!body.paymentIntentId || !pm) return jsonResponse({ error: 'paymentIntentId and a known card are required' }, 400);
+      try {
+        const pi = await stripe.paymentIntents.confirm(body.paymentIntentId, { payment_method: pm, return_url: 'https://thebearing.io/bookings' });
+        return jsonResponse({ ok: pi.status === 'succeeded', status: pi.status, amount: pi.amount, livemode: pi.livemode });
+      } catch (err) {
+        return jsonResponse({ ok: false, status: 'failed', code: (err && (err.code || (err.raw && err.raw.code))) || null, decline_code: (err && (err.decline_code || (err.raw && err.raw.decline_code))) || null, error: (err && err.message) || 'confirm failed' });
+      }
+    }
+
     if (url.pathname === '/api/booking/mark-seen') {
       if (request.method !== 'POST') return jsonResponse({ error: 'POST only' }, 405);
       let body;

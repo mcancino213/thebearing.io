@@ -643,6 +643,9 @@ id = "aa0c885871474266966e50f0676dd019"
 - assets/version.js: build-version badge, bottom-left on EVERY page (admin/partner/customer). RULE: bump TB_VERSION in assets/version.js in the same commit as any site change.
 - v78m admin-bookings universal detail drawer; v78n search auto-Envoy + split sections + refine + uniform cards; v78o stripe decline button reset + intelligent Similar journeys.
 
+## v79w (2026-12-02) — test-mode payment hook
+- envoy.js: POST /api/admin/test-pay {paymentIntentId, card} (admin only) completes a PaymentIntent with a Stripe built-in test payment method (visa, mastercard, declined, insufficient, expired). Refuses unless STRIPE_SECRET_KEY starts with sk_test_. For QA of the post-payment pipeline; no card numbers involved.
+
 ## v79v (2026-12-02) — remaining QA items
 - Sends are fast again: unread counters are recomputed after the response (ctx.waitUntil via tbBg) and read conversations in parallel batches of 25. fetch() now takes ctx.
 - Simultaneous messages: each post re-checks the thread 1.3–3.9 s later (twice) and restores its message if a concurrent post overwrote it; the per-message journal from v79s stays as the backstop.
