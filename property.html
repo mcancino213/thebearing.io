@@ -3185,12 +3185,41 @@ function closeEnvoy() {
   document.body.classList.remove('ci-open');
 }
 
+// v80x: on a property page the Envoy opens about THIS property (greeting + suggestions), still open to anything else.
+function ciPropertyIntro() {
+  var pd = window.propData;
+  if (!pd || !pd.name) return null;
+  var t = String(pd.type || '').toLowerCase();
+  var kind = /cruise|yacht|boat|ship|dahabiya|houseboat|vessel|sail|expedition/.test(t) ? 'vessel'
+           : (pd.pricing_model === 'exclusive' || /villa|house|estate|chateau|château|lodge house/.test(t)) ? 'villa' : 'stay';
+  var loc = pd.render && pd.render.location_line ? pd.render.location_line : '';
+  var name = pd.name;
+  var topics = kind === 'vessel' ? 'cabins, the route, life on board, the best time to go'
+             : kind === 'villa' ? 'the house, who it suits, what is nearby, the best time to go'
+             : 'rooms, the setting, what to do nearby, the best time to go';
+  var text = 'You are looking at ' + name + (loc ? ' (' + loc + ')' : '') + '. Ask me anything about it — ' + topics + ' — or about anywhere else in the collection. I will keep the answers to what I actually know.';
+  var chips = kind === 'vessel' ? ['Which cabin is best for a couple?', 'What does the route and a typical day look like?', 'What is the best time of year to go?', 'How do I get there, and what should I know before I go?']
+            : kind === 'villa' ? ['Who is this house best for?', 'What is there to see and do nearby?', 'What is the best time of year to visit?', 'How do I get there, and what should I know before I go?']
+            : ['Which room would you recommend?', 'What is there to see and do nearby?', 'What is the best time of year to visit?', 'How do I get there, and what should I know before I go?'];
+  return { text: text, chips: chips };
+}
+function ciApplyPropertyChips(intro) {
+  var box = document.getElementById('ci-sugs');
+  if (!box || !intro) return;
+  box.innerHTML = '';
+  intro.chips.forEach(function(c) {
+    var b = document.createElement('button'); b.className = 'ci-sug'; b.textContent = c; b.setAttribute('onclick', 'ciAsk(this)'); box.appendChild(b);
+  });
+}
+
 function ciRestoreMessages() {
   var msgs = document.getElementById('ci-messages');
   msgs.innerHTML = '';
   if (ciHistory.length === 0) {
-    // First time — show welcome
-    ciAddMsg('Hello — I know every property in our collection personally. Tell me what you are dreaming of. A mood, a landscape, a feeling. I will find the place made for you.', 'ai');
+    // First time — show welcome (about this property when we know it)
+    var _intro = ciPropertyIntro();
+    if (_intro) { ciAddMsg(_intro.text, 'ai'); ciApplyPropertyChips(_intro); var _sg = document.getElementById('ci-sugs'); if (_sg) _sg.style.display = ''; }
+    else ciAddMsg('Hello — I know every property in our collection personally. Tell me what you are dreaming of. A mood, a landscape, a feeling. I will find the place made for you.', 'ai');
   } else {
     var sugs = document.getElementById('ci-sugs');
     if (sugs) sugs.style.display = 'none';

@@ -1562,10 +1562,10 @@
   <div class="ci-messages" id="ci-messages"></div>
 
   <div class="ci-sugs" id="ci-sugs">
-    <button class="ci-sug" onclick="ciAsk(this)">Something remote and untouched</button>
-    <button class="ci-sug" onclick="ciAsk(this)">Beach, total privacy, no schedule</button>
-    <button class="ci-sug" onclick="ciAsk(this)">Deeply cultural and historic</button>
-    <button class="ci-sug" onclick="ciAsk(this)">Surprise me entirely</button>
+    <button class="ci-sug" onclick="ciAsk(this)">Which cabin is best for a couple?</button>
+    <button class="ci-sug" onclick="ciAsk(this)">What does the route and a typical day look like?</button>
+    <button class="ci-sug" onclick="ciAsk(this)">What is the best time of year to sail?</button>
+    <button class="ci-sug" onclick="ciAsk(this)">How do I get there, and what should I know before I go?</button>
   </div>
 
   <div class="ci-input-row">
@@ -1661,7 +1661,7 @@ function ciRestoreMessages() {
   msgs.innerHTML = '';
   if (ciHistory.length === 0) {
     // First time — show welcome
-    ciAddMsg('Hello — I know every property in our collection personally. Tell me what you are dreaming of. A mood, a landscape, a feeling. I will find the place made for you.', 'ai');
+    ciAddMsg('You are looking at Nour El Nil (Nile River Cruise, Egypt). Ask me anything about it \u2014 cabins, the route, life on board, the best time to sail \u2014 or about anywhere else in the collection. I will keep the answers to what I actually know.', 'ai');
   } else {
     // Restore previous conversation
     ciHistory.forEach(function(m) {

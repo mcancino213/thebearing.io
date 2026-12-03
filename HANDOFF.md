@@ -813,3 +813,6 @@ Known, not changed: unread counters are recomputed across all conversations on e
 ## v80v — settings: founding-member lookup sends the Clerk token (was 403).
 
 ## v80w — settings: membership lookup uses the X-Clerk-Session header the API reads.
+
+## v80x — Envoy opens about the property you are on
+- property.html: first-open greeting + 4 suggestion chips are property-specific (vessel / villa / stay variants from propData.type + pricing_model); still invites anything else. Legacy nour-el-nil.html got the cruise version statically. Other pages keep the generic greeting.
