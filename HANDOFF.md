@@ -779,3 +779,6 @@ Known, not changed: unread counters are recomputed across all conversations on e
 
 ## v80k (2026-12-02)
 - Phone: tb-scale tab bar gets 6px side inset so its first label no longer sits against the edge.
+
+## v80l (2026-12-03)
+- Villas hero image is now the Calivigny Island main photo (was assets/villas-hero.webp).
