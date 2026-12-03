@@ -9034,6 +9034,9 @@ const CREDITS_RATE = 0.10;                  // 10% of trip total
 const CREDITS_GRACE_DAYS = 7;               // after checkout before promote
 const CREDITS_EXPIRY_MONTHS = 24;           // from last earned entry
 const CREDITS_EXCLUDED_SLUGS = ['nour-el-nil'];  // properties that don't earn
+// v80p: Nour El Nil is owned by the same people who honour the free trip — a booking on EITHER listing
+// must never earn credits (no double-dipping). CREDITS_EXCLUDED_SLUGS stays the checkout-redemption list.
+const CREDITS_NO_EARN_SLUGS = ['nour-el-nil', 'nour-el-nil-x'];
 
 function creditsKey(memberId) {
   return 'member:' + memberId + ':credits';
@@ -9138,7 +9141,7 @@ async function creditsResolveMemberId(env, booking) {
 function creditsEligibleBooking(booking) {
   if (!booking) return false;
   if (!booking.slug) return false;
-  if (CREDITS_EXCLUDED_SLUGS.indexOf(String(booking.slug).toLowerCase()) !== -1) return false;
+  if (CREDITS_NO_EARN_SLUGS.indexOf(String(booking.slug).toLowerCase()) !== -1) return false;
   const status = String(booking.status || '').toLowerCase();
   if (status === 'cancelled') return false;
   return true;

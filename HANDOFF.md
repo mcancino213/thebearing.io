@@ -792,3 +792,6 @@ Known, not changed: unread counters are recomputed across all conversations on e
 
 ## v80o (2026-12-03) — admin email deep links
 - Admin "Booking confirmed", "New booking" and "Offer declined" emails now link to admin-bookings.html?ref=<ref>; admin-bookings.html opens that booking detail on first load (toast if the ref is gone).
+
+## v80p (2026-12-03) — Reserve Credits: no earning on Nour El Nil X
+- Bookings on nour-el-nil-x no longer earn Reserve Credits (CREDITS_NO_EARN_SLUGS covers both Nour El Nil listings). In-checkout redemption unchanged (only legacy nour-el-nil); free trips are honoured by Nour El Nil itself and marked via admin credits redeem.
