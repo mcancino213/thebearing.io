@@ -643,6 +643,9 @@ id = "aa0c885871474266966e50f0676dd019"
 - assets/version.js: build-version badge, bottom-left on EVERY page (admin/partner/customer). RULE: bump TB_VERSION in assets/version.js in the same commit as any site change.
 - v78m admin-bookings universal detail drawer; v78n search auto-Envoy + split sections + refine + uniform cards; v78o stripe decline button reset + intelligent Similar journeys.
 
+## v79u (2026-12-02) — mobile polish
+- Account pages on phones: the closed Envoy drawer no longer casts a grey shadow down the right edge; version badge hidden on phones (it sat on top of the message box).
+
 ## v79t (2026-12-02) — mobile account menu and mobile chat
 - assets/account-sidebar.js: on phones (<768px) the account sidebar is an off-canvas drawer opened by the top-bar hamburger (which previously had no styling on account pages and was invisible). The drawer also lists the main site links. Applies to every page that loads account-sidebar.js (conversations, bookings, my-account, saved, settings, preferences).
 - conversations.html: phones show one pane at a time — the conversation list, then the thread full-screen with a back arrow. Wider bubbles, 16px input (no iOS zoom), safe-area padding, Envoy button hidden while a thread is open.

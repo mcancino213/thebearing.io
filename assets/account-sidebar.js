@@ -231,6 +231,8 @@
     +   '.tb-m-only{display:block;}'
     +   '.sidebar-item{padding:12px 10px!important;font-size:.92rem!important;}'
     +   '.account-wrap .main{padding-left:16px;padding-right:16px;}'
+    +   '.ci-drawer:not(.open){box-shadow:none!important;visibility:hidden;}'
+    +   '#tb-version-badge{display:none!important;}'
     + '}';
   var st = document.createElement('style'); st.id = 'tb-acct-mobile-css'; st.textContent = css;
   document.head.appendChild(st);
