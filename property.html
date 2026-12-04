@@ -131,6 +131,7 @@ button{font-family:inherit;cursor:pointer;}
 .prop-name{font-family:'Instrument Serif',serif;font-size:2rem;line-height:1.08;color:var(--ink);margin-bottom:6px;}
 .prop-location{display:flex;align-items:center;gap:6px;font-size:.82rem;color:var(--stone);margin-bottom:12px;}
 .prop-location svg{width:13px;height:13px;flex-shrink:0;color:var(--terra);}
+@media(max-width:640px){.prop-rating-row{align-items:flex-start;}.prop-rating-row .tb-src{display:block;line-height:1.5;}.prop-rating-row .tb-sep{display:none;}.prop-rating-row>span:last-child{flex:1;min-width:0;}}
 .prop-rating-row{display:flex;align-items:center;gap:5px;font-size:.78rem;color:var(--bark);margin-bottom:18px;}
 .star-gold{color:var(--gold);font-size:.9rem;}
 
@@ -1707,10 +1708,10 @@ function renderProperty(p,slug){
       setText('prop-stars','★'.repeat(Math.max(1,Math.min(5,Math.round(main)))));
       setText('prop-rating-val',Number(main).toFixed(1));
       var parts=[];
-      if(gg&&gg.rating)parts.push(Number(gg.count||0).toLocaleString()+' reviews on '+(gg.url?'<a href="'+esc(gg.url)+'" target="_blank" rel="noopener nofollow" style="color:inherit;text-decoration:underline;">Google</a>':'Google'));
-      if(tt&&tt.rating)parts.push('<a href="'+esc(tt.url)+'" target="_blank" rel="noopener nofollow" style="color:inherit;text-decoration:underline;">Tripadvisor</a> '+Number(tt.rating).toFixed(1)+(tt.icon?' <img src="'+esc(tt.icon)+'" alt="Tripadvisor rating" style="height:14px;vertical-align:middle;">':'')+' ('+Number(tt.count).toLocaleString()+' reviews)');
+      if(gg&&gg.rating)parts.push('<span class="tb-src">'+Number(gg.count||0).toLocaleString()+' reviews on '+(gg.url?'<a href="'+esc(gg.url)+'" target="_blank" rel="noopener nofollow" style="color:inherit;text-decoration:underline;">Google</a>':'Google')+'</span>');
+      if(tt&&tt.rating)parts.push('<span class="tb-src"><a href="'+esc(tt.url)+'" target="_blank" rel="noopener nofollow" style="color:inherit;text-decoration:underline;">Tripadvisor</a> '+Number(tt.rating).toFixed(1)+(tt.icon?' <img src="'+esc(tt.icon)+'" alt="Tripadvisor rating" style="height:14px;vertical-align:middle;">':'')+' ('+Number(tt.count).toLocaleString()+' reviews)</span>');
       var rv=document.getElementById('prop-reviews-val');
-      if(rv)rv.innerHTML='· '+parts.join(' · ');
+      if(rv)rv.innerHTML='<span class="tb-sep">· </span>'+parts.join('<span class="tb-sep"> · </span>');
       show('prop-rating');
     }).catch(function(){});
   }

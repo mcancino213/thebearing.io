@@ -902,3 +902,6 @@ Known, not changed: unread counters are recomputed across all conversations on e
 
 ## v81t
 - ratings: use the request slug (not record.slug) for override lookup; fixes Nour El Nil Tripadvisor id.
+
+## v81u
+- Ratings row on property + Nour El Nil pages: on phones (<=640px) Google and Tripadvisor each sit on their own line. Tripadvisor bubble image kept (attribution requirement).
