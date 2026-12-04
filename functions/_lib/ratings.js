@@ -24,9 +24,11 @@ async function g(url, key, mask, body) {
   if (!res.ok) { let m = ''; try { const j = await res.json(); m = (j.error && (j.error.status + ': ' + j.error.message)) || ''; } catch (e) { /* ignore */ } throw new Error('google ' + res.status + ' ' + m.slice(0, 160)); }
   return res.json();
 }
+export function keyInfo(env) { const k = env.GOOGLE_PLACES_API_KEY; return k ? { len: String(k).length, trimmedLen: String(k).trim().replace(/^["']|["']$/g, '').length, startsAIza: /^\s*["']?AIza/.test(String(k)) } : null; }
 export async function googleRating(env, slug, prop) {
-  const key = env.GOOGLE_PLACES_API_KEY;
-  if (!key) return { configured: false };
+  const rawKey = env.GOOGLE_PLACES_API_KEY;
+  if (!rawKey) return { configured: false };
+  const key = String(rawKey).trim().replace(/^["']|["']$/g, '');
   const idKey = 'rating:gid:' + slug;
   let id = await env.DOSSIERS.get(idKey);
   let matched = null;

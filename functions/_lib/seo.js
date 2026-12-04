@@ -1,6 +1,6 @@
 import { ARTICLES as A1 } from './articles.js';
 import { ARTICLES2 as A2 } from './articles2.js';
-import { googleRating } from './ratings.js';
+import { googleRating, keyInfo } from './ratings.js';
 const ARTICLES = A1.concat(A2);
 // TheBearing.io — SEO + AI-engine layer (v81a).
 //
@@ -646,7 +646,7 @@ export async function handleSeo(request, env, ctx) {
       if (String(p.status || '').toLowerCase() !== 'live') return new Response('{"error":"not found"}', { status: 404, headers: hdr });
       p.slug = p.slug || slug;
       let out;
-      try { out = await googleRating(env, slug, p); } catch (e) { out = { configured: true, error: String(e && e.message || e) }; }
+      try { out = await googleRating(env, slug, p); } catch (e) { out = { configured: true, error: String(e && e.message || e) }; if (url.searchParams.get('diag')) out.key = keyInfo(env); }
       return new Response(JSON.stringify(out), { headers: hdr });
     }
     if (path === '/robots.txt') return textResp(robotsTxt(), 'text/plain; charset=utf-8', request);

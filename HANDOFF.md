@@ -877,3 +877,6 @@ Known, not changed: unread counters are recomputed across all conversations on e
 
 ## v81m
 - ratings.js: include Google's error message in /api/ratings errors (debugging 400).
+
+## v81n
+- ratings: trim/unquote the key; /api/ratings?slug=X&diag=1 adds key length info on error (no key content).
