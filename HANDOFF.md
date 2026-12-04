@@ -862,3 +862,6 @@ Known, not changed: unread counters are recomputed across all conversations on e
 - New `functions/_lib/articles2.js` (19 articles: Nile, Italy, Laikipia, Serengeti/Grumeti, Chobe, Mekong, Peruvian Amazon, Raja Ampat/Komodo, Iceland, Gobi, Skoura, Islas Secas, Hebrides/Moidart, The Newt, Château de Villette, GoldenEye, Anguilla, Grenada). seo.js concatenates it with articles.js. /travel index description updated.
 - Same rules: facts from tourism boards/operators/guides, hedged, confirm before booking. Mekong and Peru facts come from earlier-session research; spot-check if time allows.
 - Not covered by a dedicated guide: Tusitiri dhow (Lamu article covers it), Dix Bay (Virgin Gorda article).
+
+## v81j — internal links on property pages
+- Server-rendered property block now ends with "Plan your trip to X": links to the travel guide(s) covering that property and up to 4 other stays in the same country. Helps crawl paths and topical authority. Property copy itself still comes from the dossier (no invented text).

@@ -249,7 +249,7 @@ const FB_STYLE = '<style>.ssr-block{max-width:900px;margin:0 auto;padding:40px 2
 
 function ul(items) { return items.length ? '<ul>' + items.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : ''; }
 
-function propBlock(p) {
+function propBlock(p, all) {
   const n = propName(p), d = p.details || {};
   const fp = fromPrice(p);
   const h = [];
@@ -282,6 +282,16 @@ function propBlock(p) {
   if (S(d.awards)) facts.push(['Recognition', d.awards]);
   if (facts.length) h.push('<h2>At a glance</h2><dl>' + facts.map(function (f) { return '<dt>' + esc(f[0]) + '</dt><dd>' + esc(stripTags(f[1])) + '</dd>'; }).join('') + '</dl>');
   h.push('<h2>Frequently asked questions about ' + esc(n) + '</h2><dl>' + propFaq(p).map(function (qa) { return '<dt>' + esc(qa[0]) + '</dt><dd>' + esc(qa[1]) + '</dd>'; }).join('') + '</dl>');
+  try {
+    const rel = [];
+    ARTICLES.filter(function (a) { return a.props && a.props.indexOf(p.slug) >= 0; }).forEach(function (a) {
+      rel.push('<li><a href="/travel/' + a.slug + '">' + esc(a.title) + '</a></li>');
+    });
+    (all || []).filter(function (o) { return o.slug !== p.slug && S(o.country) && S(o.country) === S(p.country); }).slice(0, 4).forEach(function (o) {
+      rel.push('<li><a href="' + propPath(o) + '">' + esc(propName(o)) + '</a> \u2014 ' + esc(S(o.type) || 'rare stay') + (propLoc(o) ? ', ' + esc(propLoc(o)) : '') + '</li>');
+    });
+    if (rel.length) h.push('<h2>Plan your trip to ' + esc(n) + '</h2><ul>' + rel.join('') + '</ul>');
+  } catch (e) { /* related links are optional */ }
   h.push('<p><a href="/">The Bearing</a> · <a href="' + CAT[category(p)].path + '">All ' + CAT[category(p)].label.toLowerCase() + '</a> · <a href="/guides">Travel guides</a></p>');
   h.push('</div>');
   return h.join('\n');
@@ -654,7 +664,7 @@ export async function handleSeo(request, env, ctx) {
       let html = await res.text();
       const pu = propUrl(p);
       html = applyHead(html, { title: propTitle(p), desc: propDesc(p), url: pu, image: heroUrl(p), ogType: 'website', noindex: !live, graph: live ? propGraph(p) : null });
-      html = appendBody(html, propBlock(p));
+      html = appendBody(html, propBlock(p, await loadProps(env)));
       return htmlResp(html, 200, request);
     }
 
