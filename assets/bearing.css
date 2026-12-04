@@ -418,3 +418,9 @@
   html body .see-all{white-space:nowrap;}
   html body .tb-scale{padding-left:6px;padding-right:6px;scroll-padding-left:6px;}
 }
+
+/* v81af: gentle snap — each listing card settles into place, guest can keep scrolling.
+   "proximity" only snaps when a card is already near the top; never traps the scroll. */
+html:has(#voyage-scale){scroll-snap-type:y proximity;}
+html:has(#voyage-scale) .voyage[data-f]{scroll-snap-align:start;scroll-snap-stop:normal;}
+@media (prefers-reduced-motion:reduce){html:has(#voyage-scale){scroll-snap-type:none;}}

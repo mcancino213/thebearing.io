@@ -939,3 +939,6 @@ Known, not changed: unread counters are recomputed across all conversations on e
 
 ## v81ae — Uniform filter header
 - Hotels header fixed to cream (dark wrapper had a class so the v81ad replace missed it); cruises gets the same "The voyage collection" header row + count. All three listing pages now share identical header + scale markup.
+
+## v81af — Scroll snap on listing pages
+- hotels/villas/cruises: cards (.voyage[data-f]) get scroll-snap-align:start with html scroll-snap-type:y proximity (gentle settle, free scrolling, disabled for reduced motion). Pure CSS in bearing.css; remove the last block to undo.
