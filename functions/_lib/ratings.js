@@ -85,11 +85,13 @@ export async function tripadvisorRating(env, slug, prop, diag) {
     const name = prop.slug === 'nour-el-nil-x' ? 'Nour El Nil' : String(prop.name || '');
     const q = new URLSearchParams({ query: name, size: '5' });
     if (prop.country) q.set('geo_name', String(prop.country));
-    const r = await ta(TA + '/search?' + q.toString(), key);
-    const data = (r && r.data) || [];
+    let r = await ta(TA + '/search?' + q.toString(), key);
+    let data = (r && r.data) || [];
+    let tried = ['geo_name=' + (prop.country || '') + ' -> ' + data.length];
+    if (!data.length) { q.delete('geo_name'); r = await ta(TA + '/search?' + q.toString(), key); data = (r && r.data) || []; tried.push('no geo -> ' + data.length + ' total=' + (r && r.pagination && r.pagination.total_elements)); }
     const cands = data.map(function (l) { return { id: l.id, name: taName(l) || String(l.matched_value || '') }; });
     const hit = cands.find(function (c) { return nameMatch(name, c.name); });
-    if (!hit) return { configured: true, matched: false, candidates: cands.map(function (c) { return c.name; }) };
+    if (!hit) return { configured: true, matched: false, tried: tried, candidates: cands.map(function (c) { return c.name; }), firstShape: diag && data[0] ? shape(data[0], '', [], 0).slice(0, 40) : undefined };
     id = String(hit.id);
     await env.DOSSIERS.put(idKey, id);
   }

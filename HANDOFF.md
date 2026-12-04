@@ -889,3 +889,6 @@ Known, not changed: unread counters are recomputed across all conversations on e
 ## v81p — Tripadvisor ratings (Terra API)
 - ratings.js tripadvisorRating(): Terra /api/locations/search + /api/locations/{id}, header X-API-Key, secret TRIPADVISOR_API_KEY. Stores only location id (caching policy). Field names for rating/count are guessed defensively; /api/ratings?slug=X&diag=1 returns the response shape to verify. Link falls back to Hotel_Review-d<id>.
 - property.html shows both Google and Tripadvisor (with icon_url bubble image) when available; >=10 reviews each.
+
+## v81q
+- TA search: retry without geo_name; diag shows attempts.
