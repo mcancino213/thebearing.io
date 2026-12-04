@@ -362,18 +362,19 @@
    Full-width columns between two hairlines on the hero's own ink: serif count
    above, mono label below, terra rule under the active column. Shared by
    cruises / hotels / villas so the treatment cannot drift. */
-.tb-scale{display:flex;align-items:stretch;background:var(--ink,#1e1810);border-top:1px solid rgba(255,255,255,.07);border-bottom:1px solid rgba(255,255,255,.14);overflow-x:auto;scrollbar-width:none;}
+/* v81ad: filter scale — light "big numerals" treatment (all listing pages) */
+.tb-scale{display:flex;align-items:stretch;background:var(--cream,#faf7f1);border-top:1px solid var(--ink,#1e1810);border-bottom:1px solid rgba(80,60,30,.16);overflow-x:auto;scrollbar-width:none;padding:0 max(14px,calc((100vw - 1280px)/2 + 14px));}
 .tb-scale::-webkit-scrollbar{display:none;}
-.tb-scale a{flex:1 1 0;min-width:118px;text-align:center;text-decoration:none;padding:18px 10px 16px;position:relative;font-family:var(--tb-mono,'Fragment Mono',monospace);font-size:.66rem;letter-spacing:.17em;text-transform:uppercase;color:rgba(255,255,255,.44);white-space:nowrap;transition:color .15s;}
-.tb-scale a + a{border-left:1px solid rgba(255,255,255,.07);}
-.tb-scale a em{display:block;font-style:normal;font-family:'Instrument Serif',serif;font-size:1.15rem;letter-spacing:0;text-transform:none;color:rgba(255,255,255,.5);margin-bottom:6px;transition:color .15s;}
-.tb-scale a:hover{color:rgba(255,255,255,.75);}
-.tb-scale a:hover em{color:#fff;}
-.tb-scale a.on{color:#e8b490;}
-.tb-scale a.on em{color:#fff;}
-.tb-scale a.on::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--terra,#b05830);}
+.tb-scale a{flex:1 1 0;min-width:130px;text-align:left;text-decoration:none;padding:22px 10px 22px 28px;position:relative;font-family:var(--tb-mono,'Fragment Mono',monospace);font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:#7a6c5c;white-space:nowrap;transition:color .15s;}
+.tb-scale a + a{border-left:1px solid rgba(80,60,30,.16);}
+.tb-scale a em{display:block;font-style:normal;font-family:'Instrument Serif',serif;font-size:4.2rem;line-height:1;letter-spacing:0;text-transform:none;color:#8a7c6c;margin-bottom:10px;transition:color .15s;}
+.tb-scale a:hover{color:var(--ink,#1e1810);}
+.tb-scale a:hover em{color:var(--ink,#1e1810);}
+.tb-scale a.on{color:var(--ink,#1e1810);}
+.tb-scale a.on em{color:var(--ink,#1e1810);}
+.tb-scale a.on::after{content:'';position:absolute;left:28px;right:14px;bottom:-1px;height:3px;background:var(--terra,#b05830);}
 .tb-scale a:focus-visible{outline:2px solid var(--terra,#b05830);outline-offset:-2px;}
-@media (max-width:900px){.tb-scale a{min-width:108px;padding:15px 8px 13px;}}
+@media (max-width:900px){.tb-scale a{min-width:112px;padding:16px 8px 16px 18px;}.tb-scale a em{font-size:2.6rem;}.tb-scale a.on::after{left:18px;right:8px;}}
 
 /* v80c: base look for the top-bar menu button. Several pages (property,
    search, The Envoy) had the button but no styling, so it showed as a dot. */

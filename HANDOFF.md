@@ -933,3 +933,6 @@ Known, not changed: unread counters are recomputed across all conversations on e
 
 ## v81ac
 - Tripadvisor line is now text only ("N reviews on Tripadvisor", linked), same as Google. Owl/bubbles image removed at Miguel's decision (aware it departs from Tripadvisor display requirements).
+
+## v81ad — Filter scale redesign (all listing pages)
+- Hotels, villas and cruises filter bar: dark ruler/tab strip replaced by light "big numerals" scale (cream, large serif counts, terracotta underline on active). Shared CSS in bearing.css (.tb-scale); hotels/villas eyebrow row ("The X collection" + count) switched to cream.
