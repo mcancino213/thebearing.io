@@ -2979,7 +2979,7 @@ function tbSubmitBooking() {
         document.getElementById('nen-rating-val').textContent=Number(main).toFixed(1);
         var parts=[];
         if(gg&&gg.rating)parts.push('<span class="tb-src">'+Number(gg.count||0).toLocaleString()+' reviews on '+(gg.url?'<a href="'+e(gg.url)+'" target="_blank" rel="noopener nofollow" style="color:inherit;text-decoration:underline;">Google</a>':'Google')+'</span>');
-        if(tt&&tt.rating)parts.push('<span class="tb-src">'+Number(tt.count).toLocaleString()+' reviews on <a href="'+e(tt.url)+'" target="_blank" rel="noopener nofollow" style="color:inherit;text-decoration:underline;">Tripadvisor</a>'+(tt.icon?' <img src="'+e(tt.icon)+'" alt="Tripadvisor rating '+Number(tt.rating).toFixed(1)+'" style="height:14px;vertical-align:middle;">':' '+Number(tt.rating).toFixed(1))+'</span>');
+        if(tt&&tt.rating)parts.push('<span class="tb-src">'+Number(tt.count).toLocaleString()+' reviews on <a href="'+e(tt.url)+'" target="_blank" rel="noopener nofollow" style="color:inherit;text-decoration:underline;">Tripadvisor</a>'+'</span>');
         document.getElementById('nen-rating-src').innerHTML='<span class="tb-sep">· </span>'+parts.join('<span class="tb-sep"> · </span>');
         row.style.display='';
       }).catch(function(){});

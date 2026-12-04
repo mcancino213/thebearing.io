@@ -930,3 +930,6 @@ Known, not changed: unread counters are recomputed across all conversations on e
 
 ## v81ab
 - Rating row: big star rating is now a review-count-weighted aggregate of Google + Tripadvisor (+ verified Bearing stays on property pages). Tripadvisor line reads "N reviews on Tripadvisor [bubbles]". Verified stays get their own line.
+
+## v81ac
+- Tripadvisor line is now text only ("N reviews on Tripadvisor", linked), same as Google. Owl/bubbles image removed at Miguel's decision (aware it departs from Tripadvisor display requirements).

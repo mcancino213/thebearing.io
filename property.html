@@ -1742,7 +1742,7 @@ function renderProperty(p,slug){
       setText('prop-rating-val',agg.toFixed(1));
       var parts=[];
       if(gg&&gg.rating)parts.push('<span class="tb-src">'+Number(gg.count||0).toLocaleString()+' reviews on '+(gg.url?'<a href="'+esc(gg.url)+'" target="_blank" rel="noopener nofollow" style="'+lk+'">Google</a>':'Google')+(gg.scope?' ('+esc(gg.scope)+')':'')+'</span>');
-      if(tt&&tt.rating)parts.push('<span class="tb-src">'+Number(tt.count).toLocaleString()+' reviews on <a href="'+esc(tt.url)+'" target="_blank" rel="noopener nofollow" style="'+lk+'">Tripadvisor</a>'+(tt.icon?' <img src="'+esc(tt.icon)+'" alt="Tripadvisor rating '+Number(tt.rating).toFixed(1)+'" style="height:14px;vertical-align:middle;">':' '+Number(tt.rating).toFixed(1))+(tt.scope?' ('+esc(tt.scope)+')':'')+'</span>');
+      if(tt&&tt.rating)parts.push('<span class="tb-src">'+Number(tt.count).toLocaleString()+' reviews on <a href="'+esc(tt.url)+'" target="_blank" rel="noopener nofollow" style="'+lk+'">Tripadvisor</a>'+(tt.scope?' ('+esc(tt.scope)+')':'')+'</span>');
       if(br.count)parts.push('<span class="tb-src">'+br.count+' verified '+(br.count===1?'stay':'stays')+' on <a href="#vrev-section" style="'+lk+'">The Bearing</a></span>');
       var rv=document.getElementById('prop-reviews-val');
       if(rv)rv.innerHTML='<span class="tb-sep">· </span>'+parts.join('<span class="tb-sep"> · </span>');
