@@ -895,3 +895,7 @@ Known, not changed: unread counters are recomputed across all conversations on e
 
 ## v81r
 - TA response is wrapped as {location:{...}}; fixed id/name/url/rating paths (urls.tripadvisor.main, traveler_ratings.overall.rating/count/icon_url).
+
+## v81s
+- Tripadvisor ids confirmed by Miguel: Nour El Nil d12569103 (Attraction listing), SAN SONNEA = Familyhotel Sonnwies d1742569 (also used as Google search alias).
+- nour-el-nil.html: removed hardcoded '4.96 · 84 journeys · The Bearing Verified'; row now fills from /api/ratings (Google + Tripadvisor), hidden otherwise.

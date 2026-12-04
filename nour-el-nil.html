@@ -912,11 +912,10 @@
     Nile River, Egypt · Esna to Aswan
     <span class="tb-coord" style="margin-left:10px;"><i class="tb-coord-pip"></i>25.29°N 32.55°E</span>
   </div>
-  <div class="prop-rating-row">
+  <div class="prop-rating-row" id="nen-rating" style="display:none;">
     <span class="star-gold">★★★★★</span>
-    <span style="font-weight:500;color:var(--ink)">4.96</span>
-    <span style="color:var(--mist)">· 84 journeys</span>
-    <span style="color:var(--mist);margin-left:6px;">· The Bearing Verified</span>
+    <span style="font-weight:500;color:var(--ink)" id="nen-rating-val"></span>
+    <span style="color:var(--mist)" id="nen-rating-src"></span>
   </div>
 </div>
 
@@ -2968,6 +2967,20 @@ function tbSubmitBooking() {
           locEl.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M8 1.5C5.5 1.5 3.5 3.5 3.5 6C3.5 9.5 8 14.5 8 14.5S12.5 9.5 12.5 6C12.5 3.5 10.5 1.5 8 1.5Z"/><circle cx="8" cy="6" r="1.5"/></svg>' + p.render.location_line;
         }
       }
+
+      // v81s: sourced ratings only (Google + Tripadvisor, live, attributed)
+      fetch('/api/ratings?slug=nour-el-nil-x').then(function(x){return x.json();}).then(function(j){
+        var gg=j&&j.google, tt=j&&j.tripadvisor; if((!gg||!gg.rating)&&(!tt||!tt.rating))return;
+        var main=(gg&&gg.rating)?gg.rating:tt.rating, row=document.getElementById('nen-rating');
+        function e(v){return String(v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
+        row.querySelector('.star-gold').textContent='★'.repeat(Math.max(1,Math.min(5,Math.round(main))));
+        document.getElementById('nen-rating-val').textContent=Number(main).toFixed(1);
+        var parts=[];
+        if(gg&&gg.rating)parts.push(Number(gg.count||0).toLocaleString()+' reviews on '+(gg.url?'<a href="'+e(gg.url)+'" target="_blank" rel="noopener nofollow" style="color:inherit;text-decoration:underline;">Google</a>':'Google'));
+        if(tt&&tt.rating)parts.push('<a href="'+e(tt.url)+'" target="_blank" rel="noopener nofollow" style="color:inherit;text-decoration:underline;">Tripadvisor</a> '+Number(tt.rating).toFixed(1)+(tt.icon?' <img src="'+e(tt.icon)+'" alt="Tripadvisor rating" style="height:14px;vertical-align:middle;">':'')+' ('+Number(tt.count).toLocaleString()+' reviews)');
+        document.getElementById('nen-rating-src').innerHTML='· '+parts.join(' · ');
+        row.style.display='';
+      }).catch(function(){});
 
       // Rating + reviews
       if (p.render) {

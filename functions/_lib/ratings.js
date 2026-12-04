@@ -1,6 +1,9 @@
 // Google Places ratings. Only the place id is stored (Google's terms allow storing
 // place ids; other fields are fetched live and never cached by us).
 // Secret: GOOGLE_PLACES_API_KEY (Cloudflare Worker secret). No key => {configured:false}.
+// Confirmed by Miguel: listing ids / old names that name-search cannot find.
+const TA_ID = { 'nour-el-nil-x': '12569103', 'family-hotel-sonnwies': '1742569' };
+const ALIAS = { 'family-hotel-sonnwies': 'Familyhotel Sonnwies Dolomites' };
 const SEARCH = 'https://places.googleapis.com/v1/places:searchText';
 const DETAIL = 'https://places.googleapis.com/v1/places/';
 
@@ -33,7 +36,7 @@ export async function googleRating(env, slug, prop) {
   let id = await env.DOSSIERS.get(idKey);
   let matched = null;
   if (!id) {
-    const name = prop.slug === 'nour-el-nil-x' ? 'Nour El Nil dahabiya' : String(prop.name || '');
+    const name = ALIAS[prop.slug] || (prop.slug === 'nour-el-nil-x' ? 'Nour El Nil dahabiya' : String(prop.name || ''));
     const loc = String((prop.render && prop.render.location_line) || [prop.region, prop.country].filter(Boolean).join(', '));
     const r = await g(SEARCH, key, 'places.id,places.displayName,places.formattedAddress', { textQuery: name + ' ' + loc, maxResultCount: 3 });
     const cands = (r.places || []).map(function (p) { return { id: p.id, name: p.displayName && p.displayName.text, address: p.formattedAddress }; });
@@ -81,9 +84,9 @@ export async function tripadvisorRating(env, slug, prop, diag) {
   if (!raw) return { configured: false };
   const key = String(raw).trim().replace(/^["']|["']$/g, '');
   const idKey = 'rating:taid:' + slug;
-  let id = await env.DOSSIERS.get(idKey);
+  let id = TA_ID[prop.slug] || await env.DOSSIERS.get(idKey);
   if (!id) {
-    const name = prop.slug === 'nour-el-nil-x' ? 'Nour El Nil' : String(prop.name || '');
+    const name = ALIAS[prop.slug] || (prop.slug === 'nour-el-nil-x' ? 'Nour El Nil' : String(prop.name || ''));
     const q = new URLSearchParams({ query: name, size: '5' });
     if (prop.country) q.set('geo_name', String(prop.country));
     let r = await ta(TA + '/search?' + q.toString(), key);
