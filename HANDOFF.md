@@ -936,3 +936,6 @@ Known, not changed: unread counters are recomputed across all conversations on e
 
 ## v81ad — Filter scale redesign (all listing pages)
 - Hotels, villas and cruises filter bar: dark ruler/tab strip replaced by light "big numerals" scale (cream, large serif counts, terracotta underline on active). Shared CSS in bearing.css (.tb-scale); hotels/villas eyebrow row ("The X collection" + count) switched to cream.
+
+## v81ae — Uniform filter header
+- Hotels header fixed to cream (dark wrapper had a class so the v81ad replace missed it); cruises gets the same "The voyage collection" header row + count. All three listing pages now share identical header + scale markup.

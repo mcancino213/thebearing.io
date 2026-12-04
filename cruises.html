@@ -1202,6 +1202,16 @@ body.ci-open{margin-right:clamp(320px,25vw,480px);}.ci-fab.drawer-open{right:cal
   </div>
 </div>
 
+<div style="background:var(--cream,#faf7f1);">
+  <div style="max-width:1280px;margin:0 auto;padding:26px 28px 20px;">
+    <div class="tb-eyebrow-row">
+      <span class="tb-mono" style="font-size:.6rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#a04e28;white-space:nowrap;">The voyage collection</span>
+      <i class="tb-chart-rule" aria-hidden="true" style="flex:1;"></i>
+      <span id="voyages-count" class="tb-mono" style="font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:#7a6c5c;white-space:nowrap;"></span>
+    </div>
+  </div>
+</div>
+
 <!-- v77i: the chart scale — filter columns between hairlines, replaces the pills -->
 <div class="tb-scale" id="voyage-scale" aria-label="Filter voyages"></div>
 
@@ -1405,6 +1415,8 @@ function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").repl
         voyageNum++;
     });
     if (window.__tbScaleRefresh) window.__tbScaleRefresh();
+    var vc = document.getElementById('voyages-count');
+    if (vc) { var nv = document.querySelectorAll('.voyage[data-f]').length; vc.textContent = nv ? (nv + (nv === 1 ? ' voyage' : ' voyages')) : ''; }
   })
   .catch(function(e){ console.log('[Cruises] KV load error:', e); });
 })();
