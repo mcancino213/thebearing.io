@@ -43,6 +43,7 @@ export async function googleRating(env, slug, prop) {
     await env.DOSSIERS.put(idKey, id);
   }
   const d = await g(DETAIL + encodeURIComponent(id), key, 'displayName,formattedAddress,rating,userRatingCount,googleMapsUri');
+  if (!d.rating || (d.userRatingCount || 0) < 10) return { configured: true, matched: true, google: null, note: 'fewer than 10 reviews' };
   if (!d.rating) return { configured: true, matched: true, google: null };
   return { configured: true, matched: true, google: { rating: d.rating, count: d.userRatingCount || 0, url: d.googleMapsUri || '', name: d.displayName && d.displayName.text, address: d.formattedAddress } };
 }

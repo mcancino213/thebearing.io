@@ -880,3 +880,8 @@ Known, not changed: unread counters are recomputed across all conversations on e
 
 ## v81n
 - ratings: trim/unquote the key; /api/ratings?slug=X&diag=1 adds key length info on error (no key content).
+
+## v81o
+- Google ratings need >=10 Google reviews to show (hides e.g. Secret Atlas with 1 review).
+- Review before trusting: GoldenEye (Google lists the resort, not the Fleming Villa) and family-hotel-sonnwies (Google name Familyhotel Sonnwies) are NOT matched yet — awaiting Miguel's call. No Google listing found for Aqua Blu, Aqua Nera, Deplar, Hebridean Princess, Grace.
+- Nour El Nil page not wired to /api/ratings yet.
