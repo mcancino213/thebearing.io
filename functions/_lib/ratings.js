@@ -3,7 +3,7 @@
 // Secret: GOOGLE_PLACES_API_KEY (Cloudflare Worker secret). No key => {configured:false}.
 // Confirmed by Miguel: listing ids / old names that name-search cannot find.
 const TA_ID = { 'nour-el-nil-x': '12569103', 'family-hotel-sonnwies': '1742569', 'nihi-sumba': '486594' };
-const ALIAS = { 'family-hotel-sonnwies': 'Familyhotel Sonnwies Dolomites', 'fleming-villa-goldeneye': 'GoldenEye Jamaica' };
+const ALIAS = { 'family-hotel-sonnwies': 'Familyhotel Sonnwies Dolomites', 'fleming-villa-goldeneye': 'GoldenEye' };
 // Villa pages that show the whole resort's rating (confirmed by Miguel).
 const SCOPE = { 'fleming-villa-goldeneye': 'GoldenEye resort' };
 const SEARCH = 'https://places.googleapis.com/v1/places:searchText';

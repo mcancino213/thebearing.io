@@ -911,3 +911,6 @@ Known, not changed: unread counters are recomputed across all conversations on e
 - "Visited by The Bearing" badge: Little Dix Bay, SAN SONNEA (property.html list), Nour El Nil page.
 - Verified guest reviews: functions/_lib/reviews.js. Hourly cron emails guests 1-30 days after departure for status=confirmed bookings (once, stamped booking.reviewRequestedAt); one-time link /review?t=TOKEN (review.html); POST /api/review stores reviews:<slug> in KV; GET /api/reviews?slug= feeds the "What guests say" section on property.html. Published immediately; set hidden:true on an item in KV to remove. Only covers bookings made through The Bearing (not Nour El Nil's own EasyReservations bookings).
 - Travel guides: "Official sources" outbound link per destination (OFFICIAL map in seo.js).
+
+## v81w
+- ratings: GoldenEye search alias shortened to "GoldenEye" so the Google match (token overlap) succeeds.
