@@ -21,7 +21,7 @@ async function g(url, key, mask, body) {
     body: body ? JSON.stringify(body) : undefined,
     cf: { cacheTtl: 0, cacheEverything: false }
   });
-  if (!res.ok) throw new Error('google ' + res.status);
+  if (!res.ok) { let m = ''; try { const j = await res.json(); m = (j.error && (j.error.status + ': ' + j.error.message)) || ''; } catch (e) { /* ignore */ } throw new Error('google ' + res.status + ' ' + m.slice(0, 160)); }
   return res.json();
 }
 export async function googleRating(env, slug, prop) {

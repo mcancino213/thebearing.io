@@ -874,3 +874,6 @@ Known, not changed: unread counters are recomputed across all conversations on e
 - New `functions/_lib/ratings.js` + `GET /api/ratings?slug=` (in seo.js). Needs Worker secret GOOGLE_PLACES_API_KEY. Finds the Google place by name+location (name-match guard), stores ONLY the place id in KV (`rating:gid:<slug>`), fetches rating/count live each call (Google terms: don't cache ratings). Returns {configured:false} without the key.
 - property.html: if the record has no rating_source, fetches /api/ratings and shows "★ 4.7 · N reviews on Google" (link to Google Maps listing). No aggregateRating JSON-LD.
 - TODO: TripAdvisor (needs TRIPADVISOR_API_KEY + required logo/link attribution); Nour El Nil page not wired yet.
+
+## v81m
+- ratings.js: include Google's error message in /api/ratings errors (debugging 400).
