@@ -1,4 +1,6 @@
-import { ARTICLES } from './articles.js';
+import { ARTICLES as A1 } from './articles.js';
+import { ARTICLES2 as A2 } from './articles2.js';
+const ARTICLES = A1.concat(A2);
 // TheBearing.io — SEO + AI-engine layer (v81a).
 //
 // Handles, ahead of the main Worker router:
@@ -492,7 +494,7 @@ function renderTravel(props, slug) {
   if (!slug) {
     const body = '<ul>' + ARTICLES.map(function (a) { return '<li style="margin-bottom:1em"><a href="/travel/' + esc(a.slug) + '"><strong>' + esc(a.title) + '</strong></a><br>' + esc(a.dek) + '</li>'; }).join('') + '</ul>';
     const url = SITE + '/travel';
-    return { title: 'Travel Guides: When to Go and How to Get There | The Bearing', desc: 'Practical guides to reaching and timing some of the world\u2019s most remote stays: Fogo Island, Svalbard, the Galápagos, Lamu, Sumba and Virgin Gorda.', url: url, body: guideShell('When to go and how to get there', 'Plain, practical guides to the harder-to-reach places on The Bearing.', body), graph: [orgLd(), siteLd(), crumbLd([['Home', SITE + '/'], ['Travel guides', url]])] };
+    return { title: 'Travel Guides: When to Go and How to Get There | The Bearing', desc: 'Practical guides to reaching and timing some of the world\u2019s most remote stays, from the Nile and the Galápagos to Svalbard, Sumba and the Gobi.', url: url, body: guideShell('When to go and how to get there', 'Plain, practical guides to the harder-to-reach places on The Bearing.', body), graph: [orgLd(), siteLd(), crumbLd([['Home', SITE + '/'], ['Travel guides', url]])] };
   }
   const a = ARTICLES.find(function (x) { return x.slug === slug; });
   if (!a) return null;

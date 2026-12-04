@@ -857,3 +857,8 @@ Known, not changed: unread counters are recomputed across all conversations on e
 - New `functions/_lib/articles.js` (6 articles: Fogo, Svalbard, Galápagos, Lamu, Sumba, Virgin Gorda) rendered at /travel and /travel/<slug> via seo.js (Article JSON-LD, sitemap, llms.txt, llms-full.txt). wrangler run_worker_first has /travel and /travel/*.
 - Facts from tourism boards/operators/major guides; fees and schedules change — each article says to confirm. Galápagos park fee: $200 per Lonely Planet (Aug 2024 raise); older sources say $100.
 - TODO: remaining destinations (Egypt/Nile, Italy x4, Kenya Laikipia, Tanzania, Botswana/Namibia Chobe, Mekong, Peru Amazon, Raja Ampat/Komodo, Scotland x2, England, France, Iceland, Mongolia, Morocco, Panama, Jamaica, Anguilla, Grenada).
+
+## v81i — remaining travel guides
+- New `functions/_lib/articles2.js` (19 articles: Nile, Italy, Laikipia, Serengeti/Grumeti, Chobe, Mekong, Peruvian Amazon, Raja Ampat/Komodo, Iceland, Gobi, Skoura, Islas Secas, Hebrides/Moidart, The Newt, Château de Villette, GoldenEye, Anguilla, Grenada). seo.js concatenates it with articles.js. /travel index description updated.
+- Same rules: facts from tourism boards/operators/guides, hedged, confirm before booking. Mekong and Peru facts come from earlier-session research; spot-check if time allows.
+- Not covered by a dedicated guide: Tusitiri dhow (Lamu article covers it), Dix Bay (Virgin Gorda article).
