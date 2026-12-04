@@ -927,3 +927,6 @@ Known, not changed: unread counters are recomputed across all conversations on e
 
 ## v81aa
 - Partnership contract template (generate-contract in envoy.js) rewritten: property controls its listing/content/photos, content licence, rates, commission definition and refund proportion, stay responsibilities, confidentiality, liability, term, governing law blank. NEEDS LAWYER REVIEW before first real use.
+
+## v81ab
+- Rating row: big star rating is now a review-count-weighted aggregate of Google + Tripadvisor (+ verified Bearing stays on property pages). Tripadvisor line reads "N reviews on Tripadvisor [bubbles]". Verified stays get their own line.

@@ -2973,13 +2973,13 @@ function tbSubmitBooking() {
       // v81s: sourced ratings only (Google + Tripadvisor, live, attributed)
       fetch('/api/ratings?slug=nour-el-nil-x').then(function(x){return x.json();}).then(function(j){
         var gg=j&&j.google, tt=j&&j.tripadvisor; if((!gg||!gg.rating)&&(!tt||!tt.rating))return;
-        var main=(gg&&gg.rating)?gg.rating:tt.rating, row=document.getElementById('nen-rating');
+        var src=[]; if(gg&&gg.rating)src.push({r:Number(gg.rating),c:Number(gg.count||0)}); if(tt&&tt.rating)src.push({r:Number(tt.rating),c:Number(tt.count||0)}); var tot=src.reduce(function(m,x){return m+x.c;},0); if(!tot)return; var main=src.reduce(function(m,x){return m+x.r*x.c;},0)/tot, row=document.getElementById('nen-rating'); // v81y: weighted aggregate
         function e(v){return String(v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
         row.querySelector('.star-gold').textContent='★'.repeat(Math.max(1,Math.min(5,Math.round(main))));
         document.getElementById('nen-rating-val').textContent=Number(main).toFixed(1);
         var parts=[];
         if(gg&&gg.rating)parts.push('<span class="tb-src">'+Number(gg.count||0).toLocaleString()+' reviews on '+(gg.url?'<a href="'+e(gg.url)+'" target="_blank" rel="noopener nofollow" style="color:inherit;text-decoration:underline;">Google</a>':'Google')+'</span>');
-        if(tt&&tt.rating)parts.push('<span class="tb-src"><a href="'+e(tt.url)+'" target="_blank" rel="noopener nofollow" style="color:inherit;text-decoration:underline;">Tripadvisor</a> '+Number(tt.rating).toFixed(1)+(tt.icon?' <img src="'+e(tt.icon)+'" alt="Tripadvisor rating" style="height:14px;vertical-align:middle;">':'')+' ('+Number(tt.count).toLocaleString()+' reviews)</span>');
+        if(tt&&tt.rating)parts.push('<span class="tb-src">'+Number(tt.count).toLocaleString()+' reviews on <a href="'+e(tt.url)+'" target="_blank" rel="noopener nofollow" style="color:inherit;text-decoration:underline;">Tripadvisor</a>'+(tt.icon?' <img src="'+e(tt.icon)+'" alt="Tripadvisor rating '+Number(tt.rating).toFixed(1)+'" style="height:14px;vertical-align:middle;">':' '+Number(tt.rating).toFixed(1))+'</span>');
         document.getElementById('nen-rating-src').innerHTML='<span class="tb-sep">· </span>'+parts.join('<span class="tb-sep"> · </span>');
         row.style.display='';
       }).catch(function(){});
