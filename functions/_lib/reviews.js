@@ -115,3 +115,33 @@ export async function runReviewRequests(env, deps) {
   }
   return { sent: sent };
 }
+
+// Admin: list every review (including hidden) and hide / show / delete one. Caller has already
+// checked admin. Hidden reviews stay in KV but are not shown publicly.
+export async function adminReviews(request, env) {
+  if (request.method === 'GET') {
+    const idx = JSON.parse((await env.DOSSIERS.get('__property_index')) || '[]');
+    const out = [];
+    for (let i = 0; i < idx.length; i++) {
+      const list = JSON.parse((await env.DOSSIERS.get('reviews:' + idx[i])) || '[]');
+      list.forEach(function (r) { out.push(Object.assign({ slug: idx[i] }, r)); });
+    }
+    out.sort(function (a, b) { return String(b.at).localeCompare(String(a.at)); });
+    return json({ reviews: out });
+  }
+  if (request.method === 'POST') {
+    let b; try { b = await request.json(); } catch (e) { return json({ error: 'invalid JSON' }, 400); }
+    const slug = clean(b.slug, 80), id = clean(b.id, 40), action = clean(b.action, 10);
+    const key = 'reviews:' + slug;
+    let list = []; try { list = JSON.parse((await env.DOSSIERS.get(key)) || '[]'); } catch (e) { list = []; }
+    const i = list.findIndex(function (r) { return r.id === id; });
+    if (i < 0) return json({ error: 'review not found' }, 404);
+    if (action === 'delete') list.splice(i, 1);
+    else if (action === 'hide') list[i].hidden = true;
+    else if (action === 'show') delete list[i].hidden;
+    else return json({ error: 'action must be hide, show or delete' }, 400);
+    await env.DOSSIERS.put(key, JSON.stringify(list));
+    return json({ ok: true });
+  }
+  return json({ error: 'method not allowed' }, 405);
+}

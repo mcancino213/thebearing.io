@@ -19,7 +19,7 @@
 // See https://github.com/stripe/stripe-node — the README has a Cloudflare section.
 import Stripe from 'stripe';
 import { handleSeo } from '../_lib/seo.js'; // v81a: SEO + AI-engine layer
-import { handleReviews, runReviewRequests } from '../_lib/reviews.js'; // v81v: verified guest reviews
+import { handleReviews, runReviewRequests, adminReviews } from '../_lib/reviews.js'; // v81v: verified guest reviews
 
 const CF_ACCOUNT_ID = 'd62dd7db798247bb6cc9ff18ff7ee84f';
 const CF_ACCOUNT_HASH = 'YyCqpmHo4EG6ShyDMCRcVQ';
@@ -297,6 +297,12 @@ export default {
     // partnerDenied() — uniform 403 response shape for partner gate failures.
     // Distinct error message helps the client know to redirect to /pp-login
     // vs other failure modes.
+    // v81x: admin moderation of verified guest reviews
+    if (url.pathname === '/api/admin/reviews') {
+      if (!(await isAdmin())) return tbDenied();
+      return adminReviews(request, env);
+    }
+
     // v79r: who is the signed-in requester relative to a conversation/booking?
     // Returns the roles they may act as. Never trusts a role, slug or email
     // typed into the request body.

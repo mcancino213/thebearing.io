@@ -914,3 +914,7 @@ Known, not changed: unread counters are recomputed across all conversations on e
 
 ## v81w
 - ratings: GoldenEye search alias shortened to "GoldenEye" so the Google match (token overlap) succeeds.
+
+## v81x
+- BingSiteAuth.xml added at site root (Bing Webmaster verification).
+- Admin review moderation: /admin-reviews (sidebar "Reviews"); GET/POST /api/admin/reviews (admin only) with hide / show / delete.
