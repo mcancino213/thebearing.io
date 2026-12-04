@@ -297,12 +297,6 @@ export default {
     // partnerDenied() — uniform 403 response shape for partner gate failures.
     // Distinct error message helps the client know to redirect to /pp-login
     // vs other failure modes.
-    // v81x: admin moderation of verified guest reviews
-    if (url.pathname === '/api/admin/reviews') {
-      if (!(await isAdmin())) return tbDenied();
-      return adminReviews(request, env);
-    }
-
     // v79r: who is the signed-in requester relative to a conversation/booking?
     // Returns the roles they may act as. Never trusts a role, slug or email
     // typed into the request body.
@@ -352,6 +346,12 @@ export default {
         cachedEmails = [];
         return cachedEmails;
       }
+    }
+
+    // v81x: admin moderation of verified guest reviews
+    if (url.pathname === '/api/admin/reviews') {
+      if (!(await isAdmin())) return tbDenied();
+      return adminReviews(request, env);
     }
 
     // ── /api/envoy — Anthropic API proxy (RAG-enhanced) ──────────
