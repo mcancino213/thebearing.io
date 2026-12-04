@@ -1566,6 +1566,7 @@ function renderProperty(p,slug){
   var r=p.render||{};
 
   // Meta
+  window.TB_PNAME=p.name||'';
   var t=(p.name||'')+' — TheBearing.io';
   document.title=t;setText('page-title',t);
   if(p.seo&&p.seo.meta_description)document.getElementById('page-desc').setAttribute('content',p.seo.meta_description);
@@ -1795,7 +1796,7 @@ function renderProperty(p,slug){
       var pos=(gal[i]&&gal[i].position)||'center';
       var cls=i===0?'pgal-tile pgal-tile-feature':'pgal-tile';
       var extra=(i===4&&galleryUrls.length>5)?'<div class="pgal-more"><div class="pgal-more-count">+'+(galleryUrls.length-4)+'</div><div class="pgal-more-label">more photos</div></div>':'';
-      return '<div class="'+cls+'" onclick="lbOpen('+i+')">'+'<img src="'+esc(u)+'" alt="" style="object-position:'+pos+';" loading="lazy">'+extra+'</div>';
+      return '<div class="'+cls+'" onclick="lbOpen('+i+')">'+'<img src="'+esc(u)+'" alt="'+esc((window.TB_PNAME||'Property')+' \u2014 photo '+(i+1))+'" style="object-position:'+pos+';" loading="lazy" decoding="async">'+extra+'</div>';
     }).join('');
     var ab=document.getElementById('gallery-all-btn');
     if(ab)ab.innerHTML=ab.innerHTML.replace('Browse all photos','Browse all '+galleryUrls.length+' photos');
@@ -1931,7 +1932,7 @@ function renderProperty(p,slug){
       var rows=p.experiences.filter(function(x){ return x && (x.title||x.description); });
       if(rows.length){
         eg.innerHTML=rows.map(function(x){
-          var img=x.image?('<div class="exp-img"><img src="'+esc(x.image)+'" alt="'+esc(x.title||'')+'"></div>'):''; /* v79k: no empty image box */
+          var img=x.image?('<div class="exp-img"><img src="'+esc(x.image)+'" alt="'+esc(x.title||'')+'" loading="lazy" decoding="async"></div>'):''; /* v79k: no empty image box */
           var tag=x.tag?('<span class="exp-tag">'+esc(x.tag)+'</span>'):'';
           return '<div class="exp-card"'+(x.image?'':' style="grid-template-columns:1fr;"')+'>'+img+'<div class="exp-body">'
                + '<div class="exp-title">'+esc(x.title||'')+'</div>'
@@ -2038,7 +2039,7 @@ function renderHeroMosaic(){
   var urls=heroUrls;
   mosaic.innerHTML=urls.map(function(h,i){
     var cls=urls.length===1?'hero-tile hero-tile-single':urls.length===2?'hero-tile hero-tile-two':'hero-tile';
-    return '<div class="'+cls+'" data-tile="'+i+'"><img src="'+esc(h.url)+'" alt="" style="object-position:'+(h.position||'center')+';" loading="'+(i<=2?'eager':'lazy')+'"></div>';
+    return '<div class="'+cls+'" data-tile="'+i+'"><img src="'+esc(h.url)+'" alt="'+esc((window.TB_PNAME||'Property')+(i===0?'':' \u2014 view '+(i+1)))+'" style="object-position:'+(h.position||'center')+';" loading="'+(i<=2?'eager':'lazy')+'"'+(i===0?' fetchpriority="high"':' decoding="async"')+'></div>';
   }).join('');
   if(fade&&urls.length<=3)fade.style.display='none';
   mosaic.addEventListener('scroll',function(){if(fade){var e=mosaic.scrollLeft+mosaic.clientWidth>=mosaic.scrollWidth-10;fade.style.opacity=e?'0':'1';}});
@@ -2130,7 +2131,7 @@ function selectLensExpert(idx,btn){
       +(hasMore?'<div class="xrec-body-full" id="full-'+uid+'">'+rest+'</div>':'')
       +(hasMore?'<button class="xrec-expand" id="btn-'+uid+'" onclick="xrecToggle(\''+uid+'\')" >Read more ↓</button>':'')
       +'</div>'
-      +(r.img?'<div class="xrec-img"><img src="'+esc(r.img)+'" alt="'+esc(r.title||'')+'"></div>':'')
+      +(r.img?'<div class="xrec-img"><img src="'+esc(r.img)+'" alt="'+esc(r.title||'')+'" loading="lazy" decoding="async"></div>':'')
       +'</div>';
   }).join('');
 }

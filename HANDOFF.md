@@ -865,3 +865,7 @@ Known, not changed: unread counters are recomputed across all conversations on e
 
 ## v81j — internal links on property pages
 - Server-rendered property block now ends with "Plan your trip to X": links to the travel guide(s) covering that property and up to 4 other stays in the same country. Helps crawl paths and topical authority. Property copy itself still comes from the dossier (no invented text).
+
+## v81k — best-of guides and image alt text
+- Theme guides retitled "Best …" for search intent (slugs unchanged). New guides: /guides/best-caribbean-stays, best-remote-retreats, best-stays-in-africa (auto in /guides index, sitemap, llms).
+- property.html: gallery/hero images get descriptive alt ("<Name> — photo N"), hero fetchpriority=high, other images decoding=async, experience and recommendation images lazy.
