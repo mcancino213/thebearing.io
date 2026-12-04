@@ -36,7 +36,7 @@ export async function googleRating(env, slug, prop) {
   let id = await env.DOSSIERS.get(idKey);
   let matched = null;
   if (!id) {
-    const name = ALIAS[prop.slug] || (prop.slug === 'nour-el-nil-x' ? 'Nour El Nil dahabiya' : String(prop.name || ''));
+    const name = ALIAS[slug] || (slug === 'nour-el-nil-x' ? 'Nour El Nil dahabiya' : String(prop.name || ''));
     const loc = String((prop.render && prop.render.location_line) || [prop.region, prop.country].filter(Boolean).join(', '));
     const r = await g(SEARCH, key, 'places.id,places.displayName,places.formattedAddress', { textQuery: name + ' ' + loc, maxResultCount: 3 });
     const cands = (r.places || []).map(function (p) { return { id: p.id, name: p.displayName && p.displayName.text, address: p.formattedAddress }; });
@@ -84,9 +84,9 @@ export async function tripadvisorRating(env, slug, prop, diag) {
   if (!raw) return { configured: false };
   const key = String(raw).trim().replace(/^["']|["']$/g, '');
   const idKey = 'rating:taid:' + slug;
-  let id = TA_ID[prop.slug] || await env.DOSSIERS.get(idKey);
+  let id = TA_ID[slug] || await env.DOSSIERS.get(idKey);
   if (!id) {
-    const name = ALIAS[prop.slug] || (prop.slug === 'nour-el-nil-x' ? 'Nour El Nil' : String(prop.name || ''));
+    const name = ALIAS[slug] || (slug === 'nour-el-nil-x' ? 'Nour El Nil' : String(prop.name || ''));
     const q = new URLSearchParams({ query: name, size: '5' });
     if (prop.country) q.set('geo_name', String(prop.country));
     let r = await ta(TA + '/search?' + q.toString(), key);

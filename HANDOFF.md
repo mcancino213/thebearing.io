@@ -899,3 +899,6 @@ Known, not changed: unread counters are recomputed across all conversations on e
 ## v81s
 - Tripadvisor ids confirmed by Miguel: Nour El Nil d12569103 (Attraction listing), SAN SONNEA = Familyhotel Sonnwies d1742569 (also used as Google search alias).
 - nour-el-nil.html: removed hardcoded '4.96 · 84 journeys · The Bearing Verified'; row now fills from /api/ratings (Google + Tripadvisor), hidden otherwise.
+
+## v81t
+- ratings: use the request slug (not record.slug) for override lookup; fixes Nour El Nil Tripadvisor id.
