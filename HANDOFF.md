@@ -905,3 +905,9 @@ Known, not changed: unread counters are recomputed across all conversations on e
 
 ## v81u
 - Ratings row on property + Nour El Nil pages: on phones (<=640px) Google and Tripadvisor each sit on their own line. Tripadvisor bubble image kept (attribution requirement).
+
+## v81v
+- Ratings: NIHI Sumba Tripadvisor id 486594; GoldenEye villa page shows whole-resort Google/Tripadvisor rating labelled "(GoldenEye resort)" (SCOPE map in ratings.js).
+- "Visited by The Bearing" badge: Little Dix Bay, SAN SONNEA (property.html list), Nour El Nil page.
+- Verified guest reviews: functions/_lib/reviews.js. Hourly cron emails guests 1-30 days after departure for status=confirmed bookings (once, stamped booking.reviewRequestedAt); one-time link /review?t=TOKEN (review.html); POST /api/review stores reviews:<slug> in KV; GET /api/reviews?slug= feeds the "What guests say" section on property.html. Published immediately; set hidden:true on an item in KV to remove. Only covers bookings made through The Bearing (not Nour El Nil's own EasyReservations bookings).
+- Travel guides: "Official sources" outbound link per destination (OFFICIAL map in seo.js).

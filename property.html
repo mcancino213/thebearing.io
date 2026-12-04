@@ -1159,6 +1159,7 @@ button{font-family:inherit;cursor:pointer;}
       <span id="prop-rating-val" style="font-weight:500;color:var(--ink);"></span>
       <span id="prop-reviews-val" style="color:var(--mist);"></span>
     </div>
+    <div id="prop-visited" style="display:none;font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--bark);margin:-6px 0 18px;">&#10003; Visited by The Bearing</div>
   </div>
 
   <!-- STATS -->
@@ -1290,6 +1291,14 @@ button{font-family:inherit;cursor:pointer;}
 
     
 <!-- ITINERARY -->
+    <!-- VERIFIED GUEST REVIEWS (v81v) -->
+    <div id="vrev-section" style="display:none;margin-bottom:28px;">
+      <div class="sec-eyebrow">Verified stays</div>
+      <h2 class="sec-title">What <em>guests</em> say</h2>
+      <p style="font-size:.78rem;color:var(--bark);margin-bottom:14px;" id="vrev-sum"></p>
+      <div id="vrev-list"></div>
+    </div>
+
     <a name="sec-itinerary" id="sec-itinerary"></a>
     <div id="itin-section" style="display:none;">
       <div class="sec-eyebrow" id="itin-eyebrow">The journey</div>
@@ -1695,6 +1704,22 @@ function renderProperty(p,slug){
   // Update review step property banner
   var reviewKicker = document.querySelector('#step-2 .inq-kicker');
   if(reviewKicker && propLabel) reviewKicker.textContent = propLabel;
+  // v81v: verified guest reviews (written via the post-stay email link; shown separately from Google / Tripadvisor)
+  fetch('/api/reviews?slug='+encodeURIComponent(slug)).then(function(x){return x.json();}).then(function(j){
+    if(!j||!j.count)return;
+    setText('vrev-sum',j.avg.toFixed(1)+' average from '+j.count+' verified '+(j.count===1?'stay':'stays')+' booked through The Bearing');
+    var h='';
+    j.reviews.forEach(function(r){
+      h+='<div style="border:1px solid var(--border);border-radius:14px;padding:16px 18px;margin-bottom:10px;background:#fff;">'
+       +'<div class="star-gold" style="font-size:.95rem;letter-spacing:2px;">'+'★'.repeat(r.rating)+'<span style="color:var(--sand);">'+'★'.repeat(5-r.rating)+'</span></div>'
+       +(r.title?'<div style="font-weight:500;margin:6px 0 4px;">'+esc(r.title)+'</div>':'')
+       +'<div style="font-size:.88rem;line-height:1.6;color:var(--bark);white-space:pre-line;">'+esc(r.text)+'</div>'
+       +'<div style="font-size:.72rem;color:var(--stone);margin-top:10px;">'+esc(r.name)+(r.stay?' · stayed '+esc(r.stay):'')+' · Verified stay</div></div>';
+    });
+    document.getElementById('vrev-list').innerHTML=h;
+    show('vrev-section');
+  }).catch(function(){});
+  if(['rosewood-little-dix-bay','family-hotel-sonnwies'].indexOf(slug)>=0)show('prop-visited'); // v81v: stays confirmed by Miguel
   if(r.rating && r.rating_source){ // v81f: only show ratings with a named source (Google / TripAdvisor)
     setText('prop-stars','★'.repeat(Math.max(1,Math.min(5,Math.round(parseFloat(r.rating)||0))))); // v79k: 4.99 shows five stars
     setText('prop-rating-val',r.rating);
@@ -1708,8 +1733,8 @@ function renderProperty(p,slug){
       setText('prop-stars','★'.repeat(Math.max(1,Math.min(5,Math.round(main)))));
       setText('prop-rating-val',Number(main).toFixed(1));
       var parts=[];
-      if(gg&&gg.rating)parts.push('<span class="tb-src">'+Number(gg.count||0).toLocaleString()+' reviews on '+(gg.url?'<a href="'+esc(gg.url)+'" target="_blank" rel="noopener nofollow" style="color:inherit;text-decoration:underline;">Google</a>':'Google')+'</span>');
-      if(tt&&tt.rating)parts.push('<span class="tb-src"><a href="'+esc(tt.url)+'" target="_blank" rel="noopener nofollow" style="color:inherit;text-decoration:underline;">Tripadvisor</a> '+Number(tt.rating).toFixed(1)+(tt.icon?' <img src="'+esc(tt.icon)+'" alt="Tripadvisor rating" style="height:14px;vertical-align:middle;">':'')+' ('+Number(tt.count).toLocaleString()+' reviews)</span>');
+      if(gg&&gg.rating)parts.push('<span class="tb-src">'+Number(gg.count||0).toLocaleString()+' reviews on '+(gg.url?'<a href="'+esc(gg.url)+'" target="_blank" rel="noopener nofollow" style="color:inherit;text-decoration:underline;">Google</a>':'Google')+(gg.scope?' ('+esc(gg.scope)+')':'')+'</span>');
+      if(tt&&tt.rating)parts.push('<span class="tb-src"><a href="'+esc(tt.url)+'" target="_blank" rel="noopener nofollow" style="color:inherit;text-decoration:underline;">Tripadvisor</a> '+Number(tt.rating).toFixed(1)+(tt.icon?' <img src="'+esc(tt.icon)+'" alt="Tripadvisor rating" style="height:14px;vertical-align:middle;">':'')+' ('+Number(tt.count).toLocaleString()+' reviews)'+(tt.scope?' ('+esc(tt.scope)+')':'')+'</span>');
       var rv=document.getElementById('prop-reviews-val');
       if(rv)rv.innerHTML='<span class="tb-sep">· </span>'+parts.join('<span class="tb-sep"> · </span>');
       show('prop-rating');

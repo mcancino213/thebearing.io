@@ -498,11 +498,41 @@ function articleGraph(a, props) {
 
 
 // ── travel articles (when to go / how to get there) ─────────────────────────
+// Official destination / tourism-board sites (editorial outbound links on travel guides).
+const OFFICIAL = {
+  'fogo-island': [['Newfoundland and Labrador Tourism', 'https://www.newfoundlandlabrador.com/']],
+  'svalbard': [['Visit Svalbard', 'https://en.visitsvalbard.com/']],
+  'galapagos': [['Galápagos National Park Directorate', 'https://galapagos.gob.ec/']],
+  'lamu': [['Magical Kenya (Kenya Tourism Board)', 'https://magicalkenya.com/']],
+  'laikipia': [['Magical Kenya (Kenya Tourism Board)', 'https://magicalkenya.com/']],
+  'sumba': [['Wonderful Indonesia', 'https://indonesia.travel/']],
+  'raja-ampat': [['Wonderful Indonesia', 'https://indonesia.travel/']],
+  'virgin-gorda': [['BVI Tourist Board', 'https://www.bvitourism.com/']],
+  'italy': [['Italia.it (Italian Ministry of Tourism)', 'https://www.italia.it/en']],
+  'serengeti': [['Tanzania Tourism Board', 'https://www.tanzaniatourism.go.tz/']],
+  'chobe': [['Botswana Tourism Organisation', 'https://botswanatourism.co.bw/']],
+  'mekong': [['Vietnam National Authority of Tourism', 'https://vietnam.travel/']],
+  'peruvian-amazon': [['PromPerú, official Peru tourism', 'https://www.peru.travel/en']],
+  'iceland': [['Visit Iceland', 'https://www.visiticeland.com/']],
+  'morocco': [['Visit Morocco (Moroccan National Tourist Office)', 'https://www.visitmorocco.com/en']],
+  'panama': [['Visit Panama (Panama Tourism Authority)', 'https://www.visitpanama.com/']],
+  'scotland': [['VisitScotland', 'https://www.visitscotland.com/']],
+  'england': [['Visit Somerset', 'https://www.visitsomerset.co.uk/']],
+  'france': [['France.fr, official French tourism site', 'https://www.france.fr/en']],
+  'jamaica': [['Visit Jamaica (Jamaica Tourist Board)', 'https://www.visitjamaica.com/']],
+  'anguilla': [['Anguilla Tourist Board', 'https://www.ivisitanguilla.com/']],
+  'grenada': [['Pure Grenada (Grenada Tourism Authority)', 'https://www.puregrenada.com/']]
+};
+function officialHtml(slug) {
+  const k = Object.keys(OFFICIAL).find(function (x) { return slug.indexOf(x) === 0; });
+  if (!k) return '';
+  return '<h2>Official sources</h2><p>For current entry rules and visitor information, check the destination\u2019s own tourism site:</p><ul>' + OFFICIAL[k].map(function (l) { return '<li><a href="' + l[1] + '" rel="noopener" target="_blank">' + esc(l[0]) + '</a></li>'; }).join('') + '</ul>';
+}
 function articleHtml(a, props) {
   const body = a.body.map(function (b) { return typeof b === 'string' ? '<p>' + esc(b) + '</p>' : '<h2>' + esc(b.h) + '</h2>'; }).join('');
   const rel = a.props.map(function (sl) { return props.find(function (p) { return p.slug === sl; }); }).filter(Boolean);
   const relHtml = rel.length ? '<h2>The stay</h2>' + guideCards(rel) : '';
-  return body + relHtml + '<p><a href="/travel">More travel guides</a> · <a href="/guides">Browse by destination</a></p>';
+  return body + officialHtml(a.slug) + relHtml + '<p><a href="/travel">More travel guides</a> · <a href="/guides">Browse by destination</a></p>';
 }
 function renderTravel(props, slug) {
   if (!slug) {

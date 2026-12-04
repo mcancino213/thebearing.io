@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Write your review — The Bearing</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#faf7f1;--sand:#ece5d8;--border:rgba(80,60,30,.14);--ink:#1e1810;--bark:#5a4e40;--stone:#9a8e80;--terra:#b05830;--gold:#9a7230;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Geist',system-ui,sans-serif;background:var(--cream);color:var(--ink);min-height:100dvh;display:flex;justify-content:center;padding:32px 18px}
+.wrap{width:100%;max-width:560px}
+.logo{font-family:'Instrument Serif',serif;font-size:1.3rem;margin-bottom:28px}
+.logo span{color:var(--terra)}
+h1{font-family:'Instrument Serif',serif;font-weight:400;font-size:2rem;line-height:1.15;margin-bottom:8px}
+.sub{color:var(--bark);font-size:.92rem;line-height:1.55;margin-bottom:26px}
+label{display:block;font-size:.78rem;color:var(--bark);margin:18px 0 6px}
+input,textarea{width:100%;font:inherit;font-size:.95rem;color:var(--ink);background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+textarea{min-height:150px;resize:vertical}
+.stars{display:flex;gap:6px}
+.stars button{background:none;border:none;font-size:2.1rem;line-height:1;color:var(--sand);cursor:pointer;padding:2px}
+.stars button.on{color:var(--gold)}
+.btn{margin-top:24px;width:100%;background:var(--ink);color:#fff;border:none;border-radius:999px;padding:14px;font:inherit;font-weight:500;cursor:pointer}
+.btn:disabled{opacity:.5}
+.err{color:#a33;font-size:.85rem;margin-top:12px;min-height:1em}
+.note{font-size:.76rem;color:var(--stone);margin-top:14px;line-height:1.5}
+a{color:inherit}
+</style></head>
+<body><div class="wrap">
+<div class="logo">The Bearing<span>.</span></div>
+<div id="load" class="sub">One moment…</div>
+<form id="f" style="display:none" autocomplete="off">
+  <h1 id="h"></h1>
+  <p class="sub" id="s"></p>
+  <label>Your rating</label>
+  <div class="stars" id="stars" role="radiogroup" aria-label="Rating"></div>
+  <label for="t">A headline (optional)</label>
+  <input id="t" maxlength="100" placeholder="e.g. Worth every mile">
+  <label for="x">Your review</label>
+  <textarea id="x" maxlength="2000" placeholder="What stood out? Who would you send here?"></textarea>
+  <label for="n">Name shown with your review</label>
+  <input id="n" maxlength="60" placeholder="First name and initial, e.g. Anna R.">
+  <button class="btn" id="go" type="submit">Publish my review</button>
+  <div class="err" id="e"></div>
+  <p class="note">Your review is published as a verified stay on the property's page. We don't edit reviews. We will only remove one that is abusive or not about the stay.</p>
+</form>
+<div id="done" style="display:none"><h1>Thank you.</h1><p class="sub" id="d"></p></div>
+</div>
+<script>
+(function(){
+var T=new URLSearchParams(location.search).get('t')||'',R=0,slug='';
+var $=function(i){return document.getElementById(i)};
+var st=$('stars');
+for(var i=1;i<=5;i++){(function(i){var b=document.createElement('button');b.type='button';b.textContent='★';b.setAttribute('aria-label',i+' star'+(i>1?'s':''));b.onclick=function(){R=i;[].forEach.call(st.children,function(c,k){c.className=k<i?'on':''})};st.appendChild(b)})(i)}
+fetch('/api/review?t='+encodeURIComponent(T)).then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})}).then(function(o){
+  if(!o.ok){$('load').textContent=o.j.error||'This review link is not valid.';return}
+  slug=o.j.slug;$('load').style.display='none';$('f').style.display='';
+  $('h').textContent='How was '+o.j.property+'?';
+  $('s').textContent=(o.j.firstname?'Hi '+o.j.firstname+', t':'T')+'hank you for staying'+(o.j.stay?' ('+o.j.stay+')':'')+'. A few honest words help the next traveller choose well.';
+  if(o.j.firstname)$('n').value=o.j.firstname;
+}).catch(function(){$('load').textContent='Something went wrong. Please try the link again.'});
+$('f').onsubmit=function(ev){ev.preventDefault();$('e').textContent='';$('go').disabled=true;
+  fetch('/api/review',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({t:T,rating:R,title:$('t').value,text:$('x').value,name:$('n').value})})
+  .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})}).then(function(o){
+    if(!o.ok){$('e').textContent=o.j.error||'Could not save.';$('go').disabled=false;return}
+    $('f').style.display='none';$('done').style.display='';
+    $('d').innerHTML='Your review of '+o.j.property.replace(/</g,'&lt;')+' is now on its page. <a href="/property?slug='+encodeURIComponent(o.j.slug)+'">See it</a>.';
+  }).catch(function(){$('e').textContent='Network error. Please try again.';$('go').disabled=false});
+};
+})();
+</script></body></html>

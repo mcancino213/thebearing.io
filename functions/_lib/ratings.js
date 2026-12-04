@@ -2,8 +2,10 @@
 // place ids; other fields are fetched live and never cached by us).
 // Secret: GOOGLE_PLACES_API_KEY (Cloudflare Worker secret). No key => {configured:false}.
 // Confirmed by Miguel: listing ids / old names that name-search cannot find.
-const TA_ID = { 'nour-el-nil-x': '12569103', 'family-hotel-sonnwies': '1742569' };
-const ALIAS = { 'family-hotel-sonnwies': 'Familyhotel Sonnwies Dolomites' };
+const TA_ID = { 'nour-el-nil-x': '12569103', 'family-hotel-sonnwies': '1742569', 'nihi-sumba': '486594' };
+const ALIAS = { 'family-hotel-sonnwies': 'Familyhotel Sonnwies Dolomites', 'fleming-villa-goldeneye': 'GoldenEye Jamaica' };
+// Villa pages that show the whole resort's rating (confirmed by Miguel).
+const SCOPE = { 'fleming-villa-goldeneye': 'GoldenEye resort' };
 const SEARCH = 'https://places.googleapis.com/v1/places:searchText';
 const DETAIL = 'https://places.googleapis.com/v1/places/';
 
@@ -48,7 +50,7 @@ export async function googleRating(env, slug, prop) {
   const d = await g(DETAIL + encodeURIComponent(id), key, 'displayName,formattedAddress,rating,userRatingCount,googleMapsUri');
   if (!d.rating || (d.userRatingCount || 0) < 10) return { configured: true, matched: true, google: null, note: 'fewer than 10 reviews' };
   if (!d.rating) return { configured: true, matched: true, google: null };
-  return { configured: true, matched: true, google: { rating: d.rating, count: d.userRatingCount || 0, url: d.googleMapsUri || '', name: d.displayName && d.displayName.text, address: d.formattedAddress } };
+  return { configured: true, matched: true, google: { scope: SCOPE[slug] || '', rating: d.rating, count: d.userRatingCount || 0, url: d.googleMapsUri || '', name: d.displayName && d.displayName.text, address: d.formattedAddress } };
 }
 
 // ── Tripadvisor (Terra API). Only the location id is stored; rating is fetched live. ──
@@ -108,7 +110,7 @@ export async function tripadvisorRating(env, slug, prop, diag) {
   const out = { configured: true, matched: true, tripadvisor: null };
   if (diag) out.shape = shape(d, '', [], 0).slice(0, 80);
   if (isFinite(rating) && rating > 0 && count >= 10) {
-    out.tripadvisor = { rating: rating, count: count, icon: ov.icon_url || '', url: String((d.urls && d.urls.tripadvisor && d.urls.tripadvisor.main) || ('https://www.tripadvisor.com/Hotel_Review-d' + id)), name: taName(d) };
+    out.tripadvisor = { scope: SCOPE[slug] || '', rating: rating, count: count, icon: ov.icon_url || '', url: String((d.urls && d.urls.tripadvisor && d.urls.tripadvisor.main) || ('https://www.tripadvisor.com/Hotel_Review-d' + id)), name: taName(d) };
   } else if (diag) { out.note = 'rating/count not found or under 10 reviews'; }
   return out;
 }

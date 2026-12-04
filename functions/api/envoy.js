@@ -19,6 +19,7 @@
 // See https://github.com/stripe/stripe-node — the README has a Cloudflare section.
 import Stripe from 'stripe';
 import { handleSeo } from '../_lib/seo.js'; // v81a: SEO + AI-engine layer
+import { handleReviews, runReviewRequests } from '../_lib/reviews.js'; // v81v: verified guest reviews
 
 const CF_ACCOUNT_ID = 'd62dd7db798247bb6cc9ff18ff7ee84f';
 const CF_ACCOUNT_HASH = 'YyCqpmHo4EG6ShyDMCRcVQ';
@@ -163,6 +164,12 @@ export default {
           'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Admin-Email, X-Clerk-Session'
         }
       });
+    }
+
+    // v81v: verified guest reviews (public read + token-gated submit)
+    if (url.pathname === '/api/review' || url.pathname === '/api/reviews') {
+      const rvRes = await handleReviews(request, env, url);
+      if (rvRes) return rvRes;
     }
 
     // v81a: SEO/AI layer — sitemap, llms.txt, robots, server-rendered head + crawlable content.
@@ -8460,6 +8467,7 @@ View in admin: https://thebearing.io/admin-bookings.html
   //     idempotent so re-running is safe and the volume is small).
   async scheduled(event, env, ctx) {
     ctx.waitUntil(runStaleConvReminders(env));
+    ctx.waitUntil(runReviewRequests(env, { send: sendBrandedEmail }).catch(function(e) { console.error('[review-cron] failed:', e && e.message); }));
     ctx.waitUntil(creditsRunPromotionScan(env).catch(function(e) {
       console.error('[credits-cron] scan failed:', e && e.message);
     }));
