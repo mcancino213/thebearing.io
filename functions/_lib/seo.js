@@ -1,6 +1,6 @@
 import { ARTICLES as A1 } from './articles.js';
 import { ARTICLES2 as A2 } from './articles2.js';
-import { googleRating, keyInfo } from './ratings.js';
+import { googleRating, tripadvisorRating, keyInfo } from './ratings.js';
 const ARTICLES = A1.concat(A2);
 // TheBearing.io — SEO + AI-engine layer (v81a).
 //
@@ -646,7 +646,11 @@ export async function handleSeo(request, env, ctx) {
       if (String(p.status || '').toLowerCase() !== 'live') return new Response('{"error":"not found"}', { status: 404, headers: hdr });
       p.slug = p.slug || slug;
       let out;
-      try { out = await googleRating(env, slug, p); } catch (e) { out = { configured: true, error: String(e && e.message || e) }; if (url.searchParams.get('diag')) out.key = keyInfo(env); }
+      const diag = !!url.searchParams.get('diag');
+      const gr = await googleRating(env, slug, p).catch(function (e) { return { configured: true, error: String(e && e.message || e) }; });
+      const tr = await tripadvisorRating(env, slug, p, diag).catch(function (e) { return { configured: true, error: String(e && e.message || e) }; });
+      out = Object.assign({}, gr, { tripadvisor: tr.tripadvisor || null });
+      if (diag) { out.ta = tr; if (gr.error) out.key = keyInfo(env); }
       return new Response(JSON.stringify(out), { headers: hdr });
     }
     if (path === '/robots.txt') return textResp(robotsTxt(), 'text/plain; charset=utf-8', request);

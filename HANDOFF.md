@@ -885,3 +885,7 @@ Known, not changed: unread counters are recomputed across all conversations on e
 - Google ratings need >=10 Google reviews to show (hides e.g. Secret Atlas with 1 review).
 - Review before trusting: GoldenEye (Google lists the resort, not the Fleming Villa) and family-hotel-sonnwies (Google name Familyhotel Sonnwies) are NOT matched yet — awaiting Miguel's call. No Google listing found for Aqua Blu, Aqua Nera, Deplar, Hebridean Princess, Grace.
 - Nour El Nil page not wired to /api/ratings yet.
+
+## v81p — Tripadvisor ratings (Terra API)
+- ratings.js tripadvisorRating(): Terra /api/locations/search + /api/locations/{id}, header X-API-Key, secret TRIPADVISOR_API_KEY. Stores only location id (caching policy). Field names for rating/count are guessed defensively; /api/ratings?slug=X&diag=1 returns the response shape to verify. Link falls back to Hotel_Review-d<id>.
+- property.html shows both Google and Tripadvisor (with icon_url bubble image) when available; >=10 reviews each.

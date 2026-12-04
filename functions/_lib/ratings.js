@@ -47,3 +47,61 @@ export async function googleRating(env, slug, prop) {
   if (!d.rating) return { configured: true, matched: true, google: null };
   return { configured: true, matched: true, google: { rating: d.rating, count: d.userRatingCount || 0, url: d.googleMapsUri || '', name: d.displayName && d.displayName.text, address: d.formattedAddress } };
 }
+
+// ── Tripadvisor (Terra API). Only the location id is stored; rating is fetched live. ──
+const TA = 'https://terra.tripadvisor.com/api/locations';
+async function ta(url, key) {
+  let res = await fetch(url, { headers: { 'X-API-Key': key, accept: 'application/json' }, cf: { cacheTtl: 0, cacheEverything: false } });
+  if (res.status === 401 || res.status === 403) {
+    res = await fetch(url + (url.indexOf('?') >= 0 ? '&' : '?') + 'key=' + encodeURIComponent(key), { headers: { accept: 'application/json' }, cf: { cacheTtl: 0, cacheEverything: false } });
+  }
+  if (res.status === 404) return null;
+  if (!res.ok) { let m = ''; try { m = (await res.text()).slice(0, 160); } catch (e) { /* ignore */ } throw new Error('tripadvisor ' + res.status + ' ' + m); }
+  return res.json();
+}
+function taName(loc) {
+  const n = loc && loc.names;
+  const first = Array.isArray(n) ? n[0] : n;
+  if (!first) return '';
+  if (typeof first === 'string') return first;
+  return String(first.name || first.value || first.text || '');
+}
+function shape(o, pre, out, depth) {
+  if (!o || typeof o !== 'object' || depth > 3) return out;
+  Object.keys(o).forEach(function (k) {
+    const v = o[k];
+    out.push(pre + k + (Array.isArray(v) ? '[]' : typeof v === 'object' && v ? '{}' : ''));
+    if (v && typeof v === 'object') shape(Array.isArray(v) ? v[0] : v, pre + k + '.', out, depth + 1);
+  });
+  return out;
+}
+export async function tripadvisorRating(env, slug, prop, diag) {
+  const raw = env.TRIPADVISOR_API_KEY;
+  if (!raw) return { configured: false };
+  const key = String(raw).trim().replace(/^["']|["']$/g, '');
+  const idKey = 'rating:taid:' + slug;
+  let id = await env.DOSSIERS.get(idKey);
+  if (!id) {
+    const name = prop.slug === 'nour-el-nil-x' ? 'Nour El Nil' : String(prop.name || '');
+    const q = new URLSearchParams({ query: name, size: '5' });
+    if (prop.country) q.set('geo_name', String(prop.country));
+    const r = await ta(TA + '/search?' + q.toString(), key);
+    const data = (r && r.data) || [];
+    const cands = data.map(function (l) { return { id: l.id, name: taName(l) || String(l.matched_value || '') }; });
+    const hit = cands.find(function (c) { return nameMatch(name, c.name); });
+    if (!hit) return { configured: true, matched: false, candidates: cands.map(function (c) { return c.name; }) };
+    id = String(hit.id);
+    await env.DOSSIERS.put(idKey, id);
+  }
+  const d = await ta(TA + '/' + encodeURIComponent(id) + '?version=1', key);
+  if (!d) return { configured: true, matched: true, tripadvisor: null, note: 'not licensed or not found' };
+  const ov = (d.traveler_ratings && d.traveler_ratings.overall) || {};
+  const rating = Number(ov.rating != null ? ov.rating : ov.value != null ? ov.value : ov.average != null ? ov.average : ov.score);
+  const count = Number(ov.review_count != null ? ov.review_count : ov.count != null ? ov.count : ov.total_count != null ? ov.total_count : ov.num_reviews);
+  const out = { configured: true, matched: true, tripadvisor: null };
+  if (diag) out.shape = shape(d, '', [], 0).slice(0, 80);
+  if (isFinite(rating) && rating > 0 && count >= 10) {
+    out.tripadvisor = { rating: rating, count: count, icon: ov.icon_url || '', url: String(d.web_url || d.url || ('https://www.tripadvisor.com/Hotel_Review-d' + id)), name: taName(d) };
+  } else if (diag) { out.note = 'rating/count not found or under 10 reviews'; }
+  return out;
+}
