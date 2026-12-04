@@ -1,5 +1,6 @@
 import { ARTICLES as A1 } from './articles.js';
 import { ARTICLES2 as A2 } from './articles2.js';
+import { googleRating } from './ratings.js';
 const ARTICLES = A1.concat(A2);
 // TheBearing.io — SEO + AI-engine layer (v81a).
 //
@@ -635,6 +636,18 @@ export async function handleSeo(request, env, ctx) {
       const ps = await loadProps(env);
       const cs = {}; ps.forEach(function (p) { if (S(p.country)) cs[p.country] = 1; });
       return new Response(JSON.stringify({ total: ps.length, hotels: ps.filter(function (p) { return category(p) === 'hotels'; }).length, cruises: ps.filter(function (p) { return category(p) === 'cruises'; }).length, villas: ps.filter(function (p) { return category(p) === 'villas'; }).length, countries: Object.keys(cs).length }), { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=300', 'access-control-allow-origin': '*' } });
+    }
+    if (path === '/api/ratings') {
+      const slug = url.searchParams.get('slug') || '';
+      const hdr = { 'content-type': 'application/json', 'cache-control': 'no-store' };
+      const raw = slug ? await env.DOSSIERS.get(slug + ':property') : null;
+      if (!raw) return new Response('{"error":"not found"}', { status: 404, headers: hdr });
+      let p; try { p = JSON.parse(raw); } catch (e) { return new Response('{"error":"bad record"}', { status: 500, headers: hdr }); }
+      if (String(p.status || '').toLowerCase() !== 'live') return new Response('{"error":"not found"}', { status: 404, headers: hdr });
+      p.slug = p.slug || slug;
+      let out;
+      try { out = await googleRating(env, slug, p); } catch (e) { out = { configured: true, error: String(e && e.message || e) }; }
+      return new Response(JSON.stringify(out), { headers: hdr });
     }
     if (path === '/robots.txt') return textResp(robotsTxt(), 'text/plain; charset=utf-8', request);
     if (path === '/sitemap.xml') return textResp(await sitemapXml(env), 'application/xml; charset=utf-8', request);

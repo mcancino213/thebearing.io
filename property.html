@@ -1700,6 +1700,16 @@ function renderProperty(p,slug){
     setText('prop-reviews-val','· '+(r.reviews||'')+' reviews'+((r.verified===true||r.verified==='true')?' · The Bearing Verified':''));
     show('prop-rating');
   }
+  else{ // v81l: no stored rating -> live Google rating (attributed). Nothing shown if unavailable.
+    fetch('/api/ratings?slug='+encodeURIComponent(slug)).then(function(x){return x.json();}).then(function(j){
+      var gg=j&&j.google; if(!gg||!gg.rating)return;
+      setText('prop-stars','★'.repeat(Math.max(1,Math.min(5,Math.round(gg.rating)))));
+      setText('prop-rating-val',gg.rating.toFixed(1));
+      var rv=document.getElementById('prop-reviews-val');
+      if(rv){rv.innerHTML='· '+(gg.count?Number(gg.count).toLocaleString()+' ':'')+'reviews on '+(gg.url?'<a href="'+esc(gg.url)+'" target="_blank" rel="noopener nofollow" style="color:inherit;text-decoration:underline;">Google</a>':'Google');}
+      show('prop-rating');
+    }).catch(function(){});
+  }
 
   // Stats
   if(r.stats&&r.stats.length){
