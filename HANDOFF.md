@@ -924,3 +924,6 @@ Known, not changed: unread counters are recomputed across all conversations on e
 
 ## v81z
 - www.thebearing.io 301-redirects to thebearing.io (worker-handled paths). Needs www added as a Custom Domain in Cloudflare; a dashboard Redirect Rule covers the static paths too.
+
+## v81aa
+- Partnership contract template (generate-contract in envoy.js) rewritten: property controls its listing/content/photos, content licence, rates, commission definition and refund proportion, stay responsibilities, confidentiality, liability, term, governing law blank. NEEDS LAWYER REVIEW before first real use.

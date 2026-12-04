@@ -1013,18 +1013,26 @@ export default {
         if (action === 'generate-contract') {
           const t = rec.terms || {};
           const cId = 'AGR-' + new Date().getFullYear() + '-' + Math.floor(1000 + Math.random() * 9000);
+          const PN = rec.propertyName;
           const contractText =
-            'PARTNERSHIP AGREEMENT \u2014 ' + cId + '\n' +
-            'Between: The Bearing (thebearing.io) and ' + rec.propertyName + '\n' +
+            'PARTNERSHIP AGREEMENT — ' + cId + '\n' +
+            'Between: The Bearing (thebearing.io) ("The Bearing") and ' + PN + ' ("the Property")\n' +
             'Date: ' + now.slice(0, 10) + '\n\n' +
-            '1. LISTING. The Bearing lists ' + rec.propertyName + ' on thebearing.io and presents it to its members.\n' +
-            '2. COMMISSION. The property pays The Bearing ' + (t.commission_pct || 20) + '% of the total booking value for each confirmed stay originated through The Bearing.\n' +
-            (t.min_nights ? '3. MINIMUM STAY. Bookings respect a minimum of ' + t.min_nights + ' nights.\n' : '') +
+            '1. LISTING. The Bearing will list the Property on thebearing.io and present it to its members. This agreement is not exclusive: either party may work with others.\n\n' +
+            '2. THE PROPERTY CONTROLS ITS LISTING. The Property has full control over its listing: the text, descriptions, photographs, videos, rates, availability, room and experience details, and anything else said or shown about the Property on thebearing.io. The Property may ask The Bearing at any time to add, change or remove any content, and The Bearing will make the change within 3 business days of a written request. The Bearing will not publish anything about the Property that it has been told is wrong, and will not alter the Property’s content in a way that changes its meaning. Guest reviews are the one exception: they are written by guests after a verified stay, are not edited by either party, and may be removed by The Bearing only if they are abusive or not about the stay.\n\n' +
+            '3. CONTENT LICENCE. The Property gives The Bearing a limited, non-exclusive, revocable licence to display the Property’s content (including photographs) on thebearing.io and in The Bearing’s own marketing of the Property, and for no other purpose. The Property confirms it has the right to supply that content. On request or on termination, The Bearing will stop using the content and remove it within 7 days, except for copies it cannot recall from emails already sent.\n\n' +
+            '4. RATES AND AVAILABILITY. The Property sets its own rates, terms and availability. Any price shown on thebearing.io is an indication supplied by the Property; the confirmed price for a stay is the one the Property sets in its offer to the guest.\n\n' +
+            '5. COMMISSION. The Property pays The Bearing ' + (t.commission_pct || 20) + '% of the accommodation charges (excluding taxes and government fees) for each confirmed stay originated through The Bearing, meaning a stay booked on thebearing.io or arising from an enquiry first made there.\n' +
+            (t.min_nights ? '6. MINIMUM STAY. Bookings respect a minimum of ' + t.min_nights + ' nights.\n' : '') +
             (t.notes ? 'ADDITIONAL TERMS. ' + t.notes + '\n' : '') +
-            '\nPAYMENT. The Bearing collects its commission as a booking deposit at confirmation; the property collects the balance from the guest directly.\n' +
-            'TERM. Either party may end this agreement with 30 days\u2019 written notice; confirmed bookings are honoured.\n\n' +
-            'Signed for The Bearing: ____________________  Date: ________\n' +
-            'Signed for ' + rec.propertyName + ': ____________________  Date: ________\n';
+            '\n7. PAYMENT. The Bearing collects its commission from the guest as a booking deposit at confirmation. The Property collects the balance from the guest directly. If a stay is cancelled or refunded, The Bearing refunds its commission in the same proportion as the Property refunds the guest.\n\n' +
+            '8. THE STAY. The Property is responsible for the guest’s stay, including service, safety, and its own cancellation and refund policy. The Bearing is responsible for operating thebearing.io and for collecting and passing on the deposit. Each party will deal with guest complaints that concern its own part.\n\n' +
+            '9. CONFIDENTIALITY. Each party will keep the commercial terms of this agreement confidential, except as needed to carry it out or as the law requires.\n\n' +
+            '10. LIABILITY. Neither party is liable to the other for indirect or consequential loss. Nothing in this agreement limits liability that cannot lawfully be limited.\n\n' +
+            '11. TERM AND ENDING. Either party may end this agreement with 30 days’ written notice. Confirmed bookings are honoured, and the commission on them remains payable. On ending, The Bearing will remove the Property’s listing and content within 7 days.\n\n' +
+            '12. GENERAL. This is the whole agreement between the parties. Changes must be in writing and agreed by both. It is governed by the laws of ____________________.\n\n' +
+            'Signed for The Bearing: ____________________  Name: ____________  Date: ________\n' +
+            'Signed for ' + PN + ': ____________________  Name: ____________  Date: ________\n';
           rec.contracts.push({ id: cId, at: now, terms: JSON.parse(JSON.stringify(t)), text: contractText });
           rec.log.push({ at: now, event: 'Contract ' + cId + ' generated (terms snapshot)' });
           await saveRec(rec);
