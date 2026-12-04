@@ -921,3 +921,6 @@ Known, not changed: unread counters are recomputed across all conversations on e
 
 ## v81y
 - Fix: /api/admin/reviews route moved below the auth helper definitions (TDZ 500 for signed-out callers).
+
+## v81z
+- www.thebearing.io 301-redirects to thebearing.io (worker-handled paths). Needs www added as a Custom Domain in Cloudflare; a dashboard Redirect Rule covers the static paths too.

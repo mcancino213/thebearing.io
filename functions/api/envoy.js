@@ -151,6 +151,8 @@ async function verifyClerkJWT(token, env) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    // v81z: www -> apex, so there is one canonical host
+    if (url.hostname === 'www.thebearing.io') { url.hostname = 'thebearing.io'; return Response.redirect(url.toString(), 301); }
     CUSTOMER_ONLY_EMAILS = String((env && env.CUSTOMER_ONLY_EMAILS) || '')
       .split(',').map(function(e) { return e.toLowerCase().trim(); }).filter(Boolean); // v79g
 
