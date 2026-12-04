@@ -60,6 +60,7 @@ async function ta(url, key) {
   return res.json();
 }
 function taName(loc) {
+  loc = loc && loc.location ? loc.location : loc;
   const n = loc && loc.names;
   const first = Array.isArray(n) ? n[0] : n;
   if (!first) return '';
@@ -89,13 +90,14 @@ export async function tripadvisorRating(env, slug, prop, diag) {
     let data = (r && r.data) || [];
     let tried = ['geo_name=' + (prop.country || '') + ' -> ' + data.length];
     if (!data.length) { q.delete('geo_name'); r = await ta(TA + '/search?' + q.toString(), key); data = (r && r.data) || []; tried.push('no geo -> ' + data.length + ' total=' + (r && r.pagination && r.pagination.total_elements)); }
-    const cands = data.map(function (l) { return { id: l.id, name: taName(l) || String(l.matched_value || '') }; });
+    const cands = data.map(function (l) { const L = l.location || l; return { id: L.id, name: taName(L) || String(l.matched_value || '') }; });
     const hit = cands.find(function (c) { return nameMatch(name, c.name); });
     if (!hit) return { configured: true, matched: false, tried: tried, candidates: cands.map(function (c) { return c.name; }), firstShape: diag && data[0] ? shape(data[0], '', [], 0).slice(0, 40) : undefined };
     id = String(hit.id);
     await env.DOSSIERS.put(idKey, id);
   }
-  const d = await ta(TA + '/' + encodeURIComponent(id) + '?version=1', key);
+  const dd = await ta(TA + '/' + encodeURIComponent(id) + '?version=1', key);
+  const d = dd && (dd.location || dd);
   if (!d) return { configured: true, matched: true, tripadvisor: null, note: 'not licensed or not found' };
   const ov = (d.traveler_ratings && d.traveler_ratings.overall) || {};
   const rating = Number(ov.rating != null ? ov.rating : ov.value != null ? ov.value : ov.average != null ? ov.average : ov.score);
@@ -103,7 +105,7 @@ export async function tripadvisorRating(env, slug, prop, diag) {
   const out = { configured: true, matched: true, tripadvisor: null };
   if (diag) out.shape = shape(d, '', [], 0).slice(0, 80);
   if (isFinite(rating) && rating > 0 && count >= 10) {
-    out.tripadvisor = { rating: rating, count: count, icon: ov.icon_url || '', url: String(d.web_url || d.url || ('https://www.tripadvisor.com/Hotel_Review-d' + id)), name: taName(d) };
+    out.tripadvisor = { rating: rating, count: count, icon: ov.icon_url || '', url: String((d.urls && d.urls.tripadvisor && d.urls.tripadvisor.main) || ('https://www.tripadvisor.com/Hotel_Review-d' + id)), name: taName(d) };
   } else if (diag) { out.note = 'rating/count not found or under 10 reviews'; }
   return out;
 }

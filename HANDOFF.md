@@ -892,3 +892,6 @@ Known, not changed: unread counters are recomputed across all conversations on e
 
 ## v81q
 - TA search: retry without geo_name; diag shows attempts.
+
+## v81r
+- TA response is wrapped as {location:{...}}; fixed id/name/url/rating paths (urls.tripadvisor.main, traveler_ratings.overall.rating/count/icon_url).
