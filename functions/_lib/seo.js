@@ -63,7 +63,11 @@ export async function loadProps(env) {
       const r = await env.DOSSIERS.get(s + ':property');
       if (!r) return null;
       const p = JSON.parse(r);
-      p.slug = p.slug || s;
+      // v81ag: the KV key is authoritative. Some records carry a stale internal slug (gypsy-by-mekong-kingdoms had
+      // gypsy-mekong-kingdoms, zambezi-queen had zambezi-queen-by-mantis, nour-el-nil-x had singita-grumeti), which put
+      // dead URLs in the sitemap. recSlug keeps the old value so articles that reference it still match.
+      if (p.slug && p.slug !== s) p.recSlug = p.slug;
+      p.slug = s;
       return p;
     } catch (e) { return null; }
   }));
@@ -285,7 +289,7 @@ function propBlock(p, all) {
   h.push('<h2>Frequently asked questions about ' + esc(n) + '</h2><dl>' + propFaq(p).map(function (qa) { return '<dt>' + esc(qa[0]) + '</dt><dd>' + esc(qa[1]) + '</dd>'; }).join('') + '</dl>');
   try {
     const rel = [];
-    ARTICLES.filter(function (a) { return a.props && a.props.indexOf(p.slug) >= 0; }).forEach(function (a) {
+    ARTICLES.filter(function (a) { return a.props && (a.props.indexOf(p.slug) >= 0 || (p.recSlug && a.props.indexOf(p.recSlug) >= 0)); }).forEach(function (a) {
       rel.push('<li><a href="/travel/' + a.slug + '">' + esc(a.title) + '</a></li>');
     });
     (all || []).filter(function (o) { return o.slug !== p.slug && S(o.country) && S(o.country) === S(p.country); }).slice(0, 4).forEach(function (o) {
@@ -530,7 +534,7 @@ function officialHtml(slug) {
 }
 function articleHtml(a, props) {
   const body = a.body.map(function (b) { return typeof b === 'string' ? '<p>' + esc(b) + '</p>' : '<h2>' + esc(b.h) + '</h2>'; }).join('');
-  const rel = a.props.map(function (sl) { return props.find(function (p) { return p.slug === sl; }); }).filter(Boolean);
+  const rel = a.props.map(function (sl) { return props.find(function (p) { return p.slug === sl || p.recSlug === sl; }); }).filter(Boolean);
   const relHtml = rel.length ? '<h2>The stay</h2>' + guideCards(rel) : '';
   return body + officialHtml(a.slug) + relHtml + '<p><a href="/travel">More travel guides</a> · <a href="/guides">Browse by destination</a></p>';
 }
@@ -646,6 +650,14 @@ async function fetchAsset(env, request, path) {
   }
   return r;
 }
+// v81ag: unknown slug -> real 404 + noindex (the page shell still renders its own "not found" message)
+async function notFoundPage(env, request, assetPath) {
+  const res = await fetchAsset(env, request, assetPath);
+  if (!res.ok) return null;
+  let html = await res.text();
+  html = applyHead(html, { title: 'Page not found | The Bearing', desc: 'This page could not be found.', url: request.url, noindex: true, graph: null });
+  return htmlResp(html, 404, request);
+}
 function htmlResp(html, status, request) {
   return new Response(request.method === 'HEAD' ? null : html, { status: status || 200, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=0, must-revalidate' } });
 }
@@ -703,9 +715,14 @@ export async function handleSeo(request, env, ctx) {
 
     if (path === '/property' || path === '/property.html') {
       const slug = url.searchParams.get('slug') || '';
-      if (!slug) return null;
+      if (!slug) return await notFoundPage(env, request, '/property');
       const raw = await env.DOSSIERS.get(slug + ':property');
-      if (!raw) return null;
+      if (!raw) {
+        // v81ag: an old/stale slug 301s to the real page; anything else is a real 404 (was a 200 soft-404)
+        const hit = (await loadProps(env)).find(function (q) { return q.recSlug === slug; });
+        if (hit) return new Response(null, { status: 301, headers: { location: propPath(hit) } });
+        return await notFoundPage(env, request, '/property');
+      }
       let p; try { p = JSON.parse(raw); } catch (e) { return null; }
       p.slug = p.slug || slug;
       const live = String(p.status || '').toLowerCase() === 'live';
@@ -720,9 +737,9 @@ export async function handleSeo(request, env, ctx) {
 
     if (path === '/journal-article' || path === '/journal-article.html') {
       const slug = url.searchParams.get('slug') || '';
-      if (!slug) return null;
+      if (!slug) return await notFoundPage(env, request, '/journal-article');
       const raw = await env.DOSSIERS.get('journal:' + slug);
-      if (!raw) return null;
+      if (!raw) return await notFoundPage(env, request, '/journal-article');
       let a; try { a = JSON.parse(raw); } catch (e) { return null; }
       if (a.status !== 'published') return null;
       a.slug = a.slug || slug;

@@ -942,3 +942,7 @@ Known, not changed: unread counters are recomputed across all conversations on e
 
 ## v81af — Scroll snap on listing pages
 - hotels/villas/cruises: cards (.voyage[data-f]) get scroll-snap-align:start with html scroll-snap-type:y proximity (gentle settle, free scrolling, disabled for reduced motion). Pure CSS in bearing.css; remove the last block to undo.
+
+## v81ag — Search Console coverage fixes
+- seo.js loadProps: KV key is now authoritative for p.slug (records gypsy-by-mekong-kingdoms, zambezi-queen, nour-el-nil-x carried stale internal slugs, so sitemap listed dead /property?slug=gypsy-mekong-kingdoms, singita-grumeti, zambezi-queen-by-mantis). Old value kept as p.recSlug so travel articles still match. Nour El Nil now appears in the sitemap as /nour-el-nil.
+- /property?slug=<old recSlug> 301s to the real page; unknown/missing slug on /property and /journal-article now returns a real 404 + noindex (was 200 soft-404 with no canonical).
